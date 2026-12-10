@@ -231,7 +231,8 @@ body.night .continue-banner{background:linear-gradient(120deg,#2e2620,#3a2c1e)}
 .mine-avatar{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--accent);font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer}
 .mine-avatar img{width:100%;height:100%;object-fit:cover}
 .mine-name{font-size:24px;font-weight:800;cursor:pointer}
-.mine-tip{font-size:12.5px;opacity:.88;margin-top:4px}
+.mine-sign{font-size:13.5px;opacity:.95;margin-top:5px;cursor:pointer;line-height:1.5;max-width:52vw;overflow-wrap:anywhere}
+.mine-sign.empty{opacity:.75;font-style:italic}
 .mine-body{max-width:860px;margin:0 auto;padding:20px 18px 40px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
 .stat-card{background:var(--shelf-card);border:1px solid var(--shelf-line);border-radius:16px;padding:16px 8px;text-align:center}
@@ -467,7 +468,7 @@ body.night .book-name{color:#e3edf7}
   border-radius:0 0 34px 34px;padding:calc(24px + env(safe-area-inset-top)) 22px 30px;
   box-shadow:0 16px 38px rgba(10,110,230,.28)}
 .mine-name{font-size:25px;font-weight:750;letter-spacing:.5px}
-.mine-tip{line-height:1.65;opacity:.92}
+.mine-sign{line-height:1.6}
 .mine-avatar{box-shadow:0 8px 22px rgba(0,70,160,.30),inset 0 1px 0 rgba(255,255,255,.9)}
 .stat-card,.mine-card{border-radius:26px}
 .cal-cell{border-radius:13px}
@@ -772,7 +773,7 @@ body.night .book-status.finished{color:#63e6c4}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.7.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.7.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -782,7 +783,7 @@ body.night .book-status.finished{color:#63e6c4}
     <div class="mine-avatar" id="mine-avatar" title="点我换头像" role="button" tabindex="0" aria-label="更换头像">泰</div>
     <div>
       <div class="mine-name" id="mine-name" title="点我改昵称" role="button" tabindex="0" aria-label="修改昵称">泰英</div>
-      <div class="mine-tip">点头像换头像 · 点昵称改名字 · 本地书架，没有账号</div>
+      <div class="mine-sign" id="mine-sign" title="点我改签名" role="button" tabindex="0" aria-label="修改个人签名">在字里行间，遇见另一个世界。</div>
     </div>
   </div></div>
   <div class="mine-body">
@@ -821,7 +822,7 @@ body.night .book-status.finished{color:#63e6c4}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.7.0 · 青灵<br>
+      小说阅读器 v1.7.1 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -944,7 +945,7 @@ body.night .book-status.finished{color:#63e6c4}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -972,7 +973,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1796,10 +1797,10 @@ function confirmModal(title, text, okText = "确定", danger = false) {
     w.querySelector('[data-x="yes"]').onclick = () => { closeModal(); res(true); };
   });
 }
-function promptModal(title, label, value = "", placeholder = "") {
+function promptModal(title, label, value = "", placeholder = "", maxLength = 0) {
   return new Promise(res => {
     const w = showModal(`<h3>${esc(title)}</h3><p>${esc(label)}</p>
-      <input type="text" id="pm-input" value="${esc(value)}" placeholder="${esc(placeholder)}">
+      <input type="text" id="pm-input" value="${esc(value)}" placeholder="${esc(placeholder)}"${maxLength ? ` maxlength="${maxLength}"` : ""}>
       <div class="modal-btns"><button class="btn" data-x="no">取消</button>
       <button class="btn primary" data-x="yes">保存</button></div>`);
     const input = w.querySelector("#pm-input"); input.focus(); input.select();
@@ -2574,7 +2575,7 @@ async function exportBackup(list) {
     const zip = new JSZip();
     const meta = {
       app: "xiaoshuo-reader", version: APP_VERSION, exportedAt: new Date().toISOString(),
-      settings, nickname: nickname(), readStats: readStats(),
+      settings, nickname: nickname(), signature: signature(), readStats: readStats(),
       replaceRules: globalReplace, tombstones: loadTombstones(), groups: allGroups(),
       avatar: avatarDataUrl ? "avatar.png" : null, books: [],
     };
@@ -2705,6 +2706,11 @@ async function importBackupFile(file) {
         normalizeMode(); saveSettings(); applySettings(); applyBrightness();
       }
       if (meta.nickname) lsSet("xs-nickname", meta.nickname, "昵称");
+      // 签名：新备份带字段（含主动清空的 ""/没设置过的 null）；旧备份没有此字段，恢复默认签名
+      if ("signature" in meta) {
+        if (typeof meta.signature === "string") lsSet("xs-signature", [...meta.signature].slice(0, SIGNATURE_MAX).join(""), "签名");
+        else localStorage.removeItem("xs-signature");
+      } else localStorage.removeItem("xs-signature");
       if (meta.readStats) lsSet("xs-read-stats", JSON.stringify(meta.readStats), "阅读记录");
       if (meta.replaceRules && typeof meta.replaceRules === "object") {
         globalReplace = {presets: meta.replaceRules.presets || {}, custom: Array.isArray(meta.replaceRules.custom) ? meta.replaceRules.custom : []};
@@ -2793,7 +2799,7 @@ async function importBackupFile(file) {
       }
     }
   } catch(e) { fails.push(e.message); }
-  loading(false); renderShelf(); renderStats();
+  loading(false); renderShelf(); renderStats(); renderMine(); // 昵称/签名/头像可能被覆盖导入换掉，一并刷新
   if (added || updated) requestPersist();
   let msg = `导入完成：新增 ${added} 本`;
   if (updated) msg += `，更新 ${updated} 本的进度`;
@@ -3864,6 +3870,19 @@ function statsSummary() {
   return {today: s[todayKey] || 0, month, total: s.total || 0, finished, reading, wordsRead};
 }
 function nickname() { return localStorage.getItem("xs-nickname") || "泰英"; }
+/* 个人签名：没设置过显示默认签名；清空保存后显示占位「点这里写签名」。 */
+const DEFAULT_SIGNATURE = "在字里行间，遇见另一个世界。";
+const SIGNATURE_MAX = 40;
+function signature() { // null=没设置过（用默认），""=主动清空
+  const v = localStorage.getItem("xs-signature");
+  return v === null ? null : v;
+}
+function renderSignature() {
+  const el = $("#mine-sign"); if (!el) return;
+  const sig = signature();
+  el.textContent = sig === null ? DEFAULT_SIGNATURE : (sig || "点这里写签名");
+  el.classList.toggle("empty", sig === "");
+}
 let avatarDataUrl = null;
 /* 头像双存：IndexedDB + localStorage 各一份，任一被浏览器回收都能从另一份恢复并补齐。
    （昵称一直在 localStorage 所以没丢过，头像以前只存 IndexedDB，丢过一次。） */
@@ -3891,6 +3910,7 @@ function renderMine() {
   const st = statsSummary();
   const name = nickname();
   $("#mine-name").textContent = name;
+  renderSignature();
   renderAvatar();
   $("#mine-stats").innerHTML = [
     [fmtDuration(st.today), "今日阅读"],
@@ -4193,7 +4213,15 @@ function bindEvents() {
   if (autoBtn) autoBtn.onclick = () => { closePanels(); if (!R) { toast("先打开一本书再自动阅读"); return; } startAutoRead(); };
   $("#mine-avatar").onclick = () => $("#file-avatar").click();
   $("#mine-name").onclick = () => $("#mine-edit-name").click();
-  [["#mine-avatar", () => $("#file-avatar").click()], ["#mine-name", () => $("#mine-edit-name").click()]]
+  const editSignature = async () => {
+    const cur = signature();
+    const v = await promptModal("修改签名", `个人签名（最多 ${SIGNATURE_MAX} 字，清空保存则不显示签名）`,
+      cur === null ? DEFAULT_SIGNATURE : cur, DEFAULT_SIGNATURE, SIGNATURE_MAX);
+    if (v === null) return; // 取消
+    if (lsSet("xs-signature", [...v].slice(0, SIGNATURE_MAX).join(""), "签名")) { renderSignature(); toast("签名已更新"); }
+  };
+  $("#mine-sign").onclick = editSignature;
+  [["#mine-avatar", () => $("#file-avatar").click()], ["#mine-name", () => $("#mine-edit-name").click()], ["#mine-sign", editSignature]]
     .forEach(([sel, fn]) => $(sel).addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
     }));
