@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -70,7 +71,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.9";
+    private static final String APP_VERSION = "1.0.10";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -87,13 +88,15 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private boolean fallbackShown = false;
     // v1.0.7 离线保底：APK 内置一份网页（assets/web/，构建时从网页仓库拷入，
-    // 本版为网页 v2.0.2）。有网照常从 GitHub Pages 热更新；断网或主框架加载
+    // 构建时拷入当时最新网页）。有网照常从 GitHub Pages 热更新；断网或主框架加载
     // 失败时，在**同一个** https://qingling231011.github.io/xiaoshuo/ 地址下
     // 拦截请求喂内置副本——源（origin）不变，IndexedDB 书架/进度与在线版
     // 同一份，不会像 file:// 那样把数据劈成两份。
     private volatile boolean offlineFallback = false;
     private volatile boolean pageFinishedOnce = false;
     private View splashView;
+    private TextView splashTitle;
+    private FrameLayout rootFrame;
     private boolean splashDismissed = false;
 
     // ---- crash log + breadcrumbs (vivo crash-on-launch diagnosis) ----
@@ -184,13 +187,34 @@ public class MainActivity extends Activity {
     }
 
 
-    // v1.0.4 启动屏：与网页氛围同色的浅蓝灰渐变 + 居中图标，页面就绪后淡出。
+    // v1.0.4 启动屏：与网页氛围同色的渐变 + 居中图标，页面就绪后淡出。
     // 旧版 windowBackground/WebView 背景是纯蓝 #0a84ff，加载期间整屏蓝闪（泰英反馈）。
+    // v1.0.10 开屏跟随系统日/夜（泰英反馈：系统深色时开屏闪浅色与深色界面不一致）：
+    // 窗口背景走 drawable / drawable-night 资源（冷启动第一帧即对色），
+    // WebView 初始背景与 splash 层按 uiMode 取同套颜色，三处一致不闪。
+    // 深色取网页夜间氛围：深蓝灰 #1c222c → 暖暗 #1f1b16，标题浅色字 #e8f1fb。
+    private boolean isNightMode() {
+        try {
+            int mode = getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK;
+            return mode == Configuration.UI_MODE_NIGHT_YES;
+        } catch (Throwable ignored) { return false; }
+    }
     private GradientDrawable ambientGradient() {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+        if (isNightMode()) {
+            return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.parseColor("#1c222c"), Color.parseColor("#1e2126"),
+                            Color.parseColor("#211d18"), Color.parseColor("#1f1b16")});
+        }
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{Color.parseColor("#eaf2fb"), Color.parseColor("#f2f7fc"),
                         Color.parseColor("#f7f4ec"), Color.parseColor("#f6f1e7")});
-        return g;
+    }
+    private int splashTitleColor() {
+        return Color.parseColor(isNightMode() ? "#e8f1fb" : "#2b2118");
+    }
+    private int webViewBgColor() {
+        return Color.parseColor(isNightMode() ? "#1c222c" : "#eaf2fb");
     }
     private View buildSplash() {
         FrameLayout root = new FrameLayout(this);
@@ -206,9 +230,10 @@ public class MainActivity extends Activity {
         int iconPx = Math.round(96 * getResources().getDisplayMetrics().density);
         col.addView(icon, new LinearLayout.LayoutParams(iconPx, iconPx));
         TextView title = new TextView(this);
+        splashTitle = title;
         title.setText("小说阅读器");
         title.setTextSize(20);
-        title.setTextColor(Color.parseColor("#2b2118"));
+        title.setTextColor(splashTitleColor());
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -256,6 +281,21 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) { }
         dismissSplash();
+    }
+
+    // 运行中系统切日/夜：configChanges 含 uiMode，Activity 不重建、网页实时跟随；
+    // 若开屏还没淡出，把开屏三处颜色同步换过去，不留浅色残影。
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        try {
+            if (!splashDismissed) {
+                if (rootFrame != null) rootFrame.setBackground(ambientGradient());
+                if (splashView != null) splashView.setBackground(ambientGradient());
+                if (splashTitle != null) splashTitle.setTextColor(splashTitleColor());
+                if (webView != null) webView.setBackgroundColor(webViewBgColor());
+            }
+        } catch (Throwable ignored) { }
     }
 
     private boolean isOnline() {
@@ -353,7 +393,7 @@ public class MainActivity extends Activity {
             setContentView(tv);
             return;
         }
-        try { webView.setBackgroundColor(Color.parseColor("#eaf2fb")); } catch (Throwable ignored) { }
+        try { webView.setBackgroundColor(webViewBgColor()); } catch (Throwable ignored) { }
         try {
             // 显式硬件层：WebView 合成走 GPU，避免软件绘制路径在动画时掉帧。
             webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -369,6 +409,7 @@ public class MainActivity extends Activity {
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT));
         } catch (Throwable ignored) { }
         FrameLayout frame = new FrameLayout(this);
+        rootFrame = frame;
         frame.setBackground(ambientGradient());
         frame.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));

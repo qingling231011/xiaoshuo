@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.0.10 深色开屏窗口背景：系统深色模式冷启动第一帧即深色，
+     与网页夜间氛围一致（深蓝灰 #1c222c → 暖暗 #1f1b16），不先闪浅色。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="270"
+        android:startColor="#1c222c" android:centerColor="#211d18" android:endColor="#1f1b16" />
+</shape>
