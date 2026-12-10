@@ -922,6 +922,100 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
 .cover-author{max-width:100%;box-sizing:border-box;letter-spacing:.12em;padding-right:.12em}
 .cover-layout-texture .cover-author{max-width:92%}
 .cover-layout-vertical .cover-author{max-width:88%}
+
+/* ================= v1.8.1 封面修复 + 配色 + 桌面性能/文字 =================
+   封面半行裁切根因：.cover-auto 是 flex 列，书名是 flex 项会被作者行挤压
+   收缩，overflow:hidden 把整行裁成半行。修法：书名/装饰线 flex:none 不许
+   收缩，作者行去掉，字号按宽高双约束算（见 coverTitleFit），装饰线与
+   边框全部避开左上 ⋯ / 右上徽标安全区。 */
+.cover-auto{padding:25% 12% 10%;background:linear-gradient(158deg,var(--cover-b,#24466b),var(--cover-a,#16283f) 74%);color:#fff7e8}
+.cover-auto::after{display:none} /* 旧顶部横线穿过 ⋯ 与徽标，去掉 */
+.cover-title{flex:none;font-size:calc(var(--cover-pct,16) * var(--cover-unit,1.06px));line-height:1.36;letter-spacing:.045em;font-weight:720;color:#fff7e8;
+  text-shadow:0 1px 5px rgba(0,0,0,.30)}
+.cover-rule{flex:none;background:var(--cover-accent,#d8b56d);opacity:.95;margin-top:10px}
+.cover-frame{inset:23% 8% 7%;border-color:var(--cover-accent,#d8b56d);opacity:.55}
+.cover-ornament{color:var(--cover-accent,#d8b56d)}
+.cover-layout-spine{padding:27% 11% 10% 21%}
+.cover-layout-spine::before{background:
+  linear-gradient(90deg,rgba(0,0,0,.36) 0 11%,rgba(255,255,255,.18) 11.5%,rgba(0,0,0,.10) 15%,transparent 24%),
+  radial-gradient(circle at 88% 8%,rgba(255,255,255,.20),transparent 44%)}
+.cover-layout-texture{padding-top:31%}
+.cover-layout-texture .cover-ornament{top:23.5%}
+.cover-layout-texture .cover-rule{align-self:center}
+.cover-layout-vertical{padding:25% 14% 10%}
+.cover-layout-vertical .cover-title{margin-top:16%}
+.cover-layout-vertical .cover-frame{inset:23% 7% 6%}
+.cover-layout-vertical .cover-title{max-height:88%;letter-spacing:.12em;line-height:1.5}
+.cover-layout-minimal{padding-top:27%}
+.cover-layout-minimal .cover-title{margin-top:5%;letter-spacing:.015em}
+.cover-layout-minimal .cover-ornament{display:none}
+.cb-cover .cover-auto{padding:16% 11% 10%}
+.cb-cover .cover-title{font-size:calc(var(--cover-pct,16) * 0.58px)}
+.cb-cover .cover-layout-spine{padding-left:20%}
+
+/* 玻璃感封面：顶部镜面高光 + 斜向柔光 + 内圈发光边，呼应液态玻璃 */
+.cover-auto{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -18px 28px rgba(0,0,0,.20)}
+.cover-auto::before{background:
+  linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 30%,transparent 46%),
+  radial-gradient(120% 60% at 85% -5%,rgba(255,255,255,.30),transparent 55%),
+  radial-gradient(90% 55% at 8% 102%,rgba(0,0,0,.24),transparent 58%)}
+.cover-layout-spine::before{background:
+  linear-gradient(90deg,rgba(0,0,0,.36) 0 11%,rgba(255,255,255,.20) 11.5%,rgba(0,0,0,.10) 15%,transparent 24%),
+  linear-gradient(180deg,rgba(255,255,255,.30),transparent 42%),
+  radial-gradient(110% 55% at 88% -5%,rgba(255,255,255,.26),transparent 55%)}
+.cover-layout-texture::before{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),
+  linear-gradient(180deg,rgba(255,255,255,.30),transparent 44%),
+  radial-gradient(100% 55% at 50% -5%,rgba(255,255,255,.28),transparent 55%)}
+.cover-layout-vertical::before{background:
+  linear-gradient(270deg,rgba(0,0,0,.18),transparent 30%),
+  linear-gradient(180deg,rgba(255,255,255,.30),transparent 44%)}
+.cover-layout-minimal::before{background:
+  linear-gradient(180deg,rgba(255,255,255,.32),transparent 46%),
+  radial-gradient(90% 55% at 92% 102%,rgba(255,255,255,.20),transparent 55%)}
+/* 文字渲染：抗锯齿 + 不合成假粗体（650/720/750 字重在雅黑下不糊），
+   次要文字去掉透明度压暗，保证对比度 */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
+body{font-synthesis:none;text-rendering:optimizeLegibility}
+.book-meta{opacity:1}
+.read-status{opacity:.92}
+@media(min-width:900px){
+  /* 桌面性能：玻璃面积大（顶栏 1080px 宽），模糊 16→10px 并加实底色补偿，
+     弹窗/抽屉/阅读菜单同理；动画期间 4px。阴影收敛，悬停只动 transform。 */
+  :root{--glass-shadow:0 10px 28px rgba(40,80,140,.15),0 2px 8px rgba(40,80,140,.08),
+    inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.20)}
+  .glass,.read-bar,.sheet,.drawer,.modal,.side-tools,.continue-banner,
+  .stat-card,.mine-card,#toast,.shelf-head,#update-banner{
+    -webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)}
+  .shelf-head{background:var(--glass-sheen),rgba(252,253,255,.68)}
+  body.night .shelf-head{background:var(--glass-sheen),rgba(30,40,54,.72)}
+  .modal{background:var(--glass-sheen),rgba(252,253,255,.86)}
+  body.night .modal{background:var(--glass-sheen),rgba(30,40,54,.88)}
+  body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animating .drawer,
+  body.animating .modal,body.animating .side-tools,body.animating .continue-banner,
+  body.animating .stat-card,body.animating .mine-card,body.animating #toast,
+  body.animating .shelf-head,body.animating #update-banner{
+    -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+  .shelf-head.is-morphing{-webkit-backdrop-filter:blur(5px) saturate(135%);backdrop-filter:blur(5px) saturate(135%)}
+  .book-card{contain-intrinsic-size:auto 262px;transition:none}
+  .cover{box-shadow:0 5px 14px rgba(50,80,130,.16),0 1px 3px rgba(50,80,130,.09),inset 4px 0 10px rgba(0,0,0,.15);
+    transition:transform .22s var(--spring)}
+  .book-card:hover .cover{box-shadow:0 12px 26px rgba(45,75,120,.22),0 2px 6px rgba(45,75,120,.11),inset 4px 0 10px rgba(0,0,0,.15)}
+  .cover-title{text-shadow:0 1px 3px rgba(0,0,0,.28)}
+  body::before{transform:translateZ(0)}
+  .paged-paper,.scroll-paper{box-shadow:0 0 28px rgba(50,35,10,.13)}
+  .modal{animation-duration:.28s}
+  body.scrolled .shelf-head{-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
+  .cover-auto{box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -14px 22px rgba(0,0,0,.18)}
+  .book-card{contain-intrinsic-size:auto 278px;content-visibility:visible}
+  .shelf-head{-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);
+    background:var(--glass-sheen),rgba(252,253,255,.76)}
+  body.night .shelf-head{background:var(--glass-sheen),rgba(30,40,54,.80)}
+  .continue-banner{-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
+  .menu-list button,.mine-menu button,.toc-item{transition:transform .15s var(--spring),color .15s var(--ease)}
+  /* 桌面文字：雅黑 UI 版优先，正文衬线补思源/Noto */
+  body{font-family:-apple-system,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+}
 </style>
 </head>
 <body>
@@ -932,7 +1026,7 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
   <header class="shelf-head" id="shelf-head"><div class="head-full"><div class="shelf-head-in">
     <div class="shelf-title-row">
       <div>
-        <div class="shelf-title">小说书架<span class="dot">.</span></div>
+        <div class="shelf-title">小说书架</div>
         <div class="shelf-sub" id="shelf-sub">本地阅读 · 书和进度只存在这台设备</div>
         <div class="shelf-stats" id="shelf-stats"></div>
       </div>
@@ -946,7 +1040,7 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
     <div class="search-row"><span class="search-ico ico" data-icon="search"></span><input id="shelf-search" type="search" aria-label="搜索书架" placeholder="搜索书架（只搜你导入的书）"></div>
   </div></div>
   <div class="shelf-head-mini" id="shelf-head-mini" role="button" tabindex="0" aria-label="展开书架顶栏" aria-expanded="false">
-    <span class="mini-title">小说书架<span class="dot">.</span></span>
+    <span class="mini-title">小说书架</span>
     <span class="mini-count" id="mini-count"></span>
     <span class="mini-spacer"></span>
     <button class="mini-btn" id="mini-search" aria-label="搜索书架"><span class="ico" data-icon="search"></span></button>
@@ -963,7 +1057,7 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1012,12 +1106,12 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.0 · 青灵<br>
+      小说阅读器 v1.8.1 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.0</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.1</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1143,7 +1237,7 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1173,7 +1267,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1360,7 +1454,7 @@ function applySettings() {
   r.setProperty("--para-gap", settings.paraGap ?? 0.72);
   r.setProperty("--letter-spacing", (settings.letterSpacing || 0) + "em");
   r.setProperty("--para-align", settings.align === "left" ? "left" : "justify");
-  const FONTS = {serif:'"Songti SC","STSong","SimSun",serif', sans:'"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',
+  const FONTS = {serif:'"Songti SC","STSong","Source Han Serif SC","Noto Serif SC","SimSun",serif', sans:'"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif',
     kai:'"Kaiti SC","STKaiti","KaiTi",serif', fangsong:'"STFangsong","FangSong",serif', system:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
     // 自定义字体排第一，缺字自动落到宋体/系统字体，不出豆腐块
     custom:'"XS Custom Font","Songti SC","STSong","SimSun","PingFang SC","Microsoft YaHei",serif'};
@@ -1746,85 +1840,89 @@ async function hashBlob(blob) {
 }
 
 /* ================= 自动封面 ================= */
+/* 配色（泰英方向）：每本颜色不同，但统一在浅蓝主题色系周围——蓝/青/薄荷/
+   薰衣草/腮红/琥珀/石板，明度饱和度相近，书架整体和谐；玻璃感渐变 +
+   镜面高光 + 内发光，和液态玻璃 UI 同一设计语言。文字暖白，
+   16 套最亮一端对比度均 > 4.5:1。 */
 const PALETTES = [
-  ["#8e2f22","#c4502f"],["#1f4e5f","#2e7d8c"],["#3d348b","#7678ed"],["#5f0f40","#9a031e"],
-  ["#22577a","#38a3a5"],["#6a040f","#9d0208"],["#283618","#606c38"],["#7f4f24","#b08968"],
-  ["#22223b","#4a4e69"],["#386641","#6a994e"],["#9c6644","#c08552"],["#432818","#99582a"],
-  ["#0b3954","#087e8b"],["#5e503f","#a9927d"],["#7b2d8b","#b565a7"],["#184e77","#1e6091"],
+  {a:"#173a5e",b:"#2c5f8a",accent:"#bfe0ff"}, // 主题蓝
+  {a:"#12474d",b:"#1f6a72",accent:"#b8ece2"}, // 青蓝
+  {a:"#1c4a3a",b:"#2f7057",accent:"#c8ecd4"}, // 薄荷森
+  {a:"#3d3468",b:"#5d5296",accent:"#ddd2ff"}, // 薰衣草
+  {a:"#5e2a3a",b:"#8a4258",accent:"#ffd3de"}, // 腮红
+  {a:"#5c3d14",b:"#8a5f24",accent:"#ffe1a8"}, // 琥珀
+  {a:"#33424f",b:"#50687c",accent:"#cfe2f2"}, // 石板蓝灰
+  {a:"#14505e",b:"#22707f",accent:"#bdeef2"}, // 湖蓝
+  {a:"#2c4470",b:"#47679c",accent:"#cfdefc"}, // 长春花蓝
+  {a:"#35503c",b:"#527a5c",accent:"#d8ecc8"}, // 鼠尾草
+  {a:"#4f2430",b:"#75384a",accent:"#f4c8d4"}, // 玫瑰木
+  {a:"#54401e",b:"#7d6130",accent:"#f2dfae"}, // 沙金
+  {a:"#274b63",b:"#3d6d8c",accent:"#c4e2f4"}, // 钢蓝
+  {a:"#472a52",b:"#68407a",accent:"#e8ccf2"}, // 梅紫
+  {a:"#2f4a34",b:"#4a7050",accent:"#d2eac4"}, // 橄榄绿
+  {a:"#1e3a5f",b:"#35608f",accent:"#bcd9fa"}, // 天空墨蓝
 ];
 function titleHash(s) { let h = 0; for (const ch of String(s)) h = (Math.imul(h, 31) + ch.codePointAt(0)) | 0; return Math.abs(h); }
-/* 封面书名字号自适应：按书名有效长度（汉字=1，拉丁字母≈0.52）算出
-   字号占封面宽度的百分比与最多行数，短书名大字、长书名逐级缩小，
-   超长在最小字号下截断加省略号，保证不溢出封面。 */
-function coverTitleFit(title) {
+/* 封面书名字号自适应（v1.8.1 重做）：同时按宽度和高度算。
+   封面宽高比 3:4.1（高≈137% 宽）；标题区可用高约 92% 封面宽
+   （顶部按钮安全区 + 底部留白扣除，作者行已去掉、空间全给书名）。
+   字号宁小勿裁：最多 9 行，整行完整显示，绝不半行截断；
+   极长书名在最小字号下才省略号。 */
+function coverTitleFit(title, layout) {
   let len = 0;
   for (const ch of String(title || "")) {
-    if (/\s/.test(ch)) len += 0.32;
-    else if (/[\x00-\xff]/.test(ch)) len += 0.6;
+    if (/\s/.test(ch)) len += 0.34;
+    else if (/[\x00-\xff]/.test(ch)) len += 0.58;
     else len += 1;
   }
   len = Math.max(len, 1);
-  // 封面内可用宽≈78% 封面宽，书名区可用高≈88% 封面宽（封面高≈137% 宽）；
-  // 高度按 lines+0.5 估算留安全余量，避免英文单词换行浪费行宽时溢出
-  for (let pct = 22; pct >= 9; pct -= 0.5) {
-    const perLine = Math.max(2, Math.floor(76 / (pct * 1.1)));
-    const lines = Math.ceil(len / perLine);
-    if (lines <= 6 && (lines + 0.5) * pct * 1.42 <= 76) return {pct, lines: Math.min(6, lines + 1), len};
-  }
-  return {pct: 9, lines: 6, len};
-}
-let coverFitWidth = -1;
-function fitCoverTitles() {
-  // 封面宽只随视口宽变化：同宽重复调用（重渲染/滚动）直接跳过，避免逐卡量 DOM
-  const vw = innerWidth;
-  const els = $$(".cover-title[data-pct]");
-  if (vw === coverFitWidth && els.every(el => el.style.fontSize)) { fitCoverAuthors(); return; }
-  coverFitWidth = vw;
-  let w = 0;
-  els.forEach(el => {
-    const box = el.closest(".cover, .cb-cover");
-    if (!box) return;
-    if (!w || box.classList.contains("cb-cover")) w = box.clientWidth;
-    if (!box.clientWidth) return;
-    el.style.fontSize = Math.max(7, box.clientWidth * parseFloat(el.dataset.pct) / 100) + "px";
-  });
-  fitCoverAuthors();
-}
-function fitCoverAuthors() {
-  // 作者名长：先缩字号塞进封面宽（11→8px），还放不下靠 CSS 省略号干净截断
-  $$(".cover .cover-author").forEach(el => {
-    el.style.fontSize = "";
-    let size = 11;
-    while (size > 8 && el.scrollWidth > el.clientWidth) {
-      size -= 0.5;
-      el.style.fontSize = size + "px";
+  if (layout === "vertical") {
+    // 竖排：每列字数由可用高决定，列数由可用宽决定
+    for (let pct = 15; pct >= 7.5; pct -= 0.5) {
+      const perCol = Math.max(2, Math.floor(104 / (pct * 1.22)));
+      const cols = Math.ceil(len / perCol);
+      if (cols * pct * 1.62 <= 60) return {pct, lines: 9, len};
     }
-  });
+    return {pct: 7.5, lines: 9, len};
+  }
+  const usableW = layout === "spine" ? 66 : layout === "texture" ? 74 : 76; // % 封面宽
+  const usableH = 94; // % 封面宽
+  for (let pct = 19; pct >= 7.5; pct -= 0.5) {
+    const perLine = Math.max(2, Math.floor(usableW / (pct * 1.09)));
+    const lines = Math.ceil(len / perLine * 1.08); // 换行浪费余量
+    if (lines <= 9 && lines * pct * 1.36 <= usableH) return {pct, lines: Math.min(9, lines), len};
+  }
+  return {pct: 7.5, lines: 9, len};
+}
+/* 字号按封面实际宽度算，但只量书架网格一次（列宽公式），不逐卡量 DOM：
+   content-visibility 下未渲染卡片 clientWidth 会返回内在尺寸 240px，
+   按它算字号会巨大到裁切（泰英截图的根因）。--cover-unit = 封面宽/100。 */
+function fitCoverTitles() {
+  const grid = $("#book-grid");
+  if (!grid || !grid.clientWidth) return;
+  const cs = getComputedStyle(grid);
+  const cols = Math.max(1, cs.gridTemplateColumns.split(" ").filter(Boolean).length);
+  const gap = parseFloat(cs.columnGap) || 0;
+  const coverW = (grid.clientWidth - gap * (cols - 1)) / cols;
+  document.documentElement.style.setProperty("--cover-unit", (coverW / 100) + "px");
 }
 let coverFitTimer = null;
 window.addEventListener("resize", () => { clearTimeout(coverFitTimer); coverFitTimer = setTimeout(fitCoverTitles, 120); });
 function coverHTML(book) {
   if (book.cover) return `<img src="${book.cover}" alt="" decoding="async" loading="lazy">`;
   const hash = titleHash(book.title);
-  const [a, b] = PALETTES[hash % PALETTES.length];
-  const author = book.author ? esc(book.author) : "佚名";
-  const fit = coverTitleFit(book.title);
-  // 版式按书名哈希定：书脊 / 纹理框 / 竖排 / 极简大字，同一本书永远同一张
+  const pal = PALETTES[hash % PALETTES.length];
   const latin = (String(book.title).match(/[\x00-\xff]/g) || []).length > String(book.title).length * 0.6;
   let layout = ["spine", "texture", "vertical", "minimal"][Math.floor(hash / PALETTES.length) % 4];
   if (layout === "vertical" && latin) layout = "spine"; // 英文书名竖排不好看
+  const fit = coverTitleFit(book.title, layout);
   const ornament = layout === "texture" ? `<div class="cover-ornament">${icon("sparkle")}</div>`
-    : layout === "spine" ? `<div class="cover-ornament">小说</div>`
     : layout === "minimal" ? `<div class="cover-ornament"></div>` : "";
-  let pct = layout === "minimal" ? Math.min(24, fit.pct * 1.1) : fit.pct;
-  if (layout === "spine") pct *= 0.84; // 书脊版式可用宽更窄
-  if (layout === "texture") pct *= 0.86; // 纹理版式标题区更靠下，字号再收一档防压作者行
-  if (layout === "vertical") pct = Math.min(pct, 16, Math.max(8.5, Math.sqrt(1450 / Math.max(fit.len || 6, 1)))); // 竖排按列数反推字号防溢出
-  return `<div class="cover-auto cover-layout-${layout}" style="background:linear-gradient(160deg,${b},${a} 74%)">
+  // 生成封面不放作者名（泰英）：空间全给书名，作者在封面下方书卡信息里显示
+  return `<div class="cover-auto cover-layout-${layout}" style="--cover-a:${pal.a};--cover-b:${pal.b};--cover-accent:${pal.accent}">
     <div class="cover-frame"></div>${ornament}
-    <div class="cover-title" data-pct="${pct}" style="--cover-lines:${fit.lines}">${esc(book.title)}</div>
-    <div class="cover-rule"></div>
-    <div class="cover-author">${author} 著</div></div>`;
+    <div class="cover-title" data-pct="${fit.pct}" style="--cover-lines:${fit.lines};--cover-pct:${fit.pct}">${esc(book.title)}</div>
+    <div class="cover-rule"></div></div>`;
 }
 /* ================= 书架 ================= */
 let books = [];          // 全部书籍（含章节与原文件）
