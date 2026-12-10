@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#eaf2fb">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小说阅读器">
@@ -2890,12 +2891,55 @@ body.in-app #btn-fullscreen,body.in-app #mine-fullscreen,body.in-app #side-full{
    岛下方与书架同结构——旧位置收起占位把药丸顶离屏幕顶不贴顶。
    两 spacer 防 flex 压缩，占位高度以 JS 动画值为准。 */
 #shelf-head-spacer,#mine-head-spacer{flex:none}
+
+/* ================= v2.1.9 我的页快滑优化 + 日夜跟随系统（泰英） =================
+   泰英真机：v2.1.8 内容联动后「我的」拉快了手有点卡。先量后改
+   （headless 390x844、CPU 4x、2600px/s 往返快滑）：「我的」首轮
+   p95 33.3ms、超 25ms 帧 12 个，书架 p95 16.8ms；逐个 A/B 后
+   卡片去阴影/去岛模糊/隐日历/content-visibility 均回到 p95
+   16.8ms、超帧 1-6 个。根因是凸起玻璃卡（4 层渐变+::before
+   双渐变+6 层阴影）与日历大卡在快速滚动+岛形变内容层 transform
+   时逐帧重光栅，安卓 WebView 分块光栅跟不上。修法不压平玻璃：
+   大卡片 content-visibility:auto 离屏跳过渲染（intrinsic-size
+   记住真实高防滚动条跳），投影收一档、::before 简化一层渐变，
+   凸起感/高光边/主题色染全保留。 */
+.mine-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.mine-card.cal-card{contain-intrinsic-size:auto 560px}
+.mine-card,.mine-card.cal-card,.stat-card{
+  box-shadow:
+    0 10px 20px rgba(var(--accent-rgb),.14),
+    0 2px 6px rgba(40,70,120,.09),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 1px 0 0 rgba(255,255,255,.50),
+    inset -1px 0 0 rgba(255,255,255,.36)!important}
+body.night .mine-card,body.night .mine-card.cal-card,body.night .stat-card{
+  box-shadow:
+    0 9px 18px rgba(0,0,0,.32),
+    0 2px 5px rgba(0,0,0,.24),
+    inset 0 1px 0 rgba(200,232,255,.42),
+    inset 1px 0 0 rgba(200,232,255,.15),
+    inset -1px 0 0 rgba(200,232,255,.10)!important}
+.mine-card::before,.stat-card::before{
+  background:linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,0) 30%)!important}
+body.night .mine-card::before,body.night .stat-card::before{
+  background:linear-gradient(180deg,rgba(200,232,255,.15),rgba(200,232,255,0) 30%)!important}
+/* 日夜切换钮与搜索/导入同一视觉语言，图标走 --ink 不白压白 */
+#btn-appearance{color:var(--ink)}
+#btn-appearance .ico{display:inline-flex}
+html{color-scheme:light}
+body.night{color-scheme:dark}
 </style>
 
 </head>
 <body>
-<script>/* v2.1.7：安卓壳内标记 in-app，隐藏三个全屏入口（渲染前执行，不闪现） */
-try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBridge.checkUpdate))document.body.classList.add("in-app")}catch(e){}</script>
+<script>/* v2.1.7 壳内标记 in-app；v2.1.9 渲染前按日夜档位+系统深色
+   先定 night 类，打开不闪一帧白/黑 */
+try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBridge.checkUpdate))document.body.classList.add("in-app")}catch(e){}
+try{var _cls=innerWidth<900?"phone":"desktop";
+var _st=JSON.parse(localStorage.getItem("xs-settings-"+_cls)||localStorage.getItem("xs-settings")||"null")||{};
+var _ap=_st.appearance||"auto";
+var _dark=_ap==="dark"||(_ap==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+if(_dark)document.body.classList.add("night");}catch(e){}</script>
 <div id="app-root">
 <div id="boot-skeleton" aria-hidden="true"><div class="sk-head"><div class="sk-line sk-title"></div><div class="sk-line sk-sub"></div><div class="sk-line sk-search"></div></div><div class="sk-grid"><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div></div></div>
 
@@ -2914,6 +2958,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
       <div class="shelf-actions">
         <button class="btn" id="btn-export"><span class="ico" data-icon="download"></span>导出备份</button>
         <button class="btn" id="btn-import-backup"><span class="ico" data-icon="upload"></span>导入备份</button>
+        <button class="btn" id="btn-appearance" aria-label="日间夜间模式：跟随系统"><span class="ico" data-icon="contrast"></span><span class="appearance-label">跟随</span></button>
         <button class="btn" id="btn-fullscreen" aria-label="网页全屏"><span class="ico" data-icon="expand"></span><span class="fs-label">全屏</span></button>
         <button class="btn primary" id="btn-import-book"><span class="ico" data-icon="plus"></span>导入书籍</button>
         <button class="btn" id="btn-mine"><span class="ico" data-icon="user"></span>我的</button>
@@ -2940,7 +2985,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.8 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3002,7 +3047,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.8 · 青灵<br>
+      小说阅读器 v2.1.9 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3136,7 +3181,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3176,7 +3221,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.8";
+const APP_VERSION = "2.1.9";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3197,6 +3242,7 @@ const ICONS = {
   "sliders": '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   "list": '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="18" r="1" fill="currentColor" stroke="none"/>',
   "bookmark": '<path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/>',
+  "contrast": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
   "moon": '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
   "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
   "expand": '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
@@ -3293,7 +3339,7 @@ function deviceClass() {
 let settingsClass = deviceClass();
 const defaultSettingsFor = cls => ({
   fontSize: cls === "desktop" ? 20 : 19, lineHeight: 1.9, margin: cls === "desktop" ? 44 : 22,
-  theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
+  theme: "paper", prevTheme: "paper", appearance: "auto", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
   paraGap: 0.72, letterSpacing: 0, indent: true, align: "justify", fontFamily: "serif", fontForUI: false, fpsMeter: false,
 });
 const defaultSettings = () => defaultSettingsFor(settingsClass);
@@ -3472,7 +3518,40 @@ function buildAccentPickers() {
     });
   });
 }
+/* v2.1.9 日夜三档（泰英）：跟随系统（默认）→日间→夜间循环。
+   appearance 存设置档案（手机/电脑各一份、随备份走）；theme 仍是
+   生效主题（night 或日间底色），prevTheme 记日间底色。旧档案没有
+   appearance 一律按跟随系统迁移，旧手动夜间记录不卡住跟随——
+   系统日间就回日间底色，系统夜间进夜间。阅读底栏手动切日/夜 =
+   设为手动档；设置里选日间背景色 = 手动日间。系统深色变化时
+   auto 档实时跟随（matchMedia 监听在初始化处）。 */
+const systemDarkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function resolveAppearance() {
+  if (!["auto","light","dark"].includes(settings.appearance)) settings.appearance = "auto";
+  if (!THEMES[settings.prevTheme] || settings.prevTheme === "night") settings.prevTheme = "paper";
+  const dark = settings.appearance === "dark" ||
+    (settings.appearance === "auto" && !!(systemDarkMQ && systemDarkMQ.matches));
+  if (dark) { if (settings.theme !== "night") settings.prevTheme = settings.theme; settings.theme = "night"; }
+  else settings.theme = settings.prevTheme;
+  return dark;
+}
+function syncAppearanceBtn() {
+  const btn = $("#btn-appearance"); if (!btn) return;
+  const mode = settings.appearance || "auto";
+  const meta = {auto:["contrast","跟随","日间夜间模式：跟随系统"],
+    light:["sun","日间","日间夜间模式：日间"],
+    dark:["moon","夜间","日间夜间模式：夜间"]}[mode];
+  btn.innerHTML = `<span class="ico">${icon(meta[0])}</span><span class="appearance-label">${meta[1]}</span>`;
+  btn.setAttribute("aria-label", meta[2]); btn.title = meta[2];
+}
+function cycleAppearance() {
+  const order = ["auto","light","dark"];
+  settings.appearance = order[(order.indexOf(settings.appearance || "auto") + 1) % 3];
+  resolveAppearance(); saveSettings(); applySettings(); haptic("selection");
+  toast({auto:"日夜：跟随系统", light:"日夜：日间", dark:"日夜：夜间"}[settings.appearance]);
+}
 function applySettings() {
+  resolveAppearance();
   const th = THEMES[settings.theme] || THEMES.paper;
   const r = document.documentElement.style;
   r.setProperty("--read-bg", th.bg); r.setProperty("--outside-bg", th.outside || th.bg); r.setProperty("--read-text", th.text); r.setProperty("--read-sub", th.sub);
@@ -3501,6 +3580,9 @@ function applySettings() {
   applyAccent();
   $("#btn-night").innerHTML = `<span class="ico">${icon(night ? "sun" : "moon")}</span><small>${night ? "日间" : "夜间"}</small>`;
   const sn = $("#side-night"); if (sn) sn.innerHTML = `<span class="ico">${icon(night ? "sun" : "moon")}</span><small>${night ? "日间" : "夜间"}</small>`;
+  syncAppearanceBtn();
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute("content", night ? "#161c24" : "#eaf2fb");
   syncSettingsUI();
 }
 let _syncSettingsSig = "";
@@ -7481,6 +7563,7 @@ function buildSettingsUI() {
     `<button class="chip" data-width="${k}">${w.name}</button>`).join("");
   $$("#theme-row .theme-chip").forEach(c => c.onclick = () => {
     settings.theme = c.dataset.theme;
+    settings.appearance = "light"; // 选日间背景色 = 手动日间档
     if (settings.theme !== "night") settings.prevTheme = settings.theme;
     saveSettings(); applySettings(); haptic("selection");
   });
@@ -7570,8 +7653,9 @@ function applyBrightness() {
   $("#dim-overlay").style.opacity = String(Math.max(0, (100 - v)) / 100 * .72);
 }
 function toggleNight() {
-  if (settings.theme === "night") settings.theme = settings.prevTheme || "paper";
-  else { settings.prevTheme = settings.theme; settings.theme = "night"; }
+  // 阅读底栏手动切 = 手动档（岛上按钮随之显示日间/夜间，不再跟随）
+  settings.appearance = settings.theme === "night" ? "light" : "dark";
+  resolveAppearance();
   saveSettings(); applySettings(); haptic("light");
 }
 function readerMoreMenu() {
@@ -8124,6 +8208,12 @@ function bindEvents() {
   /* v2.1.7 兜底：bridge 若注入较晚，初始化时再标记一次 */
   try{const b=window.AndroidBridge;if(b&&(b.appVersion||b.checkUpdate))document.body.classList.add("in-app")}catch(e){}
   const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
+  const apBtn = $("#btn-appearance"); if (apBtn) apBtn.onclick = cycleAppearance;
+  if (systemDarkMQ && systemDarkMQ.addEventListener)
+    systemDarkMQ.addEventListener("change", () => {
+      if ((settings.appearance || "auto") !== "auto") return;
+      resolveAppearance(); saveSettings(); applySettings();
+    });
   const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
   const onFsChange = () => {
     syncFullscreenLabels();
