@@ -65,7 +65,7 @@ input{font-family:inherit}
 .page-layer{position:absolute;inset:0;background:transparent;overflow:hidden}
 .paged-paper{overflow:hidden;position:relative}
 .page-cols{height:100%;column-fill:auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(26px + env(safe-area-inset-bottom))}
-#scroll-wrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#scroll-wrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(100,181,255,.55) transparent}
 .scroll-inner{max-width:900px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) var(--margin) 60px}
 .chapter-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:calc(var(--font-size) + 6px);font-weight:700;line-height:1.5;margin:6px 0 26px}
 .para{font-size:var(--font-size);line-height:var(--line-height);margin:0 0 calc(var(--font-size) * .72);text-align:justify;word-break:break-word}
@@ -145,6 +145,9 @@ body.night .stepper button{background:#2a2622}
 .chip-row{display:flex;gap:9px;flex-wrap:wrap}
 .chip{padding:9px 15px;border-radius:999px;border:1.5px solid var(--bar-line);font-size:14px;font-weight:600;background:transparent}
 .chip.on{border-color:var(--accent);color:var(--accent);background:rgba(10,132,255,.10)}
+.chip:disabled{opacity:.38;pointer-events:none}
+.mode-note{display:none;font-size:12.5px;color:var(--shelf-sub);margin-top:8px;line-height:1.6}
+@media(min-width:900px){.mode-note{display:block}}
 .theme-chip{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--bar-line);position:relative;font-size:12px;font-weight:700}
 .theme-chip.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.28)}
 
@@ -231,6 +234,40 @@ body.night .mine-card{background:#2a231c}
   .book-card:hover .cover{transform:translateY(-5px)}
   .cover{transition:transform .18s}
 }
+.ch-nav-top{position:absolute;top:16px;z-index:24;display:none;align-items:center;gap:4px;
+  padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:650;color:var(--bar-text);
+  background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  opacity:.88;transition:opacity .2s,color .2s,transform .15s}
+.ch-nav-top:hover{opacity:1;color:var(--accent)}
+.ch-nav-top:active{transform:scale(.96)}
+.ch-nav-top:disabled{opacity:.32;pointer-events:none}
+#reader.bars-on .ch-nav-top{top:78px;opacity:.94}
+.ch-nav-top{transition:opacity .2s,color .2s,transform .15s,top .22s ease}
+.reader-back{position:absolute;top:16px;left:18px;z-index:32;display:none;align-items:center;gap:5px;
+  min-height:48px;padding:11px 20px 11px 15px;border-radius:999px;font-size:15px;font-weight:700;color:var(--bar-text);
+  background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  transition:color .2s,transform .15s,background .2s}
+.reader-back:hover{color:var(--accent);background:rgba(190,228,255,.72)}
+.reader-back:active{transform:scale(.96)}
+@media(min-width:900px){.reader-back{display:inline-flex}}
+.bar-btn{min-width:48px;height:48px}
+.ch-end-nav{display:none}
+@media(min-width:900px){
+  .scroll-inner{padding-bottom:160px}
+  .next-ch-btn{display:none}
+  .ch-nav-top{display:inline-flex}
+  .ch-end-nav{display:flex;justify-content:center;gap:14px;margin:22px 0 6px}
+}
+.ch-end-btn{padding:12px 26px;border-radius:999px;font-size:14.5px;font-weight:700;color:var(--bar-text);
+  background:var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);transition:transform .15s,color .2s}
+.ch-end-btn:hover{color:var(--accent)}
+.ch-end-btn:active{transform:scale(.96)}
+.ch-end-btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-color:rgba(255,255,255,.5)}
+.ch-end-btn.primary:hover{color:#fff}
+.ch-end-btn:disabled{opacity:.32;pointer-events:none}
 .side-tools{position:absolute;top:50%;transform:translateY(-50%);z-index:25;display:none;flex-direction:column;gap:6px}
 @media(min-width:900px){.side-tools{display:flex}}
 .side-tools button{width:56px;padding:10px 0 8px;border-radius:14px;background:var(--bar-bg);color:var(--bar-text);border:1px solid var(--bar-line);font-size:19px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 12px rgba(60,40,10,.10)}
@@ -390,6 +427,20 @@ body.night .book-name{color:#e3edf7}
 .mine-avatar{box-shadow:0 8px 22px rgba(0,70,160,.30),inset 0 1px 0 rgba(255,255,255,.9)}
 .stat-card,.mine-card{border-radius:26px}
 .cal-cell{border-radius:13px}
+/* 书架顶部：悬浮圆角液态玻璃卡，不再是整幅方正顶栏 */
+.shelf-head{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:20;
+  width:calc(100% - 28px);max-width:1080px;margin:12px auto 4px;
+  border-radius:30px;padding:20px 22px 18px;border:1px solid var(--glass-border);
+  background:var(--glass-sheen),var(--glass-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.05);backdrop-filter:blur(24px) saturate(190%) brightness(1.05);
+  box-shadow:var(--glass-shadow)}
+body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
+.shelf-body{padding-top:16px}
+@media(max-width:899px){.shelf-head{width:calc(100% - 24px);border-radius:28px;padding:18px 18px 16px;margin-top:10px}}
+/* 我的顶部：同样悬浮圆角卡 */
+.mine-head{width:calc(100% - 28px);max-width:860px;margin:12px auto 0;border-radius:32px;
+  padding:22px 24px 28px;border:1px solid rgba(255,255,255,.45)}
+@media(max-width:899px){.mine-head{width:calc(100% - 24px);border-radius:30px;padding:20px 20px 26px}}
 </style>
 </head>
 <body>
@@ -421,7 +472,7 @@ body.night .book-name{color:#e3edf7}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.2.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 五种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.2.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 五种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -455,7 +506,7 @@ body.night .book-name{color:#e3edf7}
     <div class="mine-card">
       <h3>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.2.0 · 青灵<br>
+      小说阅读器 v1.2.1 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -474,6 +525,9 @@ body.night .book-name{color:#e3edf7}
   <div id="read-stage"></div>
   <div id="dim-overlay"></div>
   <div id="bookmark-ribbon">🔖</div>
+  <button class="reader-back" id="btn-reader-back" title="返回书架">‹ 返回书架</button>
+  <button class="ch-nav-top" id="btn-prev-ch-top" data-ch-dir="-1" title="上一章（←）">‹ 上一章</button>
+  <button class="ch-nav-top" id="btn-next-ch-top" data-ch-dir="1" title="下一章（→）">下一章 ›</button>
   <div class="side-tools" id="side-tools">
     <button id="side-toc">☰<small>目录</small></button>
     <button id="side-bookmark">🔖<small>书签</small></button>
@@ -536,7 +590,7 @@ body.night .book-name{color:#e3edf7}
   </div></div>
   <div class="set-row"><div class="set-label">背景</div><div class="set-ctrl chip-row" id="theme-row"></div></div>
   <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:9px">翻页方式</div>
-    <div class="set-ctrl chip-row" id="mode-row"></div></div>
+    <div class="set-ctrl"><div class="chip-row" id="mode-row"></div><div class="mode-note">电脑端为滚动阅读，翻页方式在手机上生效。</div></div></div>
   <div class="set-row"><div class="set-label">亮度</div><div class="set-ctrl">
     <span>🔅</span><input type="range" class="set-range" id="brightness" min="25" max="100" value="100"><span>🔆</span>
   </div></div>
@@ -548,7 +602,7 @@ body.night .book-name{color:#e3edf7}
     </select>
     <button class="btn primary" id="btn-auto-read">▶ 开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">长按文字可划线 · 电脑按住 Alt 拖动可选字<br>小说阅读器 v1.2.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.2.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -575,7 +629,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.2.1";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -646,7 +700,7 @@ function syncSettingsUI() {
   $("#val-line").textContent = Number(settings.lineHeight).toFixed(1);
   $("#val-margin").textContent = settings.margin;
   $$("#theme-row .theme-chip").forEach(c => c.classList.toggle("on", c.dataset.theme === settings.theme));
-  $$("#mode-row .chip").forEach(c => c.classList.toggle("on", c.dataset.mode === settings.mode));
+  $$("#mode-row .chip").forEach(c => { c.classList.toggle("on", c.dataset.mode === settings.mode); c.disabled = isDesktop(); });
   $$("#width-row .chip").forEach(c => c.classList.toggle("on", c.dataset.width === settings.width));
 }
 
@@ -1371,6 +1425,7 @@ function chapterHTML(book, chIdx, withEnd) {
     html += `<div class="chapter-end">— 本章完 —</div>`;
     if (!last) html += `<button class="next-ch-btn" data-next-ch>下一章：${esc(book.chapters[chIdx + 1].title)} ›</button>`;
     else html += `<div class="chapter-end">— 全书完 —</div>`;
+    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1">‹ 上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn primary" data-ch-dir="1">下一章 ›</button></div>`;
   }
   return html;
 }
@@ -1431,7 +1486,11 @@ function positionSideTools() {
   const pw = paperWidth(), W = pageWidth();
   el.style.left = Math.min(W - 66, (W + pw) / 2 + 16) + "px";
   const rib = $("#bookmark-ribbon");
-  if (rib) rib.style.right = Math.max(14, (W - pw) / 2 + 20) + "px";
+  if (rib) rib.style.right = (W >= 900 ? (W - pw) / 2 + 118 : Math.max(14, (W - pw) / 2 + 20)) + "px";
+  const prevTop = $("#btn-prev-ch-top"), nextTop = $("#btn-next-ch-top");
+  const inset = (W - pw) / 2;
+  if (prevTop) prevTop.style.left = (inset > 290 ? inset - 122 : Math.max(inset + 16, 168)) + "px"; // 宽屏放纸外，窄屏给「返回书架」让位
+  if (nextTop) nextTop.style.right = (inset > 290 ? inset - 122 : inset + 16) + "px";
 }
 function currentBookmark() {
   return R?.book.bookmarks.find(b => b.chapter === R.chapter && b.para === R.anchorPara);
@@ -1444,10 +1503,10 @@ function renderReader(anchorPara) {
   if (!R) return;
   stopAutoRead(false);
   clearSelectionUI();
-  $("#reader").classList.toggle("scroll-mode", settings.mode === "scroll");
+  $("#reader").classList.toggle("scroll-mode", isScrollView());
   const st = stage();
   st.innerHTML = "";
-  if (settings.mode === "scroll") {
+  if (isScrollView()) {
     st.innerHTML = `<div id="scroll-wrap"><div class="scroll-paper" style="max-width:${paperWidth()}px"><div class="scroll-inner">${chapterHTML(R.book, R.chapter, true)}</div></div></div>`;
     const wrap = $("#scroll-wrap");
     wrap.addEventListener("scroll", onScrollProgress, {passive: true});
@@ -1473,17 +1532,30 @@ function renderReader(anchorPara) {
   updateReaderChrome();
   saveProgress();
 }
+function isDesktop() { return innerWidth >= 900; }
+function isScrollView() { return isDesktop() || settings.mode === "scroll"; } // 电脑端永远滚动阅读，翻页方式只在手机生效
 function bindChapterEndButtons() {
   $$("[data-next-ch]").forEach(b => b.onclick = e => { e.stopPropagation(); gotoChapter(R.chapter + 1, 0); });
+  $$("[data-ch-dir]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    gotoChapter(R.chapter + (+b.dataset.chDir), 0); // 切章无动画，立即到新章顶部
+  });
+  $$("[data-open-toc]").forEach(b => b.onclick = e => { e.stopPropagation(); openDrawer("toc"); });
+  updateChapterNavButtons();
+}
+function updateChapterNavButtons() {
+  if (!R) return;
+  $$('[data-ch-dir="-1"]').forEach(b => b.disabled = R.chapter <= 0);
+  $$('[data-ch-dir="1"]').forEach(b => b.disabled = R.chapter >= R.book.chapters.length - 1);
 }
 function onScrollProgress() {
-  if (!R || settings.mode !== "scroll") return;
+  if (!R || !isScrollView()) return;
   const wrap = $("#scroll-wrap"); if (!wrap) return;
   const top = wrap.scrollTop + 90;
   let para = 0;
   wrap.querySelectorAll("[data-para]").forEach(el => { if (el.offsetTop <= top) para = +el.dataset.para; });
   if (para !== R.anchorPara) { R.anchorPara = para; updateReaderChrome(); saveProgressThrottled(); }
-  else updateStatusLine();
+  else { updateStatusLine(); updateChapterNavButtons(); }
 }
 function updateStatusLine() {
   if (!R) return;
@@ -1492,7 +1564,7 @@ function updateStatusLine() {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0");
   $("#status-chapter").textContent = `${hh}:${mm} · ${ch.title}`;
-  $("#status-page").textContent = settings.mode === "scroll"
+  $("#status-page").textContent = isScrollView()
     ? `第${R.chapter + 1}/${R.book.chapters.length}章 · ${pct.toFixed(1)}%`
     : `第${R.chapter + 1}/${R.book.chapters.length}章 · 本章${R.page + 1}/${R.totalPages}页 · ${pct.toFixed(1)}%`;
 }
@@ -1512,6 +1584,7 @@ function updateReaderChrome() {
   $("#btn-bookmark").classList.toggle("on", marked);
   syncRibbon();
   updateStatusLine();
+  updateChapterNavButtons();
 }
 let saveTimer = null;
 function saveProgressThrottled() { clearTimeout(saveTimer); saveTimer = setTimeout(saveProgress, 600); }
@@ -1896,7 +1969,7 @@ function setSlideCover(state, dx) {
 }
 
 function animateTurn(dir) {
-  if (!R || settings.mode === "scroll") return false;
+  if (!R || isScrollView()) return false;
   if (R.animating && turnAnim) turnAnim.finish(); // 快速连翻：先收尾再翻
   const target = turnTarget(dir);
   if (!target) { toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false; }
@@ -1923,7 +1996,7 @@ function animateTurn(dir) {
 function nextPage() {
   if (!R) return;
   R.lastInteract = Date.now();
-  if (settings.mode === "scroll") {
+  if (isScrollView()) {
     const w = $("#scroll-wrap");
     if (w.scrollTop + w.clientHeight >= w.scrollHeight - 30) {
       if (R.chapter < R.book.chapters.length - 1) gotoChapter(R.chapter + 1, 0); else toast("已经是最后一章了");
@@ -1933,7 +2006,7 @@ function nextPage() {
 function prevPage() {
   if (!R) return;
   R.lastInteract = Date.now();
-  if (settings.mode === "scroll") {
+  if (isScrollView()) {
     const w = $("#scroll-wrap");
     if (w.scrollTop <= 10) {
       if (R.chapter > 0) { gotoChapter(R.chapter - 1, 0); requestAnimationFrame(() => { const nw = $("#scroll-wrap"); if (nw) nw.scrollTop = nw.scrollHeight; }); }
@@ -2013,7 +2086,7 @@ function readerPointerDown(e) {
   if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,.side-tools,button,input,a")) return;
   if (e.button != null && e.button !== 0) return;
   R.lastInteract = Date.now();
-  if (settings.mode === "scroll") { // 滚动模式：原生选字，只记录点按
+  if (isScrollView()) { // 滚动视图（电脑端/上下滚动）：原生选字，只记录点按
     gesture = {x: e.clientX, y: e.clientY, t: Date.now(), scroll: true};
     return;
   }
@@ -2055,7 +2128,7 @@ function readerPointerMove(e) {
     e.preventDefault();
     return;
   }
-  if (g.altSelect || g.dismissed || g.scroll || settings.mode === "scroll") return;
+  if (g.altSelect || g.dismissed || g.scroll || isScrollView()) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y;
   if (g.pulling) { // 下拉书签带跟手
     e.preventDefault();
@@ -2165,7 +2238,8 @@ function readerPointerUp(e) {
   const markId = g.markId || document.elementFromPoint(e.clientX, e.clientY)?.closest?.("mark.hl")?.dataset.hl;
   if (markId) { openHighlightPop(markId, e.clientX, e.clientY); return; }
   const x = e.clientX, W = innerWidth;
-  if (x < W * .3) prevPage();
+  if (isDesktop()) $("#reader").classList.toggle("bars-on"); // 电脑端点按只开关菜单，不翻页
+  else if (x < W * .3) prevPage();
   else if (x > W * .7) nextPage();
   else $("#reader").classList.toggle("bars-on");
 }
@@ -2397,7 +2471,7 @@ function startAutoRead() {
   toast("自动阅读中，点任意位置暂停", 1800);
   const step = () => {
     if (!autoRead.on || !R) return;
-    if (settings.mode === "scroll") {
+    if (isScrollView()) {
       const w = $("#scroll-wrap");
       if (w) {
         if (w.scrollTop + w.clientHeight >= w.scrollHeight - 20) {
@@ -2412,7 +2486,7 @@ function startAutoRead() {
       autoRead.timer = setTimeout(step, autoRead.speed * 1000);
     }
   };
-  autoRead.timer = setTimeout(step, settings.mode === "scroll" ? 400 : autoRead.speed * 1000);
+  autoRead.timer = setTimeout(step, isScrollView() ? 400 : autoRead.speed * 1000);
 }
 function stopAutoRead(notify) {
   if (autoRead.on && notify) toast("自动阅读已暂停");
@@ -2605,6 +2679,7 @@ function buildSettingsUI() {
     saveSettings(); applySettings();
   });
   $$("#mode-row .chip").forEach(c => c.onclick = () => {
+    if (isDesktop()) return; // 电脑端滚动阅读，翻页方式只在手机生效（设置保留）
     settings.mode = c.dataset.mode; saveSettings(); syncSettingsUI();
     if (R) renderReader(R.anchorPara);
     toast("翻页方式：" + MODES[settings.mode]);
@@ -2684,6 +2759,7 @@ function bindEvents() {
   $("#cal-next").onclick = () => renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1);
 
   $("#btn-back").onclick = () => closeReader(false);
+  $("#btn-reader-back").onclick = () => closeReader(false);
   $("#mine-back").onclick = goBack;
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
@@ -2738,38 +2814,38 @@ function bindEvents() {
   reader.addEventListener("pointermove", readerPointerMove);
   reader.addEventListener("pointerup", readerPointerUp);
   reader.addEventListener("pointercancel", readerPointerCancel);
-  reader.addEventListener("contextmenu", e => { if (settings.mode !== "scroll" && !e.target.closest("input,textarea")) e.preventDefault(); });
+  reader.addEventListener("contextmenu", e => { if (!isScrollView() && !e.target.closest("input,textarea")) e.preventDefault(); });
   reader.addEventListener("selectstart", e => {
-    if (settings.mode !== "scroll" && !reader.classList.contains("selecting")) e.preventDefault();
+    if (!isScrollView() && !reader.classList.contains("selecting")) e.preventDefault();
   });
   reader.addEventListener("dragstart", e => e.preventDefault());
   document.addEventListener("selectionchange", () => setTimeout(checkSelection, 60));
-  let wheelLock = 0;
-  reader.addEventListener("wheel", e => {
-    if (!R || settings.mode === "scroll") return;
-    if (e.target.closest(".drawer,.sheet,.read-bar")) return;
-    const now = Date.now();
-    if (now - wheelLock < 420 || Math.abs(e.deltaY) < 24) return;
-    wheelLock = now;
-    if (e.deltaY > 0) nextPage(); else prevPage();
-  }, {passive: true});
   document.addEventListener("keydown", e => {
     if (e.target.matches("input,textarea")) return;
     if (!R) return;
-    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); nextPage(); }
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevPage(); }
-    else if (e.key === "f" || e.key === "F") toggleFullscreen();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); searchInBook(); }
     else if (e.key === "Escape") {
       if ($("#modal-root").innerHTML) closeModal();
       else if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) closePanels();
       else if (reader.classList.contains("bars-on")) reader.classList.remove("bars-on");
     }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); searchInBook(); }
+    else if (e.key === "f" || e.key === "F") toggleFullscreen();
+    else if (isDesktop()) {
+      const w = $("#scroll-wrap");
+      if (e.key === "ArrowRight") { e.preventDefault(); gotoChapter(R.chapter + 1, 0); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); gotoChapter(R.chapter - 1, 0); }
+      else if (w && (e.key === " " || e.key === "PageDown")) { e.preventDefault(); w.scrollBy({top: w.clientHeight * (e.shiftKey ? -.88 : .88), behavior: "smooth"}); }
+      else if (w && e.key === "PageUp") { e.preventDefault(); w.scrollBy({top: -w.clientHeight * .88, behavior: "smooth"}); }
+      else if (w && e.key === "ArrowDown") { e.preventDefault(); w.scrollBy({top: 90}); }
+      else if (w && e.key === "ArrowUp") { e.preventDefault(); w.scrollBy({top: -90}); }
+    }
+    else if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); nextPage(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevPage(); }
   });
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (R) renderReader(R.anchorPara); }, 220);
+    resizeTimer = setTimeout(() => { syncSettingsUI(); if (R) renderReader(R.anchorPara); }, 220);
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
   window.addEventListener("beforeunload", saveProgress);
