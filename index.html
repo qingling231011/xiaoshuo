@@ -2357,6 +2357,31 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
   -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
   backdrop-filter:blur(16px) saturate(160%)!important;
   box-shadow:var(--glass-shadow)!important}
+
+/* ================= v2.0.8 书架灵动岛同步「我的」（泰英） =================
+   泰英：我的那边效果非常好，书架同步成我的那种。两岛本共用
+   createIsland（形变 440ms/过冲/交叉淡入一致），差异在：收起阈值
+   书架 150 vs 我的 64、药丸内边距、mini 间距/按钮高、展开内容
+   scale 缩放过渡（我的无）、顶卡几何（圆角/内边距）。本块把书架
+   逐项对齐「我的」现值，JS 阈值同步 64。 */
+#shelf-head{width:calc(100% - 28px);max-width:860px;margin-left:auto;margin-right:auto;
+  border-radius:32px;flex:none}
+.shelf-head-mini{gap:10px}
+.shelf-head.is-collapsed{padding:7px 16px 7px 12px}
+.shelf-head.is-collapsed .head-full>.shelf-head-in{transform:none}
+.shelf-head.is-collapsed .shelf-head-mini{transform:none}
+.mini-btn{width:38px;height:38px}
+@media(max-width:899px){
+  #shelf-head{width:calc(100% - 24px);border-radius:30px;padding:18px 20px 20px}
+  #shelf-head.is-collapsed{padding:7px 16px 7px 12px}
+}
+body.fs-rotated #shelf-head{width:calc(100% - 24px);border-radius:30px;padding:18px 20px 20px}
+body.fs-rotated #shelf-head.is-collapsed{padding:7px 16px 7px 12px}
+/* 收起时占位补偿会改内容高，关滚动锚定防浏览器把 scrollTop 拉回 0
+   又展开（书架头高 205、阈值 64 时实测复现；「我的」头矮未触发） */
+#tab-pager>.tab-page{overflow-anchor:none}
+#shelf-head.is-collapsed{width:min(360px,calc(100% - 24px));border-radius:999px}
+@media(min-width:900px){#shelf-head.is-collapsed{width:min(460px,calc(100% - 28px))}}
 </style>
 
 </head>
@@ -2369,7 +2394,6 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
 <div id="tab-pager">
 <!-- 书架 -->
 <div id="shelf" class="tab-page"><div class="page-inner">
-  <div id="shelf-head-spacer" aria-hidden="true"></div>
   <header class="shelf-head" id="shelf-head"><div class="head-full"><div class="shelf-head-in">
     <div class="shelf-title-row">
       <div>
@@ -2394,6 +2418,7 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
     <button class="mini-btn" id="mini-search" aria-label="搜索书架"><span class="ico" data-icon="search"></span></button>
     <button class="mini-btn primary" id="mini-import" aria-label="导入书籍"><span class="ico" data-icon="plus"></span></button>
   </div></header>
+  <div id="shelf-head-spacer" aria-hidden="true"></div>
   <main class="shelf-body">
     <div class="continue-banner hidden" id="continue-banner"></div>
     <div class="shelf-filters" id="shelf-filters" role="group" aria-label="书架筛选"></div>
@@ -2405,7 +2430,7 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.0.8 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2467,7 +2492,7 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.7 · 青灵<br>
+      小说阅读器 v2.0.8 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2600,7 +2625,7 @@ body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2631,7 +2656,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.7";
+const APP_VERSION = "2.0.8";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7273,7 +7298,7 @@ function bindEvents() {
       const focusSearch = !!e.target.closest("#mini-search");
       expand();
       if (focusSearch) setTimeout(() => $("#shelf-search").focus(), 380);
-    }, 150, "shelf");
+    }, 64, "shelf"); // v2.0.8 与「我的」同阈值 64（泰英：我的效果好，书架同步）
   const mineIsland = createIsland($("#mine-head"), $("#mine-head-spacer"), $("#mine-head-mini"),
     (e, expand) => {
       if (e.target.closest("#mine-mini-back")) return;
