@@ -1309,6 +1309,41 @@ body.fs-rotated.fps-on .mine-head.is-floating{top:calc(30px + env(safe-area-inse
   .mine-head{-webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)}
   body.animating .mine-head{-webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
 }
+
+/* v1.8.12 顶栏完全贴紧顶部（泰英真机截图：顶部留空太多）。
+   挖孔在顶部中央、顶栏文字不在正中，不必为挖孔预留整段安全区：
+   有效顶部安全区封顶 10px，展开大卡与收起药丸都贴到最顶；
+   开帧率牌时只让出药丸本身高度（顶栏 top 固定 27px，药丸底约 24px），
+   不再叠加安全区，帧率牌与顶栏零重叠、中间不留大空。 */
+:root{--sat:min(env(safe-area-inset-top,0px),10px)}
+body.fs-rotated{--sat:min(env(safe-area-inset-left,0px),10px)}
+.shelf-head{top:calc(4px + var(--sat));margin-top:calc(4px + var(--sat))}
+.shelf-head.is-floating,body.fs-rotated .shelf-head.is-floating{top:calc(4px + var(--sat))}
+body.fs-rotated .shelf-head{top:calc(4px + var(--sat));margin-top:calc(4px + var(--sat))}
+.mine-head{margin-top:calc(4px + var(--sat))}
+.mine-head.is-floating,body.fs-rotated .mine-head.is-floating{top:calc(4px + var(--sat))}
+#bar-top{top:calc(6px + var(--sat))}
+.sk-head{margin-top:calc(4px + var(--sat,0px))}
+body.fps-on .shelf-head{top:27px;margin-top:27px}
+body.fps-on .shelf-head.is-floating,body.fs-rotated.fps-on .shelf-head.is-floating{top:27px}
+body.fps-on .mine-head{margin-top:27px}
+body.fps-on .mine-head.is-floating,body.fs-rotated.fps-on .mine-head.is-floating{top:27px}
+body.fps-on #bar-top{top:29px}
+body.fps-on .sk-head{margin-top:27px}
+
+/* v1.8.12 收起药丸去蓝块：原药丸底色太透（白 .72 + 主题色晕染 .34），
+   压在统计卡上时背景模糊把下方卡片染成一片蓝、色块不一致。改与书架
+   药丸同款高不透明玻璃底，晕染减半，下方卡片保持原色。 */
+.mine-head.is-collapsed{background:var(--glass-sheen),
+  radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.16),transparent 58%),
+  var(--glass-bg-strong)}
+body.night .mine-head.is-collapsed{background:var(--glass-sheen),
+  radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.14),transparent 58%),
+  var(--glass-bg-strong)}
+
+/* 悬浮药丸 top 已定位，展开态 margin-top 不能再叠一遍（否则 top 双倍下沉） */
+.shelf-head.is-floating,.mine-head.is-floating,
+body.fps-on .shelf-head.is-floating,body.fps-on .mine-head.is-floating{margin-top:0}
 </style>
 </head>
 <body>
@@ -1354,7 +1389,7 @@ body.fs-rotated.fps-on .mine-head.is-floating{top:calc(30px + env(safe-area-inse
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.11 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.12 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1416,12 +1451,12 @@ body.fs-rotated.fps-on .mine-head.is-floating{top:calc(30px + env(safe-area-inse
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.11 · 青灵<br>
+      小说阅读器 v1.8.12 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.11</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.12</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1548,7 +1583,7 @@ body.fs-rotated.fps-on .mine-head.is-floating{top:calc(30px + env(safe-area-inse
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.11 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.12 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1579,7 +1614,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.11";
+const APP_VERSION = "1.8.12";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
