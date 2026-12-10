@@ -33,6 +33,7 @@ import android.widget.Toast;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.view.Display;
 import android.view.Gravity;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
@@ -61,7 +62,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.5";
+    private static final String APP_VERSION = "1.0.6";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -178,6 +179,8 @@ public class MainActivity extends Activity {
     }
     private View buildSplash() {
         FrameLayout root = new FrameLayout(this);
+        // 硬件层：淡出只走 GPU alpha 合成，不逐帧重绘渐变/图标。
+        try { root.setLayerType(View.LAYER_TYPE_HARDWARE, null); } catch (Throwable ignored) { }
         root.setBackground(ambientGradient());
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -206,7 +209,9 @@ public class MainActivity extends Activity {
         splashDismissed = true;
         final View v = splashView;
         try {
-            v.animate().alpha(0f).setDuration(280).withEndAction(() -> {
+            v.animate().alpha(0f).setDuration(360)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
+                    .withEndAction(() -> {
                 try { ((android.view.ViewGroup) v.getParent()).removeView(v); } catch (Throwable ignored) { }
             }).start();
         } catch (Throwable e) {
@@ -215,7 +220,27 @@ public class MainActivity extends Activity {
         // 兜底：动画被系统打断也绝不挡住书架
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { v.setVisibility(View.GONE); } catch (Throwable ignored) { }
-        }, 600);
+        }, 900);
+    }
+
+    // 页面 finished != 首帧画稳：等 WebView 视觉状态回调（首帧真正上屏）
+    // 再多留一帧让书架布局稳定，然后淡出启动屏，避免进 App 时
+    // 启动屏已消失、书架还在跳/闪的那一下。回调不来有 6 秒兜底。
+    private void dismissSplashWhenPainted() {
+        if (splashDismissed) return;
+        try {
+            if (webView != null && Build.VERSION.SDK_INT >= 23) {
+                webView.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                    @Override
+                    public void onComplete(long requestId) {
+                        new Handler(Looper.getMainLooper()).postDelayed(
+                                MainActivity.this::dismissSplash, 90);
+                    }
+                });
+                return;
+            }
+        } catch (Throwable ignored) { }
+        dismissSplash();
     }
 
     @Override
@@ -242,6 +267,14 @@ public class MainActivity extends Activity {
         }
         try { webView.setBackgroundColor(Color.parseColor("#eaf2fb")); } catch (Throwable ignored) { }
         try {
+            // 显式硬件层：WebView 合成走 GPU，避免软件绘制路径在动画时掉帧。
+            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            // 原生滚动条/边缘辉光会与网页自己的 UI 叠加逐帧重绘，关掉。
+            webView.setVerticalScrollBarEnabled(false);
+            webView.setHorizontalScrollBarEnabled(false);
+            webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        } catch (Throwable ignored) { }
+        try {
             webView.setFitsSystemWindows(false);
             webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
@@ -267,7 +300,17 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // LOAD_DEFAULT：尊重 HTTP 缓存头 + Service Worker，网页热更新不被旧缓存挡住；
+        // LOAD_CACHE_ELSE_NETWORK 虽快但会让新版网页迟迟不生效，不用。
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // 离屏预光栅化：滑入/横滑即将露出的内容提前在 GPU 光栅化，减少滑动中途补绘卡顿。
+        try { s.setOffscreenPreRaster(true); } catch (Throwable ignored) { }
+        // 渲染优先级拉满（旧 API，新版 WebView 可能忽略，无副作用）。
+        try { s.setRenderPriority(WebSettings.RenderPriority.HIGH); } catch (Throwable ignored) { }
+        // Safe Browsing 关：壳只加载自家 GitHub Pages，外部链接一律跳系统浏览器
+        // （见 shouldOverrideUrlLoading），不加载任意第三方页面；关掉可省去
+        // 每次导航的安全浏览查询开销与偶发延迟。
+        try { s.setSafeBrowsingEnabled(false); } catch (Throwable ignored) { }
         s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/" + APP_VERSION);
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
@@ -308,7 +351,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 injectDownloadHook();
                 applyImmersive();
-                dismissSplash();
+                dismissSplashWhenPainted();
             }
 
             @Override
@@ -360,7 +403,45 @@ public class MainActivity extends Activity {
         }, 6000);
     }
 
+    // v1.0.6 帧率稳定性：向系统明确请求本机最高刷新率（泰英手机 120Hz）。
+    // 只在同分辨率模式里挑最高刷新率，避免切模式时分辨率变化引起重排；
+    // preferredRefreshRate 只是偏好，系统仍可因省电/发热降帧——壳能做的是
+    // 不让窗口停在默认 60Hz 档。onCreate/onResume/获焦时重复声明，
+    // 防止从后台回来或系统栏唤出后刷新率档位被重置。
+    private void applyHighRefreshRate() {
+        try {
+            Window w = getWindow();
+            w.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+            WindowManager.LayoutParams lp = w.getAttributes();
+            float best = 0f;
+            int bestModeId = 0;
+            try {
+                Display display = getWindowManager().getDefaultDisplay();
+                Display.Mode current = display.getMode();
+                for (Display.Mode mode : display.getSupportedModes()) {
+                    if (mode.getPhysicalWidth() == current.getPhysicalWidth()
+                            && mode.getPhysicalHeight() == current.getPhysicalHeight()
+                            && mode.getRefreshRate() > best) {
+                        best = mode.getRefreshRate();
+                        bestModeId = mode.getModeId();
+                    }
+                }
+                // 同模式的 alternativeRefreshRates 里可能有更高档（如 120Hz
+                // 作为 60Hz 模式的备选），一并考虑。
+                for (float rate : current.getAlternativeRefreshRates()) {
+                    if (rate > best) best = rate;
+                }
+                if (current.getRefreshRate() > best) best = current.getRefreshRate();
+            } catch (Throwable ignored) { }
+            if (bestModeId != 0) lp.preferredDisplayModeId = bestModeId;
+            // 至少请求 120Hz；设备不支持时系统自动取最接近的档位。
+            lp.preferredRefreshRate = Math.max(best, 120f);
+            w.setAttributes(lp);
+        } catch (Throwable ignored) { }
+    }
+
     private void applyImmersive() {
+        applyHighRefreshRate();
         try {
         Window w = getWindow();
         // Edge-to-edge into the punch-hole cutout area (Android 15/16 black-bar fix):
