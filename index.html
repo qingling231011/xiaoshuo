@@ -1122,9 +1122,68 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
   background:var(--glass-sheen),rgba(252,253,255,.86)}
 body.night .sheet,body.night .drawer,body.night .modal{
   background:var(--glass-sheen),rgba(30,40,54,.88)}
+
+/* ================= v1.8.5 全屏横屏旋转兜底 =================
+   vivo 等浏览器进全屏强制横屏、方向锁也不理（泰英真机反馈）：全屏 +
+   手机 + 视口横屏时，把整个 #app-root 旋转 -90°，宽高互换
+   （100dvh × 100dvw），内容在横屏视口里竖着正显示；书架/我的/阅读/
+   弹窗/抽屉/设置/toast 全在根容器内一起转。触摸命中由浏览器按变换
+   处理，手势坐标在 JS 里映射回本地轴。退出全屏或回到竖屏即移除。 */
+#app-root{min-height:100%}
+#shelf,#mine{min-height:100dvh}
+html.fs-rotated,body.fs-rotated{overflow:hidden;height:100%}
+body.fs-rotated #app-root{position:fixed;left:50%;top:50%;
+  width:100vh;height:100vw;width:100dvh;height:100dvw;
+  transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;background:var(--shelf-bg)}
+body.fs-rotated.night #app-root{background:#1d1712}
+/* 视口是横屏但内容是竖屏：媒体查询按视口宽判会误入桌面布局，
+   这里把手机布局逐项钉回来（底导航/三列书架/隐藏桌面控件等） */
+body.fs-rotated .bottom-nav{display:flex}
+body.fs-rotated .shelf-body{padding-bottom:104px}
+body.fs-rotated #mine{padding-bottom:104px}
+body.fs-rotated .shelf-foot{padding-bottom:118px}
+body.fs-rotated #btn-mine,body.fs-rotated #btn-export,
+body.fs-rotated #btn-import-backup{display:none}
+body.fs-rotated .desktop-only{display:none!important}
+body.fs-rotated .book-grid{grid-template-columns:repeat(3,1fr);gap:20px 14px}
+body.fs-rotated .shelf-actions .btn{padding:8px 12px;font-size:13px}
+body.fs-rotated .reader-back,body.fs-rotated .side-tools,
+body.fs-rotated .ch-nav-top,body.fs-rotated .ch-end-nav,
+body.fs-rotated .mode-note{display:none!important}
+body.fs-rotated .shelf-head{width:calc(100% - 24px);border-radius:28px;
+  padding:15px 18px 14px}
+body.fs-rotated .shelf-head.is-collapsed{width:min(360px,calc(100% - 24px))}
+body.fs-rotated .mine-head{width:calc(100% - 24px);border-radius:30px;
+  padding:20px 20px 26px}
+body.fs-rotated .sheet{left:14px;right:14px;width:auto;margin-left:0;
+  max-height:72dvw;padding-bottom:calc(16px + env(safe-area-inset-right))}
+body.fs-rotated .drawer{width:min(82dvh,348px)}
+body.fs-rotated .modal{max-height:78dvw}
+body.fs-rotated .modal.modal-wide{max-width:min(92dvh,520px)}
+body.fs-rotated #toast{max-width:88dvh;bottom:calc(150px + env(safe-area-inset-right))}
+body.fs-rotated #update-banner{max-width:calc(100dvh - 32px);
+  bottom:calc(92px + env(safe-area-inset-right))}
+body.fs-rotated .mine-sign{max-width:52dvh}
+body.fs-rotated{--ribbon-len:clamp(190px,34dvw,300px)}
+/* 安全区轴向互换：本地顶部 = 视口左侧（刘海侧），本地底部 = 视口右侧 */
+body.fs-rotated .shelf-head{top:calc(6px + env(safe-area-inset-left));
+  margin-top:calc(6px + env(safe-area-inset-left))}
+body.fs-rotated .shelf-head.is-floating{top:calc(6px + env(safe-area-inset-left))}
+body.fs-rotated .bottom-nav{padding-bottom:env(safe-area-inset-right)}
+body.fs-rotated #bar-top{padding-top:env(safe-area-inset-left)}
+body.fs-rotated #bar-bottom{padding-bottom:env(safe-area-inset-right)}
+body.fs-rotated .page-cols{padding-top:calc(18px + env(safe-area-inset-left));
+  padding-bottom:calc(26px + env(safe-area-inset-right))}
+body.fs-rotated .scroll-inner{padding-top:calc(24px + env(safe-area-inset-left))}
+body.fs-rotated .read-status{bottom:calc(6px + env(safe-area-inset-right))}
+body.fs-rotated #fps-meter{top:calc(10px + env(safe-area-inset-left))}
+body.fs-rotated .img-zoom-close{top:calc(14px + env(safe-area-inset-left))}
 </style>
 </head>
 <body>
+<div id="app-root">
 
 <!-- 书架 -->
 <div id="shelf">
@@ -1164,7 +1223,7 @@ body.night .sheet,body.night .drawer,body.night .modal{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.4 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.5 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1214,12 +1273,12 @@ body.night .sheet,body.night .drawer,body.night .modal{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.4 · 青灵<br>
+      小说阅读器 v1.8.5 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.4</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.5</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1345,7 +1404,7 @@ body.night .sheet,body.night .drawer,body.night .modal{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1357,6 +1416,7 @@ body.night .sheet,body.night .drawer,body.night .modal{
 <input type="file" id="file-backup" accept="*/*" class="hidden">
 <input type="file" id="file-font" accept=".ttf,.otf,.woff,.woff2,font/*,*/*" class="hidden">
 <div id="fps-meter" class="hidden" aria-hidden="true"></div>
+</div><!-- /#app-root -->
 
 <script>
 /*!
@@ -1375,7 +1435,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.4";
+const APP_VERSION = "1.8.5";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2287,7 +2347,11 @@ function overlayIsOpen() {
 function syncOverlayLock() {
   const open = overlayIsOpen();
   if (open && _overlayLockY === null) {
-    _overlayLockY = window.scrollY || document.documentElement.scrollTop || 0;
+    _overlayLockY = appScrollY();
+    if (isFsRotated()) { // 旋转时根容器是滚动体，直接锁它
+      const root = $("#app-root"); if (root) root.style.overflowY = "hidden";
+      document.body.classList.add("overlay-lock"); return;
+    }
     const b = document.body;
     b.classList.add("overlay-lock");
     b.style.position = "fixed";
@@ -2295,6 +2359,12 @@ function syncOverlayLock() {
     b.style.left = "0"; b.style.right = "0"; b.style.width = "100%";
   } else if (!open && _overlayLockY !== null) {
     const y = _overlayLockY; _overlayLockY = null;
+    const root = $("#app-root"); if (root) root.style.overflowY = "";
+    if (isFsRotated()) {
+      document.body.classList.remove("overlay-lock");
+      if (root) root.scrollTop = y;
+      return;
+    }
     const b = document.body;
     b.classList.remove("overlay-lock");
     b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = ""; b.style.width = "";
@@ -2310,9 +2380,11 @@ document.addEventListener("touchmove", e => {
   const sc = overlayScroller(e.target);
   if (!sc) { e.preventDefault(); return; } // 蒙层/窗口非滚动区：整页不许动
   const t = e.touches[0];
-  if (sc._lastTouchY == null) { sc._lastTouchY = t.clientY; return; }
-  const dy = t.clientY - sc._lastTouchY;
-  sc._lastTouchY = t.clientY;
+  // 旋转兜底时本地纵轴 = 视口横轴
+  const cur = isFsRotated() ? t.clientX : t.clientY;
+  if (sc._lastTouchY == null) { sc._lastTouchY = cur; return; }
+  const dy = cur - sc._lastTouchY;
+  sc._lastTouchY = cur;
   const atTop = sc.scrollTop <= 0, atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
   if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
 }, {passive: false});
@@ -3624,7 +3696,9 @@ function paraColumn(layer, el) {
   const m = /translateX\((-?[\d.]+)px\)/.exec(cols.style.transform || "");
   const shift = m ? -parseFloat(m[1]) : 0;
   const paperLeft = (pageWidth() - paperWidth()) / 2;
-  const x = el.getBoundingClientRect().left - stage().getBoundingClientRect().left + shift - paperLeft;
+  const er = el.getBoundingClientRect(), sr = stage().getBoundingClientRect();
+  // 旋转兜底时本地左 = 视口下：本地 x 差 = 舞台底 - 元素底
+  const x = (isFsRotated() ? sr.bottom - er.bottom : er.left - sr.left) + shift - paperLeft;
   return Math.max(0, Math.floor((x + 2) / paperWidth()));
 }
 function setLayerPage(layer, page) {
@@ -3740,7 +3814,7 @@ function renderReader(anchorPara) {
   saveProgress();
   prebuildAdjacent();
 }
-function isDesktop() { return innerWidth >= 900; }
+function isDesktop() { return !isFsRotated() && innerWidth >= 900; } // 旋转兜底时视口虽宽，内容是手机竖屏
 function isScrollView() { return isDesktop() || settings.mode === "scroll"; } // 电脑端永远滚动阅读，翻页方式只在手机生效
 function bindChapterEndButtons() {
   $$("[data-next-ch]").forEach(b => b.onclick = e => { e.stopPropagation(); gotoChapter(R.chapter + 1, 0); });
@@ -4116,7 +4190,7 @@ function sentenceBounds(text, at) {
 }
 function startLongPress(g) {
   if (!R || gesture !== g || g.dragging || g.selecting) return;
-  const hit = caretAt(g.x, g.y);
+  const hit = caretAt(g.vx != null ? g.vx : g.x, g.vy != null ? g.vy : g.y); // caret 命中用视口坐标
   if (!hit) return;
   const ch = +hit.paraEl.dataset.ch, para = +hit.paraEl.dataset.para;
   const text = displayPara(R.book, R.book.chapters[ch].paras[para]);
@@ -4139,13 +4213,14 @@ function readerPointerDown(e) {
   if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,.side-tools,button,input,a")) return;
   if (e.button != null && e.button !== 0) return;
   R.lastInteract = Date.now();
+  const lp = localPoint(e); // 手势一律本地轴（旋转兜底时已映射）
   if (isScrollView()) { // 滚动视图（电脑端/上下滚动）：原生选字，只记录点按
-    gesture = {x: e.clientX, y: e.clientY, t: Date.now(), scroll: true};
+    gesture = {x: lp.x, y: lp.y, vx: e.clientX, vy: e.clientY, t: Date.now(), scroll: true};
     return;
   }
   if (e.altKey) { // 电脑 Alt+拖动选字
     $("#reader").classList.add("selecting");
-    gesture = {x: e.clientX, y: e.clientY, t: Date.now(), altSelect: true};
+    gesture = {x: lp.x, y: lp.y, vx: e.clientX, vy: e.clientY, t: Date.now(), altSelect: true};
     return;
   }
   const sel = window.getSelection();
@@ -4154,7 +4229,7 @@ function readerPointerDown(e) {
     gesture = {dismissed: true};
     return;
   }
-  gesture = {x: e.clientX, y: e.clientY, t: Date.now(), dragging: false, dir: 0,
+  gesture = {x: lp.x, y: lp.y, vx: e.clientX, vy: e.clientY, t: Date.now(), dragging: false, dir: 0,
              markId: e.target.closest?.("mark.hl")?.dataset.hl || null,
              samples: [], pointerId: e.pointerId};
   gesture.longTimer = setTimeout(() => startLongPress(gesture), 420);
@@ -4174,7 +4249,7 @@ function readerPointerMove(e) {
     return;
   }
   if (g.altSelect || g.dismissed || g.scroll || isScrollView()) return;
-  const dx = e.clientX - g.x, dy = e.clientY - g.y;
+  const lp = localPoint(e), dx = lp.x - g.x, dy = lp.y - g.y;
   if (g.pulling) { // 下拉书签带：rAF 合并只写 transform，带长手势开始时量一次缓存
     e.preventDefault();
     if (dy > 72 && !g.tickDone) { g.tickDone = true; haptic("tick"); }
@@ -4251,7 +4326,7 @@ function readerPointerUp(e) {
   if (g.pulling) {
     const rib = $("#bookmark-ribbon");
     const len = g.ribbonLen || rib.offsetHeight || 260;
-    const pull = e.clientY - g.y;
+    const pull = localPoint(e).y - g.y;
     const fromE = g.pullE != null ? g.pullE : ribbonExposed(pull, g.wasMarked, len);
     rib.classList.remove("pulling");
     if (pull > RIBBON_PULL_THRESHOLD) {
@@ -4267,7 +4342,7 @@ function readerPointerUp(e) {
   if (g.selecting) { setTimeout(checkSelection, 30); return; } // 松手了，这时才弹划线菜单
   if (g.altSelect) { setTimeout(checkSelection, 60); return; }
   if (g.scroll) { setTimeout(checkSelection, 30); return; } // 电脑拖动选字松手后弹菜单
-  const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Date.now() - g.t;
+  const lp = localPoint(e), dx = lp.x - g.x, dy = lp.y - g.y, dt = Date.now() - g.t;
   if (g.dragging) {
     if (g.dead) { haptic("boundary"); toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
     if (settings.mode === "none") {
@@ -4291,8 +4366,8 @@ function readerPointerUp(e) {
   if (autoRead.on) { stopAutoRead(true); return; }
   if (document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".para img.zoomable,.footnote-ref")) return;
   const markId = g.markId || document.elementFromPoint(e.clientX, e.clientY)?.closest?.("mark.hl")?.dataset.hl;
-  if (markId) { openHighlightPop(markId, e.clientX, e.clientY); return; }
-  const x = e.clientX, W = innerWidth;
+  if (markId) { openHighlightPop(markId, lp.x, lp.y); return; }
+  const x = lp.x, W = localWidth();
   if (isDesktop()) $("#reader").classList.toggle("bars-on"); // 电脑端点按只开关菜单，不翻页
   else if (x < W * .3) prevPage();
   else if (x > W * .7) nextPage();
@@ -4475,7 +4550,7 @@ function openHighlightPop(hlId, x, y) {
      <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)"><span class="ico">${icon("trash")}</span>删除划线</button><button class="pop-close" id="pop-close" aria-label="关闭"><span class="ico">${icon("x")}</span></button>`;
   const pop = $("#sel-pop");
   pop.classList.remove("hidden");
-  pop.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px";
+  pop.style.left = Math.max(170, Math.min(localWidth() - 170, x)) + "px";
   pop.style.top = Math.max(84, y - 14) + "px";
   $$("[data-hl-recolor]").forEach(b => b.onclick = async () => {
     h.color = b.dataset.hlRecolor; await idbSaveState(R.book); hideSelPop(); renderReader(R.anchorPara); toast("划线颜色已换");
@@ -4536,8 +4611,12 @@ function checkSelection() {
   const rect = range.getBoundingClientRect();
   const pop = $("#sel-pop");
   pop.classList.remove("hidden");
-  pop.style.left = Math.max(130, Math.min(innerWidth - 130, rect.left + rect.width / 2)) + "px";
-  pop.style.top = Math.max(76, rect.top - 10) + "px";
+  // rect 是视口坐标，弹窗定位在本地轴：旋转时换算（本地 x=视口高-视口 y，本地 y=视口 x）
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const lx = isFsRotated() ? innerHeight - cy : cx;
+  const ly = isFsRotated() ? cx : rect.top;
+  pop.style.left = Math.max(130, Math.min(localWidth() - 130, lx)) + "px";
+  pop.style.top = Math.max(76, ly - 10) + "px";
 }
 async function addHighlight(color, note) {
   if (!pendingSelection || !R) return;
@@ -4835,7 +4914,7 @@ function showView(view, fromPop) {
   shown.classList.remove("view-enter"); void shown.offsetWidth; shown.classList.add("view-enter");
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
-  window.scrollTo(0, 0);
+  scrollAppTo(0);
   if (!fromPop) tabNav(view);
 }
 function goBack() {
@@ -5133,14 +5212,56 @@ function syncFullscreenLabels() {
     sideBtn.setAttribute("aria-label", on ? "退出全屏" : "全屏阅读");
   }
 }
-/* 全屏方向：退出再进有时变横屏（浏览器记住了上次方向）。进全屏时
-   明确锁竖屏、退出时解锁；接口不支持/被拒就静默，浏览器仍可能覆盖。 */
+/* 全屏方向（v1.8.5）：vivo 等浏览器进全屏强制横屏，系统竖屏锁和
+   screen.orientation.lock 都不理（泰英真机）。三层兜底：
+   1) 进全屏前先试锁 portrait-primary（个别浏览器认这个顺序），
+      进全屏后再锁一次 portrait-primary → portrait；
+   2) 还被转成横屏（全屏+手机+视口宽>高）就给根容器加 fs-rotated，
+      CSS 把整个界面旋转 -90° 转正，退出全屏/回竖屏自动移除；
+   3) 旋转也救不了的极端情况，提示装到桌面（真竖屏全屏）。 */
+function isFsRotated() { return document.body.classList.contains("fs-rotated"); }
+function localWidth() { return isFsRotated() ? innerHeight : innerWidth; }
+function localHeight() { return isFsRotated() ? innerWidth : innerHeight; }
+/* 视口坐标 → 界面本地坐标（旋转 -90° 时本地 x=视口高-视口y，本地 y=视口x） */
+function localPoint(e) {
+  return isFsRotated()
+    ? {x: innerHeight - e.clientY, y: e.clientX}
+    : {x: e.clientX, y: e.clientY};
+}
+function appScrollY() {
+  const root = $("#app-root");
+  return isFsRotated() && root ? root.scrollTop : (window.scrollY || 0);
+}
+function scrollAppTo(y) {
+  const root = $("#app-root");
+  if (isFsRotated() && root) root.scrollTop = y; else window.scrollTo(0, y);
+}
+let fsRotateToastShown = false;
+function syncFsRotation() {
+  const should = !!fullscreenElement()
+    && window.matchMedia("(pointer:coarse)").matches
+    && innerWidth > innerHeight;
+  const was = isFsRotated();
+  if (should === was) return;
+  document.documentElement.classList.toggle("fs-rotated", should);
+  document.body.classList.toggle("fs-rotated", should);
+  // 轴向变了：封面字号、阅读分页、设置禁用态都要按本地尺寸重算
+  requestAnimationFrame(() => {
+    fitCoverTitles(); syncSettingsUI();
+    if (R) renderReader(R.anchorPara); else renderShelf();
+  });
+  if (should && !fsRotateToastShown) {
+    fsRotateToastShown = true;
+    toast("这个浏览器把全屏转成横屏了，已自动把界面转正竖着显示。", 3600);
+  }
+}
 async function lockPortraitInFullscreen() {
   try {
     if (!window.matchMedia("(pointer:coarse)").matches) return;
-    if (screen.orientation && screen.orientation.lock)
-      await screen.orientation.lock("portrait");
-  } catch(e) { /* 不支持或被浏览器拒绝，不打扰 */ }
+    if (!(screen.orientation && screen.orientation.lock)) return;
+    try { await screen.orientation.lock("portrait-primary"); }
+    catch(e) { await screen.orientation.lock("portrait"); }
+  } catch(e) { /* 不支持或被浏览器拒绝，靠旋转兜底 */ }
 }
 function unlockOrientation() {
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e) {}
@@ -5161,14 +5282,17 @@ async function toggleFullscreen() {
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen;
       if (!req) return unsupported();
+      fsRotateToastShown = false;
+      await lockPortraitInFullscreen(); // 先锁再进：个别浏览器认这个顺序
       const r = req.call(el);
       if (r && r.catch) await r;
-      await lockPortraitInFullscreen();
+      await lockPortraitInFullscreen(); // 进了再锁一次
     }
   } catch(e) {
     unsupported();
   }
   syncFullscreenLabels();
+  syncFsRotation();
 }
 function bindEvents() {
   $("#btn-import-book").onclick = () => { haptic("light"); $("#file-books").click(); };
@@ -5191,7 +5315,7 @@ function bindEvents() {
   /* 灵动岛式顶栏：下滑收起成小药丸，点按展开，滑回顶部恢复 */
   const shelfHead = $("#shelf-head"), headSpacer = $("#shelf-head-spacer"), headMini = $("#shelf-head-mini");
   let headState = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
-  let expandScrollY = 0, lastScrollY = window.scrollY;
+  let expandScrollY = 0, lastScrollY = appScrollY();
   const COLLAPSE_AT = 150, EXPAND_AT = 36;
   let headAnim = null, headMorphToken = 0;
   function setHeadState(next) {
@@ -5214,7 +5338,7 @@ function bindEvents() {
       headSpacer.style.height = "0px";
     } else {
       shelfHead.classList.toggle("is-collapsed", next === "collapsed");
-      if (next === "expanded") expandScrollY = window.scrollY;
+      if (next === "expanded") expandScrollY = appScrollY();
     }
     headState = next;
     // FLIP 中心锚定：布局一次性变到终态，动画只走 transform。
@@ -5233,7 +5357,7 @@ function bindEvents() {
     const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
     const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (shelfHead.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+    if (!isFsRotated() && shelfHead.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
       headAnim = shelfHead.animate(
         [{transform: from}, {transform: to}],
         {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)"});
@@ -5250,7 +5374,7 @@ function bindEvents() {
     if (headMini) headMini.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
   }
   function onShelfScroll() {
-    const y = window.scrollY;
+    const y = appScrollY();
     document.body.classList.toggle("scrolled", y > 10);
     if (!$("#shelf").classList.contains("hidden")) {
       if (y <= EXPAND_AT) setHeadState("flow");
@@ -5261,10 +5385,13 @@ function bindEvents() {
     lastScrollY = y;
   }
   let scrollRaf = 0;
-  window.addEventListener("scroll", () => {
+  const onAnyScroll = () => {
     if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onShelfScroll(); });
-  }, {passive: true});
+  };
+  window.addEventListener("scroll", onAnyScroll, {passive: true});
+  const appRoot = $("#app-root"); // 旋转兜底时根容器是滚动体
+  if (appRoot) appRoot.addEventListener("scroll", onAnyScroll, {passive: true});
   if (headMini) {
     const expandHead = focusSearch => {
       if (headState !== "collapsed") return;
@@ -5300,10 +5427,17 @@ function bindEvents() {
   const onFsChange = () => {
     syncFullscreenLabels();
     if (fullscreenElement()) lockPortraitInFullscreen(); else unlockOrientation();
+    syncFsRotation();
+    // 有些浏览器全屏后才慢慢转方向，延后复查两次
+    setTimeout(syncFsRotation, 350);
+    setTimeout(syncFsRotation, 900);
   };
   document.addEventListener("fullscreenchange", onFsChange);
   document.addEventListener("webkitfullscreenchange", onFsChange);
+  window.addEventListener("orientationchange", () => setTimeout(syncFsRotation, 60));
+  if (window.visualViewport) visualViewport.addEventListener("resize", syncFsRotation);
   syncFullscreenLabels();
+  syncFsRotation();
   const checkBtn = $("#btn-check-update");
   if (checkBtn) checkBtn.onclick = () => checkForUpdate(checkBtn);
   const clBtn = $("#btn-changelog");
@@ -5418,7 +5552,7 @@ function bindEvents() {
       wrap.className = "img-zoom-wrap";
       wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}" decoding="async"><button class="img-zoom-close" aria-label="关闭"><span class="ico">${icon("x")}</span></button>`;
       wrap.onclick = () => { haptic("light"); wrap.remove(); syncOverlayLock(); };
-      document.body.appendChild(wrap);
+      ($("#app-root") || document.body).appendChild(wrap);
       syncOverlayLock();
       haptic("light");
     }
@@ -5472,6 +5606,7 @@ function bindEvents() {
   });
   let resizeTimer = null, lastWinW = innerWidth;
   window.addEventListener("resize", () => {
+    syncFsRotation(); // 全屏被转横屏/转回竖屏都在这里兜住
     // 只在宽度变化时重排：手机地址栏伸缩只有高度变化，不重排、不跳位置
     if (innerWidth === lastWinW) return;
     lastWinW = innerWidth;
