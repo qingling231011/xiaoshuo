@@ -2435,6 +2435,69 @@ body.night.fs-rotated #shelf-head,body.night.fs-rotated #mine-head{
     inset 0 -1px 0 rgba(0,0,0,.30),
     inset 1px 0 0 rgba(200,232,255,.14),
     inset -1px 0 0 rgba(200,232,255,.14)!important}
+
+/* ================= v2.1.0 底导航液态玻璃按压拖拽（泰英） =================
+   泰英：底导航像苹果那样按住左右滑动切换书架/我的，液态玻璃效果。
+   借鉴 GitHub 液态玻璃项目（samasante/liquid-glass、quickLiquid）与
+   苹果底栏做法：导航条与选中胶囊恒定同一套玻璃材质（主题晕染 +
+   恒定 backdrop 模糊饱和 + 镜面高光边），按压时胶囊放大浮起、
+   高光随手指位置移动，拖动跟手、页面 scroll-snap 同步，松手
+   弹簧落定。材质永不开关，只 transform 形变，不闪。 */
+.bottom-nav{
+  background:var(--glass-sheen),
+    radial-gradient(80% 160% at 18% -40%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    radial-gradient(70% 140% at 88% 130%,rgba(var(--accent-rgb),.16),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgba(252,253,255,.68) 52%,rgba(var(--accent-rgb),.12))!important;
+  border:1px solid var(--glass-border)!important;
+  box-shadow:0 18px 44px rgba(30,60,110,.22),0 4px 14px rgba(40,70,120,.14),
+    inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(var(--accent-rgb),.16),
+    inset 1px 0 0 rgba(255,255,255,.45),inset -1px 0 0 rgba(255,255,255,.45)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(170%)!important;
+  backdrop-filter:blur(18px) saturate(170%)!important;
+  transition:transform .38s cubic-bezier(.32,1.35,.36,1),box-shadow .3s ease!important;
+  transform-origin:50% 100%}
+body.night .bottom-nav{
+  background:var(--glass-sheen),
+    radial-gradient(80% 160% at 18% -40%,rgba(var(--accent2-rgb),.24),transparent 58%),
+    radial-gradient(70% 140% at 88% 130%,rgba(var(--accent-rgb),.14),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgba(30,40,54,.68) 55%,rgba(var(--accent-rgb),.12))!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.44),0 4px 14px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(200,232,255,.34),inset 0 -1px 0 rgba(0,0,0,.30),
+    inset 1px 0 0 rgba(200,232,255,.14),inset -1px 0 0 rgba(200,232,255,.14)!important}
+.shelf-head.is-floating:not(.is-collapsed),.mine-head.is-floating:not(.is-collapsed){cursor:pointer}
+.bottom-nav.nav-pressing{transform:scale(1.018);
+  box-shadow:0 24px 54px rgba(30,60,110,.30),0 6px 18px rgba(40,70,120,.18),
+    inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(var(--accent-rgb),.20),
+    inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(255,255,255,.55)!important}
+.bottom-nav .nav-pill{
+  background:
+    radial-gradient(70% 130% at var(--pill-shine-x,30%) -30%,rgba(255,255,255,.85),transparent 55%),
+    linear-gradient(135deg,rgba(var(--accent2-rgb),.52),rgba(var(--accent-rgb),.36))!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(var(--accent-rgb),.22),
+    inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(255,255,255,.5),
+    0 4px 14px rgba(var(--accent-rgb),.26)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(170%)!important;
+  backdrop-filter:blur(10px) saturate(170%)!important;
+  transition:box-shadow .3s ease,border-color .3s ease!important}
+body.night .bottom-nav .nav-pill{
+  background:
+    radial-gradient(70% 130% at var(--pill-shine-x,30%) -30%,rgba(200,232,255,.45),transparent 55%),
+    linear-gradient(135deg,rgba(var(--accent2-rgb),.46),rgba(var(--accent-rgb),.34))!important;
+  border-color:rgba(200,232,255,.35)!important}
+.bottom-nav.nav-pressing .nav-pill,.bottom-nav.nav-dragging .nav-pill{
+  border-color:rgba(255,255,255,.85)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(var(--accent-rgb),.26),
+    inset 1px 0 0 rgba(255,255,255,.65),inset -1px 0 0 rgba(255,255,255,.65),
+    0 10px 26px rgba(var(--accent-rgb),.38)!important}
+.bottom-nav button{transition:color .2s ease!important}
+.bottom-nav button .ico,.bottom-nav button small{
+  transition:transform .38s cubic-bezier(.32,1.35,.36,1)!important}
+.bottom-nav.nav-pressing button.on .ico{transform:scale(1.14) translateY(-1px)}
+.bottom-nav.nav-pressing button.on small{transform:scale(1.06)}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav,.bottom-nav button .ico,.bottom-nav button small{transition:none!important}
+  .bottom-nav.nav-pressing{transform:none}}
 </style>
 
 </head>
@@ -2483,7 +2546,7 @@ body.night.fs-rotated #shelf-head,body.night.fs-rotated #mine-head{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.0 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2545,7 +2608,7 @@ body.night.fs-rotated #shelf-head,body.night.fs-rotated #mine-head{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.9 · 青灵<br>
+      小说阅读器 v2.1.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2678,7 +2741,7 @@ body.night.fs-rotated #shelf-head,body.night.fs-rotated #mine-head{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2709,7 +2772,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.9";
+const APP_VERSION = "2.1.0";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6691,12 +6754,15 @@ window.addEventListener("popstate", () => {
 
 /* 底导航弹簧胶囊（v1.9.1，泰英）：指示胶囊在书架/我的之间弹簧滑动，
    点按带弹性过冲，左右滑时跟随手指进度，只改 transform。 */
-let navPillFrac = 0, navPillAnim = null, _navPillEl = null; // 0=书架 1=我的
+let navPillFrac = 0, navPillAnim = null, _navPillEl = null, navPillPressed = false; // 0=书架 1=我的
 function navPillSet(frac, stretch) {
   const pill = _navPillEl || (_navPillEl = $("#nav-pill")); if (!pill) return;
   if (navPillAnim) { try { navPillAnim.cancel(); } catch(e) {} navPillAnim = null; } // fill 终点会压住跟手 transform
   navPillFrac = frac;
-  pill.style.transform = `translate3d(${(frac * 100).toFixed(2)}%,0,0) scaleX(${stretch || 1})`;
+  // v2.1.0 按压放大浮起：按下胶囊 scaleY 放大、上浮，高光随位置走
+  const lift = navPillPressed ? 1 : 0;
+  pill.style.setProperty("--pill-shine-x", (18 + frac * 64).toFixed(1) + "%");
+  pill.style.transform = `translate3d(${(frac * 100).toFixed(2)}%,${(-4 * lift).toFixed(1)}px,0) scaleX(${((stretch || 1) * (1 + .045 * lift)).toFixed(3)}) scaleY(${(1 + .20 * lift).toFixed(3)})`;
 }
 function navPillSpring(view) {
   const pill = _navPillEl || (_navPillEl = $("#nav-pill")); if (!pill) return;
@@ -7196,6 +7262,10 @@ function bindEvents() {
       const pt = localPoint(e), pager = pagerEl();
       navDrag = {id: e.pointerId, x0: pt.x, y0: pt.y, locked: false,
         startLeft: pager.scrollLeft, samples: [{x: pt.x, t: performance.now()}]};
+      navPillPressed = true;
+      bottomNav.classList.add("nav-pressing");
+      haptic("selection");
+      navPillSet(pager.clientWidth ? pager.scrollLeft / pager.clientWidth : navPillFrac);
       try { bottomNav.setPointerCapture(e.pointerId); } catch(err) {}
     });
     bottomNav.addEventListener("pointermove", e => {
@@ -7207,6 +7277,8 @@ function bindEvents() {
       if (!d.locked) {
         if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
         d.locked = true;
+        bottomNav.classList.add("nav-dragging");
+        pagerEl().style.scrollSnapType = "none"; // 拖动中关吸附，胶囊/页面严格跟手，松手恢复吸附落定
         _pagerGestureUntil = Date.now() + 900;
       }
       const pager = pagerEl();
@@ -7218,7 +7290,14 @@ function bindEvents() {
       const d = navDrag;
       if (!d || e.pointerId !== d.id) return;
       navDrag = null;
-      if (!d.locked) return; // 没拖动：交给按钮 click
+      navPillPressed = false;
+      bottomNav.classList.remove("nav-pressing", "nav-dragging");
+      pagerEl().style.scrollSnapType = "";
+      if (!d.locked) { // 没拖动：胶囊弹簧落回，交给按钮 click
+        const pg = pagerEl();
+        navPillSet(pg.clientWidth ? pg.scrollLeft / pg.clientWidth : navPillFrac);
+        return;
+      }
       navDragSuppressClickUntil = Date.now() + 450;
       const pager = pagerEl(), w = pager.clientWidth;
       const frac = w ? pager.scrollLeft / w : 0;
@@ -7234,6 +7313,7 @@ function bindEvents() {
         target = vel > 0 ? 1 : 0;
       if (cancelled) target = from;
       _pagerGestureUntil = Date.now() + 900;
+      navPillSet(frac); // 先卸掉按压放大，滚动事件再带弹簧落定
       pager.scrollTo({left: target * w, behavior: "smooth"});
     };
     bottomNav.addEventListener("pointerup", e => navDragEnd(e, false));
@@ -7322,6 +7402,18 @@ function bindEvents() {
       haptic("selection");
       setState("expanded");
     }
+    // v2.1.0 灵动岛点按切换（泰英）：收起药丸点按展开（mini 原有），
+    // 展开态点岛身空白处收起，顶部展开态点空白也可收起；按钮/搜索框/
+    // 头像昵称签名等可交互元素不触发，拖动后松手不误触。
+    let headDownPos = null;
+    head.addEventListener("pointerdown", e => { headDownPos = {x: e.clientX, y: e.clientY}; }, true);
+    head.addEventListener("click", e => {
+      if (state === "collapsed") return; // 收起态交给 mini 的展开逻辑
+      if (headDownPos && Math.hypot(e.clientX - headDownPos.x, e.clientY - headDownPos.y) > 10) return;
+      if (e.target.closest("button,a,input,select,textarea,[role='button']")) return;
+      haptic("selection");
+      setState("collapsed");
+    });
     if (mini) {
       mini.addEventListener("click", e => onMiniClick(e, expand));
       mini.addEventListener("keydown", e => {
