@@ -1445,6 +1445,89 @@ body.is-scrolling .bottom-nav,body.is-scrolling .continue-banner{
 .shelf-head{z-index:40}
 .shelf-head.is-morphing,.mine-head.is-morphing{background:var(--glass-sheen),rgba(252,253,255,.94)}
 body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:var(--glass-sheen),rgba(32,42,56,.94)}
+
+/* v1.8.18 书架顶栏淡淡主题色 + 日历萌版玻璃（泰英：书架顶栏也做成
+   「我的」顶栏那种淡淡的主题色效果；日历电脑端太单调、手机端也做
+   萌一点的玻璃感、带主题色）。书架展开卡复用「我的」同款主题色晕染
+   （右上 accent2 光晕 + 左下 accent 微光 + 155deg 渐变），收起药丸
+   保持高不透明底只留一层淡晕染，快滑压内容不透底（v1.8.12/13 教训）；
+   形变期仍高不透明。日历卡加 cal-card：主题色氛围玻璃 + 圆润日期
+   瓦片 + 软阴影，读过天数渐变加深、今天主题色描边小圆点，字色保
+   可读（深底白字）。电脑端日期瓦片限高居中，不再一格巨大方块。 */
+.shelf-head{background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.34),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.44) 52%,rgba(var(--accent-rgb),.12))}
+body.night .shelf-head{background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.20),rgba(30,40,54,.55) 55%,rgba(var(--accent-rgb),.12))}
+.shelf-head.is-collapsed{background:var(--glass-sheen),
+  radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.14),transparent 58%),
+  rgba(252,253,255,.92)}
+body.night .shelf-head.is-collapsed{background:var(--glass-sheen),
+  radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.12),transparent 58%),
+  rgba(32,42,56,.92)}
+.shelf-head.is-morphing{background:var(--glass-sheen),rgba(252,253,255,.94)}
+body.night .shelf-head.is-morphing{background:var(--glass-sheen),rgba(32,42,56,.94)}
+
+/* 日历萌版玻璃卡 */
+.mine-card.cal-card{position:relative;overflow:hidden;border-radius:30px;padding:20px 20px 18px;
+  background:var(--glass-sheen),
+    radial-gradient(80% 90% at 96% -18%,rgba(var(--accent2-rgb),.30),transparent 60%),
+    radial-gradient(70% 80% at -6% 108%,rgba(var(--accent-rgb),.15),transparent 62%),
+    linear-gradient(160deg,rgba(var(--accent2-rgb),.13),rgba(252,253,255,.78) 48%,rgba(var(--accent-rgb),.09));
+  border:1px solid var(--glass-border);
+  box-shadow:0 18px 42px rgba(var(--accent-rgb),.15),0 3px 12px rgba(40,70,120,.09),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+body.night .mine-card.cal-card{background:var(--glass-sheen),
+    radial-gradient(80% 90% at 96% -18%,rgba(var(--accent2-rgb),.22),transparent 60%),
+    linear-gradient(160deg,rgba(var(--accent-rgb),.16),rgba(34,40,50,.88) 52%,rgba(var(--accent-rgb),.10));
+  box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(200,232,255,.25)}
+.cal-card .cal-nav{margin-bottom:14px}
+.cal-card .cal-title{font-size:17px;letter-spacing:.5px;color:var(--ink)}
+.cal-card .cal-nav button{width:42px;height:42px;color:var(--accent-deep);
+  background:var(--glass-sheen),rgba(var(--accent2-rgb),.20);
+  border:1px solid var(--glass-border);
+  box-shadow:0 5px 14px rgba(var(--accent-rgb),.18),inset 0 1px 0 rgba(255,255,255,.9)}
+body.night .cal-card .cal-nav button{background:rgba(var(--accent-rgb),.20)}
+.cal-card .cal-grid{gap:7px}
+.cal-card .cal-head{font-size:12.5px;font-weight:700;color:var(--accent-deep);
+  padding:6px 0;border-radius:999px;background:rgba(var(--accent2-rgb),.14)}
+body.night .cal-card .cal-head{color:var(--accent2)}
+.cal-card .cal-cell{border-radius:16px;font-size:14.5px;font-weight:600;color:var(--ink);
+  background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(var(--accent2-rgb),.10));
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 3px 9px rgba(40,70,120,.07),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .18s var(--spring),box-shadow .18s var(--ease)}
+body.night .cal-card .cal-cell{background:linear-gradient(160deg,rgba(58,72,92,.62),rgba(var(--accent-rgb),.12));
+  border-color:rgba(190,225,255,.20);box-shadow:0 3px 9px rgba(0,0,0,.30),inset 0 1px 0 rgba(200,232,255,.22)}
+.cal-card .cal-cell.empty{background:transparent;border-color:transparent;box-shadow:none}
+.cal-card .cal-cell:active{transform:scale(.93)}
+.cal-card .cal-cell i{bottom:7px;width:6px;height:6px;background:var(--accent);
+  box-shadow:0 1px 4px rgba(var(--accent-rgb),.55)}
+.cal-card .cal-cell.lv1{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.30),rgba(var(--accent2-rgb),.16))}
+.cal-card .cal-cell.lv2{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.52),rgba(var(--accent-rgb),.30))}
+.cal-card .cal-cell.lv3{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.88),rgba(var(--accent-rgb),.78));color:#fff;
+  box-shadow:0 6px 16px rgba(var(--accent-rgb),.34),inset 0 1px 0 rgba(255,255,255,.65)}
+.cal-card .cal-cell.lv4{background:linear-gradient(155deg,var(--accent2),var(--accent));color:var(--on-accent);font-weight:800;
+  box-shadow:0 8px 20px rgba(var(--accent-rgb),.42),inset 0 1px 0 rgba(255,255,255,.7)}
+.cal-card .cal-cell.lv3 i,.cal-card .cal-cell.lv4 i{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cal-card .cal-cell.today{outline:2.5px solid var(--accent);outline-offset:-2.5px;font-weight:800}
+.cal-card .cal-detail{margin-top:15px;padding:10px 14px;border-radius:16px;
+  background:rgba(var(--accent2-rgb),.13);color:var(--ink-sub)}
+body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
+@media(min-width:900px){
+  .mine-card.cal-card{padding:24px 28px 22px}
+  .cal-card .cal-grid{max-width:680px;margin:0 auto;gap:9px}
+  .cal-card .cal-cell{aspect-ratio:auto;height:62px;border-radius:19px;font-size:16px}
+  .cal-card .cal-cell i{bottom:9px}
+  .cal-card .cal-head{font-size:13px;padding:7px 0}
+  .cal-card .cal-detail{max-width:680px;margin-left:auto;margin-right:auto}
+}
+@media(hover:hover) and (min-width:900px){
+  .cal-card .cal-cell:not(.empty):hover{transform:translateY(-2px);
+    box-shadow:0 9px 20px rgba(var(--accent-rgb),.20),inset 0 1px 0 rgba(255,255,255,.95)}
+}
 </style>
 </head>
 <body>
@@ -1490,7 +1573,7 @@ body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.17 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.18 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1517,7 +1600,7 @@ body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:
   </div></header>
   <div class="mine-body">
     <div class="stat-grid" id="mine-stats"></div>
-    <div class="mine-card">
+    <div class="mine-card cal-card">
       <div class="cal-nav">
         <button id="cal-prev" title="上个月" aria-label="上个月"><span class="ico" data-icon="chevron-left"></span></button>
         <div class="cal-title" id="cal-title"></div>
@@ -1552,12 +1635,12 @@ body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.17 · 青灵<br>
+      小说阅读器 v1.8.18 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.17</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.18</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1684,7 +1767,7 @@ body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.17 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.18 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1715,7 +1798,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.17";
+const APP_VERSION = "1.8.18";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
