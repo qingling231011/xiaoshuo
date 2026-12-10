@@ -977,7 +977,7 @@ body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{
   radial-gradient(90% 55% at 92% 102%,rgba(255,255,255,.20),transparent 55%)}
 /* 文字渲染：抗锯齿 + 不合成假粗体（650/720/750 字重在雅黑下不糊），
    次要文字去掉透明度压暗，保证对比度 */
-html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
+html{scrollbar-gutter:stable;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
 body{font-synthesis:none;text-rendering:optimizeLegibility}
 .book-meta{opacity:1}
 .read-status{opacity:.92}
@@ -1591,6 +1591,86 @@ body.tab-swiping{overflow:hidden;overscroll-behavior:none}
   box-shadow:0 0 44px rgba(30,60,110,.20)}
 body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(var(--accent-rgb),.24),transparent 62%),
   linear-gradient(180deg,#1c222c 0%,#211d18 55%,#1f1b16 100%)}
+
+/* ================= v1.9.1 动画帧率专项 + 底导航弹簧胶囊 + 年份滚轮 =================
+   泰英：电脑 60Hz 动画掉到 20 多帧。调研 GitHub 热门液态玻璃项目
+   （samasante/liquid-glass、amarnath3003/quickLiquid、deepika-builds/
+   liquid-glass、lucaperullo/simple-liquid-glass 基准）共同结论：玻璃面
+   数量与面积是帧率杀手，48 个玻璃面时多数库掉到个位数帧；高性能做法
+   是真玻璃只留少数大控件、其余用高不透明底色+高光边冒充（CSS fallback
+   档）、动画期绝不逐帧改 blur 半径（每帧整块重模糊）、只走
+   transform/opacity 合成层、will-change 只在动画期间。
+   落地：①桌面统计/我的/日历/继续阅读卡底色已 .90 高不透明，去掉
+   backdrop 模糊（观感不变）；②形变/滚动/动画期玻璃直接关模糊+底色
+   加实，不再 blur(4px) 逐帧重算；③顶栏/日历格/封面去掉 box-shadow
+   过渡与悬停大阴影重绘，只动 transform；④桌面书卡恢复
+   content-visibility 跳过屏外；⑤抽屉/设置/弹窗桌面模糊 10→5px。 */
+.shelf-head,.mine-head{transition:none}
+.cal-card .cal-cell{transition:transform .18s var(--spring)}
+@media(hover:hover) and (min-width:900px){
+  .cal-card .cal-cell:not(.empty):hover{transform:translateY(-2px);
+    box-shadow:0 3px 9px rgba(40,70,120,.07),inset 0 1px 0 rgba(255,255,255,.95)}
+  .book-card:hover .cover{box-shadow:0 5px 14px rgba(50,80,130,.16),0 1px 3px rgba(50,80,130,.09),inset 4px 0 10px rgba(0,0,0,.15)}
+}
+.cover{transition:transform .22s var(--spring)}
+.modal{will-change:auto}
+.modal-wrap .modal{will-change:transform,opacity}
+/* 动画/滚动/形变期：关模糊（改 blur 半径=每帧整块背景重模糊），底色加实补偿 */
+body.animating .bottom-nav,body.animating .shelf-head,body.animating .mine-head,
+body.is-scrolling .shelf-head,body.is-scrolling .mine-head,body.is-scrolling .stat-card,
+body.is-scrolling .mine-card,body.is-scrolling .bottom-nav,body.is-scrolling .continue-banner,
+.shelf-head.is-morphing,.mine-head.is-morphing{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.animating .shelf-head,body.animating .mine-head,
+body.is-scrolling .shelf-head,body.is-scrolling .mine-head{
+  background:var(--glass-sheen),rgba(252,253,255,.94)}
+body.night.animating .shelf-head,body.night.animating .mine-head,
+body.night.is-scrolling .shelf-head,body.night.is-scrolling .mine-head{
+  background:var(--glass-sheen),rgba(32,42,56,.94)}
+@media(min-width:900px){
+  /* 桌面玻璃面积大：高不透明卡片一律不做背景模糊（quickLiquid 的
+     quality 分档/CSS fallback 思路），真玻璃只留顶栏/阅读菜单/面板 */
+  .stat-card,.mine-card,.mine-card.cal-card,.continue-banner,#toast,#update-banner{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet,.drawer,.modal{-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:var(--glass-sheen),rgba(252,253,255,.93)}
+  body.night .sheet,body.night .drawer,body.night .modal{background:var(--glass-sheen),rgba(30,40,54,.94)}
+  .read-bar,.glass{-webkit-backdrop-filter:blur(5px) saturate(140%);backdrop-filter:blur(5px) saturate(140%)}
+  .book-card{content-visibility:auto;contain-intrinsic-size:auto 278px}
+  .cal-card{box-shadow:0 8px 22px rgba(var(--accent-rgb),.12),inset 0 1px 0 rgba(255,255,255,.95)}
+  body.night .cal-card{box-shadow:0 8px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(200,232,255,.25)}
+}
+/* 底导航弹簧胶囊（泰英）：选中指示是一枚独立胶囊，在书架/我的之间
+   弹簧滑动、跟随横滑进度、带弹性过冲，只走 transform */
+.bottom-nav{isolation:isolate}
+.bottom-nav button{z-index:1}
+.bottom-nav button::before{display:none}
+.nav-pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px);
+  border-radius:999px;z-index:0;pointer-events:none;will-change:transform;
+  background:linear-gradient(135deg,rgba(var(--accent2-rgb),.46),rgba(var(--accent-rgb),.30));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(var(--accent-rgb),.20)}
+body.night .nav-pill{background:linear-gradient(135deg,rgba(var(--accent2-rgb),.40),rgba(var(--accent-rgb),.28))}
+/* 日历年份滚轮（泰英）：点年份弹出 iOS 风格滚轮，scroll-snap 吸附、
+   中央高亮带、上下渐隐，选中跳转，月份箭头不变 */
+button.cal-title{background:none;border:none;cursor:pointer;font:inherit;
+  padding:6px 12px;border-radius:999px;color:var(--ink)}
+button.cal-title::after{content:"▾";margin-left:5px;font-size:12px;color:var(--accent-deep)}
+button.cal-title:active{transform:scale(.96)}
+.year-wheel-wrap{position:relative;margin:6px 0 4px}
+.year-wheel{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
+.year-wheel::-webkit-scrollbar{display:none}
+.year-wheel .yw-pad{height:88px}
+.year-wheel .yw-item{display:block;width:100%;height:44px;scroll-snap-align:center;
+  background:none;border:none;font-size:20px;font-weight:600;color:var(--ink-sub);
+  cursor:pointer;font-variant-numeric:tabular-nums}
+.year-wheel .yw-item.on{color:var(--ink);font-weight:800;font-size:23px}
+.yw-band{position:absolute;left:8px;right:8px;top:88px;height:44px;border-radius:14px;
+  pointer-events:none;background:rgba(var(--accent2-rgb),.16);
+  border:1px solid rgba(var(--accent-rgb),.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -1636,7 +1716,7 @@ body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(v
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.0 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.1 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1666,7 +1746,7 @@ body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(v
     <div class="mine-card cal-card">
       <div class="cal-nav">
         <button id="cal-prev" title="上个月" aria-label="上个月"><span class="ico" data-icon="chevron-left"></span></button>
-        <div class="cal-title" id="cal-title"></div>
+        <button type="button" class="cal-title" id="cal-title" aria-haspopup="dialog" aria-label="选择年份"></button>
         <button id="cal-next" title="下个月" aria-label="下个月"><span class="ico" data-icon="chevron-right"></span></button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
@@ -1698,18 +1778,18 @@ body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(v
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.0 · 青灵<br>
+      小说阅读器 v1.9.1 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.0</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.1</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
 </div>
-<nav class="bottom-nav">
+<nav class="bottom-nav"><span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
   <button data-view="shelf" class="on" aria-label="书架"><span class="ico" data-icon="books"></span><small>书架</small></button>
   <button data-view="mine" aria-label="我的"><span class="ico" data-icon="user"></span><small>我的</small></button>
 </nav>
@@ -1831,7 +1911,7 @@ body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(v
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1862,7 +1942,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2786,9 +2866,14 @@ function syncOverlayLock() {
     }
     const b = document.body;
     b.classList.add("overlay-lock");
+    // v1.9.1 ⋯菜单整屏闪根因：body 改 fixed 后滚动条消失、内容区变宽，
+    // 整页横向跳一截再跳回。锁定时按滚动条宽度补 padding-right 占位，
+    // 布局宽度不变、不闪；sticky 顶栏/底导航位置也不动。
+    const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
     b.style.position = "fixed";
     b.style.top = (-_overlayLockY) + "px";
     b.style.left = "0"; b.style.right = "0"; b.style.width = "100%";
+    if (sbw) b.style.paddingRight = sbw + "px";
   } else if (!open && _overlayLockY !== null) {
     const y = _overlayLockY; _overlayLockY = null;
     const root = $("#app-root"); if (root) root.style.overflowY = "";
@@ -2800,6 +2885,7 @@ function syncOverlayLock() {
     const b = document.body;
     b.classList.remove("overlay-lock");
     b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = ""; b.style.width = "";
+    b.style.paddingRight = "";
     window.scrollTo(0, y); // 恢复打开弹窗前的位置
   }
 }
@@ -2835,7 +2921,7 @@ let _modalCancel = null; // 点外部/×/Esc/返回 = 取消，Promise 必须有
 function showModal(html, onCancel) {
   clearTimeout(_modalCloseTimer);
   _modalCancel = onCancel || null;
-  pulseAnimating(480);
+  // v1.9.1 不再 pulseAnimating：动画期开关顶栏/底导航玻璃模糊会整屏闪一下
   pushOverlayGuard();
   _modalReturnFocus = document.activeElement;
   $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><button class="panel-close" onclick="closeModal()" title="关闭" aria-label="关闭"><span class="ico">${icon("x")}</span></button>${html}</div></div>`;
@@ -2870,7 +2956,6 @@ function closeModal() {
   if (wrap && !wrap.classList.contains("closing")) {
     // 退出动画（transform/opacity 合成层）；取消语义立即生效，不等动画
     haptic("light");
-    pulseAnimating(260);
     wrap.classList.add("closing");
     clearTimeout(_modalCloseTimer);
     _modalCloseTimer = setTimeout(() => {
@@ -5576,9 +5661,10 @@ function showView(view, fromPop, opts) {
   $("#mine").classList.toggle("hidden", view !== "mine");
   currentView = view;
   const shown = view === "mine" ? $("#mine") : $("#shelf");
-  if (!opts.noFade) {
-    try { shown.animate([{opacity:0},{opacity:1}], {duration:200, easing:"ease-out"}); } catch(e) {}
+  if (!opts.noFade && innerWidth < 900) { // 桌面整页淡入逐帧重绘玻璃，跳过（v1.9.1）
+    try { shown.animate([{opacity:0},{opacity:1}], {duration:160, easing:"ease-out"}); } catch(e) {}
   }
+  if (!opts.noFade) navPillSpring(view);
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
   scrollAppTo(viewScroll[view] || 0);
@@ -5611,6 +5697,72 @@ window.addEventListener("popstate", () => {
   if (target !== "reader") showView(target, true);
 });
 
+
+
+/* 底导航弹簧胶囊（v1.9.1，泰英）：指示胶囊在书架/我的之间弹簧滑动，
+   点按带弹性过冲，左右滑时跟随手指进度，只改 transform。 */
+let navPillFrac = 0, navPillAnim = null; // 0=书架 1=我的
+function navPillSet(frac, stretch) {
+  const pill = $("#nav-pill"); if (!pill) return;
+  if (navPillAnim) { try { navPillAnim.cancel(); } catch(e) {} navPillAnim = null; } // fill 终点会压住跟手 transform
+  navPillFrac = frac;
+  pill.style.transform = `translate3d(${(frac * 100).toFixed(2)}%,0,0) scaleX(${stretch || 1})`;
+}
+function navPillSpring(view) {
+  const pill = $("#nav-pill"); if (!pill) return;
+  const target = view === "mine" ? 1 : 0, from = navPillFrac;
+  if (navPillAnim) { try { navPillAnim.cancel(); } catch(e) {} navPillAnim = null; }
+  const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || Math.abs(target - from) < .001 || !pill.animate) { navPillSet(target); return; }
+  const dir = Math.sign(target - from);
+  const over = target + dir * .07; // 弹性过冲
+  const kf = [
+    {transform: `translate3d(${from * 100}%,0,0) scaleX(1)`},
+    {transform: `translate3d(${(from + (target - from) * .55) * 100}%,0,0) scaleX(1.14)`, offset: .45},
+    {transform: `translate3d(${over * 100}%,0,0) scaleX(.97)`, offset: .72},
+    {transform: `translate3d(${(target - dir * .018) * 100}%,0,0) scaleX(1.02)`, offset: .88},
+    {transform: `translate3d(${target * 100}%,0,0) scaleX(1)`}
+  ];
+  navPillFrac = target;
+  navPillAnim = pill.animate(kf, {duration: 460, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"});
+  navPillAnim.onfinish = () => { navPillSet(target); navPillAnim = null; };
+}
+/* 日历年份滚轮（v1.9.1，泰英）：点「2026年」弹出 iOS 风格滚轮，
+   上下滚 scroll-snap 吸附、点年份或确定即跳转该年同月，月份箭头不变。 */
+function openYearPicker() {
+  const nowY = new Date().getFullYear();
+  const years = [];
+  for (let y = nowY - 15; y <= nowY + 15; y++) years.push(y);
+  let picked = calYear;
+  const wrap = showModal(`<h3>选择年份</h3>
+    <div class="year-wheel-wrap"><div class="yw-band" aria-hidden="true"></div>
+    <div class="year-wheel" id="year-wheel" role="listbox" aria-label="年份">
+    <div class="yw-pad"></div>
+    ${years.map(y => `<button type="button" class="yw-item ${y === calYear ? "on" : ""}" data-year="${y}" role="option" aria-selected="${y === calYear}">${y}年</button>`).join("")}
+    <div class="yw-pad"></div></div></div>
+    <div class="modal-btns"><button class="btn" id="yw-cancel">取消</button>
+    <button class="btn primary" id="yw-ok">确定</button></div>`);
+  const wheel = wrap.querySelector("#year-wheel");
+  const items = [...wheel.querySelectorAll(".yw-item")];
+  const idxOf = y => years.indexOf(y);
+  wheel.scrollTop = idxOf(calYear) * 44;
+  let tick = 0;
+  const syncPicked = () => {
+    const i = Math.max(0, Math.min(years.length - 1, Math.round(wheel.scrollTop / 44)));
+    if (years[i] !== picked) {
+      picked = years[i];
+      items.forEach((el, j) => { el.classList.toggle("on", j === i);
+        el.setAttribute("aria-selected", String(j === i)); });
+      const now = Date.now();
+      if (now - tick > 70) { tick = now; haptic("selection"); }
+    }
+  };
+  wheel.addEventListener("scroll", syncPicked, {passive: true});
+  const jump = y => { closeModal(); renderCalendar(y, calMonth); };
+  items.forEach(el => el.onclick = () => jump(+el.dataset.year));
+  wrap.querySelector("#yw-ok").onclick = () => { syncPicked(); jump(picked); };
+  wrap.querySelector("#yw-cancel").onclick = () => closeModal();
+}
 
 /* ================= 书架/我的左右滑切换（v1.9.0，泰英） =================
    手机端全页横滑：书架左滑进「我的」，我的右滑回书架，两页并排
@@ -5671,6 +5823,9 @@ function tabSwipeApply(rawDx) {
   if (!toward) dx = Math.sign(dx) * Math.min(90, Math.abs(dx) * .35); // 反方向橡皮筋
   dx = Math.max(-s.W, Math.min(s.W, dx));
   s.dx = dx;
+  const baseFrac = s.from === "mine" ? 1 : 0;
+  const prog = Math.max(-.12, Math.min(1, -s.dir * dx / s.W));
+  navPillSet(baseFrac + (s.to === "mine" ? prog : -prog), 1 + Math.min(.14, Math.abs(dx) / s.W * .18));
   s.fromEl.style.transform = `translate3d(${dx.toFixed(1)}px,${s.fromBaseY}px,0)`;
   s.toEl.style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,${s.toBaseY}px,0)`;
 }
@@ -5704,6 +5859,7 @@ function tabSwipeFinish(commit) {
       requestAnimationFrame(dispatchAppScroll);
     }
   };
+  navPillSpring(commit ? s.to : s.from);
   if (reduced || dist < 2 || !s.fromEl.animate) { cleanup(); return; }
   pulseAnimating(420);
   const dur = Math.max(180, Math.min(340, dist / s.W * 420));
@@ -6132,6 +6288,7 @@ function bindEvents() {
     showView(b.dataset.view);
   });
   initTabSwipe(); // v1.9.0 书架/我的左右滑切换
+  navPillSet(currentView === "mine" ? 1 : 0);
   document.addEventListener("click", e => {
     const btn = e.target.closest(".btn.primary, .next-ch-btn, .ch-end-btn.primary");
     if (btn && !btn.disabled) haptic("primary");
@@ -6230,6 +6387,7 @@ function bindEvents() {
   const shelfEl = $("#shelf"), mineEl = $("#mine"); // 缓存：滚动帧内不查 DOM
   function onShelfScroll() {
     if (document.body.classList.contains("tab-swiping")) return; // 左右滑期间文档位被钳 0，别误判回顶部展开
+    if (document.body.classList.contains("overlay-lock")) return; // v1.9.1 弹窗锁滚动位被钳 0，灵动岛别误展开（⋯菜单整屏闪根因）
     const y = appScrollY();
     document.body.classList.toggle("scrolled", y > 10);
     shelfIsland.onScroll(y, lastScrollY, !shelfEl.classList.contains("hidden"));
@@ -6238,6 +6396,7 @@ function bindEvents() {
   }
   let scrollRaf = 0, scrollIdleTimer = 0;
   const onAnyScroll = () => {
+    if (document.body.classList.contains("overlay-lock")) return; // 锁定期不切玻璃档，防闪
     if (!document.body.classList.contains("is-scrolling"))
       document.body.classList.add("is-scrolling"); // 滚动期玻璃模糊降档保帧率
     clearTimeout(scrollIdleTimer);
@@ -6310,6 +6469,7 @@ function bindEvents() {
     deferredInstallPrompt = null;
     updateInstallInfo();
   };
+  $("#cal-title").onclick = () => { haptic("selection"); openYearPicker(); };
   $("#cal-prev").onclick = () => { haptic("selection"); renderCalendar(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1); };
   $("#cal-next").onclick = () => { haptic("selection"); renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1); };
 
