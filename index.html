@@ -1060,6 +1060,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
   animation:spin .8s linear infinite}
 .cl-foot{padding:14px 2px 4px;font-size:12.5px;color:var(--ink-sub);line-height:1.7}
 .cl-foot a{color:var(--accent-deep);font-weight:600}
+.cl-more{padding:16px 2px 8px;text-align:center;font-size:12.5px;color:var(--ink-sub);font-weight:600;cursor:pointer}
 /* 弹窗退出动画：合成层 transform/opacity，关闭不再瞬间消失 */
 .modal-wrap.closing{animation:fade-out .2s var(--ease) forwards;pointer-events:none}
 .modal-wrap.closing .modal{animation:modal-out .2s var(--ease) forwards}
@@ -2985,7 +2986,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.10 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.11 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3047,7 +3048,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.10 · 青灵<br>
+      小说阅读器 v2.1.11 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3181,7 +3182,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.10 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.11 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3221,7 +3222,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.10";
+const APP_VERSION = "2.1.11";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7456,14 +7457,73 @@ function parseChangelog(md) {
   flushList();
   return entries;
 }
-function renderChangelogHtml(md, fromCache) {
-  const entries = parseChangelog(md);
-  if (!entries.length) return null;
-  return entries.map(e => `<section class="cl-entry">
+/* v2.1.11 分批加载（泰英）：日志越来越长，打开只渲染最近 3 条，
+   弹窗内下滑接近底部再逐批加载（每批 3 条），需要多少加载多少。
+   解析也按需：先按版本标题切成原文段，渲染哪批才解析哪批，
+   不一打开就把整份日志解析成 DOM。fetch 整份文本不大，照旧；
+   离线缓存逻辑不变，离线打开同样分批。 */
+const CL_BATCH = 3;
+function splitChangelog(md) {
+  const segs = [];
+  let cur = null;
+  for (const raw of String(md || "").split(/\r?\n/)) {
+    if (/^##\s+v[\d.]+\s*·\s*[\d-]+\s*·\s*.+$/.test(raw.trim())) {
+      if (cur) segs.push(cur);
+      cur = [raw];
+    } else if (cur) cur.push(raw);
+  }
+  if (cur) segs.push(cur);
+  return segs.map(lines => lines.join("\n"));
+}
+function clEntryHtml(e) {
+  return `<section class="cl-entry">
       <div class="cl-ver"><span class="v">${esc(e.version)}</span><span class="d">${esc(e.date)}</span><span class="who">${esc(e.who)}</span></div>
-      ${e.html}</section>`).join("")
-    + `<div class="cl-foot">${fromCache ? "现在没网，下面是上次拉到的更新日志。" : "更新日志和仓库里的 CHANGELOG.md 同步，新版本会自动出现在这里。"}<br>
+      ${e.html}</section>`;
+}
+function clFootHtml(fromCache) {
+  return `<div class="cl-foot">${fromCache ? "现在没网，下面是上次拉到的更新日志。" : "更新日志和仓库里的 CHANGELOG.md 同步，新版本会自动出现在这里。"}<br>
        完整记录：<a href="${CHANGELOG_GITHUB}" target="_blank" rel="noopener">github.com/qingling231011/xiaoshuo</a></div>`;
+}
+/* 把分批渲染挂到弹窗上；返回是否有可渲染条目。重开弹窗是新 DOM，
+   状态随闭包重置，回到最近 3 条、滚动回顶部。 */
+function mountChangelog(body, md, fromCache) {
+  const segs = splitChangelog(md);
+  if (!segs.length) return false;
+  const modal = body.closest(".modal");
+  let shown = 0, loading = false;
+  body.innerHTML = `<div class="cl-list"></div><div class="cl-more" aria-live="polite"></div>`;
+  const list = body.querySelector(".cl-list");
+  const more = body.querySelector(".cl-more");
+  const loadBatch = () => {
+    if (loading || shown >= segs.length) return;
+    loading = true;
+    const next = segs.slice(shown, shown + CL_BATCH);
+    const html = next.map(seg => parseChangelog(seg)[0]).filter(Boolean).map(clEntryHtml).join("");
+    list.insertAdjacentHTML("beforeend", html);
+    shown += next.length;
+    if (shown >= segs.length) {
+      more.outerHTML = clFootHtml(fromCache);
+    } else {
+      more.textContent = `继续下滑加载更多（已显示 ${shown} / ${segs.length} 条）`;
+    }
+    loading = false;
+  };
+  /* 内容没填满弹窗、滚不动时，点提示也能继续加载 */
+  more.addEventListener("click", loadBatch);
+  if (modal) {
+    let ticking = false;
+    modal.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (!body.isConnected) return;
+        if (modal.scrollTop + modal.clientHeight >= modal.scrollHeight - 240) loadBatch();
+      });
+    }, {passive: true});
+  }
+  loadBatch();
+  return true;
 }
 async function openChangelog() {
   haptic("light");
@@ -7476,18 +7536,19 @@ async function openChangelog() {
     const res = await fetch(CHANGELOG_URL, {cache: "no-cache"});
     if (res && res.ok) md = await res.text();
   } catch(e) { /* 断网走缓存 */ }
-  if (md && parseChangelog(md).length) {
+  if (md && splitChangelog(md).length) {
     try { localStorage.setItem(CHANGELOG_CACHE_KEY, md); } catch(e) {}
-    if (body.isConnected) body.innerHTML = renderChangelogHtml(md, false);
+    if (body.isConnected) mountChangelog(body, md, false);
     return;
   }
   let cached = null;
   try { cached = localStorage.getItem(CHANGELOG_CACHE_KEY); } catch(e) {}
-  const html = cached && renderChangelogHtml(cached, true);
   if (!body.isConnected) return;
-  body.innerHTML = html || `<p class="cl-note">更新日志拉不到（可能没网，或这个浏览器还没缓存过）。<br>
+  if (!(cached && mountChangelog(body, cached, true))) {
+    body.innerHTML = `<p class="cl-note">更新日志拉不到（可能没网，或这个浏览器还没缓存过）。<br>
     联网后点开一次就会缓存，之后断网也能看。<br>
     也可以直接去仓库看：<a href="${CHANGELOG_GITHUB}" target="_blank" rel="noopener">github.com/qingling231011/xiaoshuo 的 CHANGELOG.md</a></p>`;
+  }
 }
 
 /* ================= 示例书 ================= */
