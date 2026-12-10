@@ -1883,6 +1883,52 @@ body.night .tab-swipe-page>.page-inner{background:#1d1915}
 .sk-line::after{animation:none;display:none}
 @keyframes view-in{from{transform:translateY(6px)}to{transform:none}}
 .view-enter{animation:view-in .24s var(--ease)}
+
+/* v1.9.8 灵动岛点按展开更厚实（泰英：滑下去收成胶囊后点一下展开，
+   展开盖在内容上反而比胶囊更透明，要展开得厚实一点）。根因：展开态
+   沿用贴顶大卡的半透明主题晕染底（桌面白 .44、手机 .90 且渐变多处
+   透空），收起药丸却是 .92 高不透明底，于是展开比收起还透、下方
+   内容透出来。修法：书架/「我的」悬浮展开态（is-floating 且非收起，
+   含形变中途）改高不透明实玻璃底 .98，淡淡主题晕染保留在实底之上，
+   描边与投影加强；贴顶未收起的展开大卡不变（它不盖内容）。 */
+.shelf-head.is-floating:not(.is-collapsed),.mine-head.is-floating:not(.is-collapsed){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.22),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.10),transparent 60%),
+    rgba(252,253,255,.98);
+  border-color:rgba(140,190,240,.55);
+  box-shadow:0 28px 60px rgba(30,60,110,.30),0 6px 18px rgba(40,70,120,.18),
+    inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(var(--accent-rgb),.14)}
+body.night .shelf-head.is-floating:not(.is-collapsed),
+body.night .mine-head.is-floating:not(.is-collapsed){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.18),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.10),transparent 60%),
+    rgba(30,40,54,.98);
+  border-color:rgba(140,190,255,.40);
+  box-shadow:0 28px 60px rgba(0,0,0,.52),0 6px 18px rgba(0,0,0,.36),
+    inset 0 1px 0 rgba(200,232,255,.32),inset 0 -1px 0 rgba(0,0,0,.30)}
+
+/* v1.9.8 搜索框聚焦光晕（泰英：聚焦时那圈蓝框太丑）：原先 :focus-visible
+   3px 硬描边 + 4px 实色光圈叠在一起，又粗又硬。改柔和主题色玻璃光晕：
+   边框只淡淡提亮，底色加实，外发光大半径低透明度渐散 + 内高光，
+   聚焦状态仍一眼可辨但不刺眼；键盘聚焦同样走这套（去掉硬 outline，
+   光晕本身就是焦点指示）。 */
+.search-row input{transition:border-color .25s var(--ease),box-shadow .35s var(--ease),background .25s var(--ease)}
+.search-row input:focus,.search-row input:focus-visible{outline:none;
+  border-color:rgba(var(--accent2-rgb),.55);
+  background:rgba(255,255,255,.88);
+  box-shadow:0 0 0 3px rgba(var(--accent2-rgb),.14),
+    0 6px 24px rgba(var(--accent-rgb),.20),
+    0 2px 8px rgba(var(--accent-rgb),.12),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+body.night .search-row input:focus,body.night .search-row input:focus-visible{
+  border-color:rgba(var(--accent2-rgb),.50);
+  background:rgba(24,34,48,.88);
+  box-shadow:0 0 0 3px rgba(var(--accent2-rgb),.16),
+    0 6px 24px rgba(var(--accent-rgb),.28),
+    0 2px 8px rgba(0,0,0,.30),
+    inset 0 1px 0 rgba(200,232,255,.35)}
 </style>
 
 </head>
@@ -1929,7 +1975,7 @@ body.night .tab-swipe-page>.page-inner{background:#1d1915}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.8 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -1991,12 +2037,12 @@ body.night .tab-swipe-page>.page-inner{background:#1d1915}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.7 · 青灵<br>
+      小说阅读器 v1.9.8 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.7</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.8</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2123,7 +2169,7 @@ body.night .tab-swipe-page>.page-inner{background:#1d1915}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2154,7 +2200,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.7";
+const APP_VERSION = "1.9.8";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
