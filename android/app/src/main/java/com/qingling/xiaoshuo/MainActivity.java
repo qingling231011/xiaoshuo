@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.1");
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.2");
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
@@ -362,7 +362,7 @@ public class MainActivity extends Activity {
         public void toast(String msg) { MainActivity.this.toast(msg); }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.1"; }
+        public String appVersion() { return "1.0.2"; }
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
@@ -413,7 +413,7 @@ public class MainActivity extends Activity {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.1");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.2");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
                 if (conn.getResponseCode() != 200) {
@@ -444,7 +444,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 }
-                if (apkUrl != null && compareVersions(remote, "1.0.1") > 0) {
+                if (apkUrl != null && compareVersions(remote, "1.0.2") > 0) {
                     final String url = apkUrl;
                     runOnUiThread(() -> new AlertDialog.Builder(this)
                             .setTitle("发现新版应用 v" + remote)
@@ -484,7 +484,7 @@ public class MainActivity extends Activity {
                 if (!dir.exists()) dir.mkdirs();
                 File apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.1");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.2");
                 conn.setInstanceFollowRedirects(true);
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {

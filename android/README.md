@@ -10,7 +10,7 @@
 
 ## 壳自更新
 
-启动时每天最多检测一次 GitHub Releases 最新版（tag 形如 `app-v1.0.1`），有新版弹窗 → App 内下载 APK → 拉起系统安装（需用户确认，安卓规定不能静默安装）。网页也可调用 `AndroidBridge.checkUpdate()` 手动检测，`AndroidBridge.appVersion()` 返回壳版本。
+启动时每天最多检测一次 GitHub Releases 最新版（tag 形如 `app-v1.0.2`），有新版弹窗 → App 内下载 APK → 拉起系统安装（需用户确认，安卓规定不能静默安装）。网页也可调用 `AndroidBridge.checkUpdate()` 手动检测，`AndroidBridge.appVersion()` 返回壳版本。
 
 发新版壳：改 `build.sh` 的 `VERSION_NAME/VERSION_CODE`（或环境变量传入）重新打包，把 APK 传到仓库 Releases，tag 用 `app-v<版本号>`。签名必须用同一把钥匙才能覆盖安装且不丢数据。
 
@@ -20,7 +20,7 @@
 
 ```bash
 ./build.sh            # 产物 dist/xiaoshuo-app-v1.0.0.apk
-VERSION_NAME=1.0.1 VERSION_CODE=2 ./build.sh
+VERSION_NAME=1.0.2 VERSION_CODE=3 ./build.sh
 ```
 
 工具链在 `~/workspace/android-toolchain/`（JDK 17 Temurin + Android build-tools 34.0.0 + platform android-34，用户空间安装，无 sudo）。sdkmanager 因代理鉴权不可用，SDK 包为 dl.google.com 官方 zip 直下解压。
