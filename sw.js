@@ -1,9 +1,9 @@
-/* 小说阅读器 Service Worker · v1.9.2 · 青灵
+/* 小说阅读器 Service Worker · v1.9.3 · 青灵
    只缓存应用外壳（index / manifest / 图标）；书、进度、书签、划线在 IndexedDB，不经这里。
    策略：index.html network-first（有网必拿新版，断网用缓存），静态小文件 cache-first。
    新版本不自动接管：等页面提示「发现新版本，点刷新」后收到 SKIP_WAITING 才切换，
    避免读到一半被刷新；旧缓存 activate 时清掉，不会卡在旧版。 */
-const VERSION = "1.9.2";
+const VERSION = "1.9.3";
 const CACHE = "xiaoshuo-shell-v" + VERSION;
 const SHELL = [
   "./",

@@ -1652,10 +1652,17 @@ body.night.is-scrolling .shelf-head,body.night.is-scrolling .mine-head{
 body.night .nav-pill{background:linear-gradient(135deg,rgba(var(--accent2-rgb),.40),rgba(var(--accent-rgb),.28))}
 /* 日历年份滚轮（泰英）：点年份弹出 iOS 风格滚轮，scroll-snap 吸附、
    中央高亮带、上下渐隐，选中跳转，月份箭头不变 */
-button.cal-title{background:none;border:none;cursor:pointer;font:inherit;
-  padding:6px 12px;border-radius:999px;color:var(--ink)}
-button.cal-title::after{content:"▾";margin-left:5px;font-size:12px;color:var(--accent-deep)}
-button.cal-title:active{transform:scale(.96)}
+/* v1.9.3 日历标题横排（泰英截图：2026年12月竖成一列、中间还有
+   个圆圈）：根因是 .cal-nav button 的 42x42 圆形玻璃钮样式套到了
+   标题按钮上，窄圆钮把文字挤竖排。改成年/月两个独立文字钮横排
+   一行、无圆底无圈，点年份选年份、点月份选月份。 */
+.cal-title{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.cal-card .cal-nav .cal-title button{width:auto;height:auto;background:none;border:none;
+  box-shadow:none;border-radius:8px;padding:6px 3px;cursor:pointer;
+  font:inherit;font-weight:800;font-size:17px;letter-spacing:.5px;color:var(--ink);
+  white-space:nowrap}
+.cal-card .cal-nav .cal-title button::after{content:"▾";margin-left:3px;font-size:11px;color:var(--accent-deep)}
+.cal-card .cal-nav .cal-title button:active{transform:scale(.96)}
 .year-wheel-wrap{position:relative;margin:6px 0 4px}
 .year-wheel{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
@@ -1823,7 +1830,7 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.2 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.3 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1853,7 +1860,7 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     <div class="mine-card cal-card">
       <div class="cal-nav">
         <button id="cal-prev" title="上个月" aria-label="上个月"><span class="ico" data-icon="chevron-left"></span></button>
-        <button type="button" class="cal-title" id="cal-title" aria-haspopup="dialog" aria-label="选择年份"></button>
+        <div class="cal-title"><button type="button" id="cal-year" aria-haspopup="dialog" aria-label="选择年份"></button><button type="button" id="cal-month" aria-haspopup="dialog" aria-label="选择月份"></button></div>
         <button id="cal-next" title="下个月" aria-label="下个月"><span class="ico" data-icon="chevron-right"></span></button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
@@ -1885,12 +1892,12 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.2 · 青灵<br>
+      小说阅读器 v1.9.3 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.2</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.3</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2018,7 +2025,7 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2049,7 +2056,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.2";
+const APP_VERSION = "1.9.3";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5808,7 +5815,8 @@ function renderCalendar(year, month) {
     cells += `<button class="cal-cell lv${level} ${key === todayKey ? "today" : ""} ${key === calSelected ? "selected" : ""}" data-day="${key}" aria-pressed="${key === calSelected}" aria-label="${year}年${month + 1}月${d}日${key === todayKey ? "，今天" : ""}">
       <span>${d}</span><i aria-hidden="true"></i></button>`;
   }
-  $("#cal-title").textContent = `${year}年${month + 1}月`;
+  $("#cal-year").textContent = `${year}年`;
+  $("#cal-month").textContent = `${month + 1}月`;
   $("#cal-grid").innerHTML = cells;
   // 选中日在当前月：详情同步显示该日；翻去别的月则回提示语，选中保留待翻回恢复
   $("#cal-detail").textContent = (calSelected && calSelected.startsWith(`${year}-${String(month + 1).padStart(2, "0")}-`))
@@ -5947,30 +5955,34 @@ function navPillSpring(view) {
   navPillAnim = pill.animate(kf, {duration: 460, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"});
   navPillAnim.onfinish = () => { navPillSet(target); navPillAnim = null; };
 }
-/* 日历年份滚轮（v1.9.1，泰英）：点「2026年」弹出 iOS 风格滚轮，
-   上下滚 scroll-snap 吸附、点年份或确定即跳转该年同月，月份箭头不变。 */
-function openYearPicker() {
+/* 日历年/月滚轮（v1.9.1 年份、v1.9.3 月份，泰英：点「2026年」
+   换年份、点「12月」换月份）：iOS 风格滚轮，上下滚 scroll-snap
+   吸附、点选项或确定即跳转，月份箭头不变。 */
+function openCalWheel(kind) {
+  const isYear = kind === "year";
   const nowY = new Date().getFullYear();
-  const years = [];
-  for (let y = nowY - 15; y <= nowY + 15; y++) years.push(y);
-  let picked = calYear;
-  const wrap = showModal(`<h3>选择年份</h3>
+  const values = isYear
+    ? Array.from({length: 31}, (_, i) => nowY - 15 + i)
+    : Array.from({length: 12}, (_, i) => i + 1);
+  const cur = isYear ? calYear : calMonth + 1;
+  let picked = cur;
+  const label = v => isYear ? `${v}年` : `${v}月`;
+  const wrap = showModal(`<h3>选择${isYear ? "年份" : "月份"}</h3>
     <div class="year-wheel-wrap"><div class="yw-band" aria-hidden="true"></div>
-    <div class="year-wheel" id="year-wheel" role="listbox" aria-label="年份">
+    <div class="year-wheel" id="year-wheel" role="listbox" aria-label="${isYear ? "年份" : "月份"}">
     <div class="yw-pad"></div>
-    ${years.map(y => `<button type="button" class="yw-item ${y === calYear ? "on" : ""}" data-year="${y}" role="option" aria-selected="${y === calYear}">${y}年</button>`).join("")}
+    ${values.map(v => `<button type="button" class="yw-item ${v === cur ? "on" : ""}" data-value="${v}" role="option" aria-selected="${v === cur}">${label(v)}</button>`).join("")}
     <div class="yw-pad"></div></div></div>
     <div class="modal-btns"><button class="btn" id="yw-cancel">取消</button>
     <button class="btn primary" id="yw-ok">确定</button></div>`);
   const wheel = wrap.querySelector("#year-wheel");
   const items = [...wheel.querySelectorAll(".yw-item")];
-  const idxOf = y => years.indexOf(y);
-  wheel.scrollTop = idxOf(calYear) * 44;
+  wheel.scrollTop = values.indexOf(cur) * 44;
   let tick = 0;
   const syncPicked = () => {
-    const i = Math.max(0, Math.min(years.length - 1, Math.round(wheel.scrollTop / 44)));
-    if (years[i] !== picked) {
-      picked = years[i];
+    const i = Math.max(0, Math.min(values.length - 1, Math.round(wheel.scrollTop / 44)));
+    if (values[i] !== picked) {
+      picked = values[i];
       items.forEach((el, j) => { el.classList.toggle("on", j === i);
         el.setAttribute("aria-selected", String(j === i)); });
       const now = Date.now();
@@ -5978,11 +5990,13 @@ function openYearPicker() {
     }
   };
   wheel.addEventListener("scroll", syncPicked, {passive: true});
-  const jump = y => { closeModal(); renderCalendar(y, calMonth); };
-  items.forEach(el => el.onclick = () => jump(+el.dataset.year));
+  const jump = v => { closeModal(); renderCalendar(isYear ? v : calYear, isYear ? calMonth : v - 1); };
+  items.forEach(el => el.onclick = () => jump(+el.dataset.value));
   wrap.querySelector("#yw-ok").onclick = () => { syncPicked(); jump(picked); };
   wrap.querySelector("#yw-cancel").onclick = () => closeModal();
 }
+function openYearPicker() { openCalWheel("year"); }
+function openMonthPicker() { openCalWheel("month"); }
 
 /* ================= 书架/我的左右滑切换（v1.9.0，泰英） =================
    手机端全页横滑：书架左滑进「我的」，我的右滑回书架，两页并排
@@ -6697,7 +6711,8 @@ function bindEvents() {
     deferredInstallPrompt = null;
     updateInstallInfo();
   };
-  $("#cal-title").onclick = () => { haptic("selection"); openYearPicker(); };
+  $("#cal-year").onclick = () => { haptic("selection"); openYearPicker(); };
+  $("#cal-month").onclick = () => { haptic("selection"); openMonthPicker(); };
   $("#cal-prev").onclick = () => { haptic("selection"); renderCalendar(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1); };
   $("#cal-next").onclick = () => { haptic("selection"); renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1); };
 
