@@ -1830,6 +1830,25 @@ body.fs-rotated .filter-chip,body.fs-rotated .mine-back,body.fs-rotated .panel-c
   -webkit-backdrop-filter:none;backdrop-filter:none}
 body.fs-rotated .head-full,body.fs-rotated .shelf-head-mini,
 body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
+
+/* ================= v1.9.5 胶囊常驻 +真相邻分页（泰英） =================
+   根因：横滑候选在 pointerdown 就给整页 .tab-swipe-armed 预提升图层
+   （will-change:transform），祖先变 fixed 灵动岛的包含块，胶囊 top
+   被卷到 3-滚动位（实测滚动600时 top=-597，整颗消失），松手撤类
+   才回来——点屏幕中央胶囊没了、滑动起手闪烁，都是它。
+   修法：按下不预提升；横向意图明确（>8px）才提升且同步补偿胶囊
+   位移；点按/纵滑全程不碰图层，胶囊常驻。
+   相邻分页（参照 Swiper/ViewPager 轨道模型：每页一屏宽、按 index
+   并排、整体平移，spaceBetween=0）：旧版页框固定不动只平移内层，
+   目标页框的纯色底盖住当前页，拉出的是一片空白。改页框本身平移：
+   当前页 translateX(dx)、目标页 translateX(dx±屏宽)，两框边缘严丝
+   合缝，露出的就是另一页真实内容，没有空白。 */
+.tab-swipe-armed{will-change:auto;backface-visibility:visible}
+.tab-swipe-page{will-change:transform;backface-visibility:hidden}
+@media(max-width:899px){.tab-swipe-page{box-shadow:none}}
+body.fs-rotated .tab-swipe-page{box-shadow:none}
+@media(max-width:899px){.bottom-nav{touch-action:none}}
+body.fs-rotated .bottom-nav{touch-action:none}
 </style>
 
 </head>
@@ -1876,7 +1895,7 @@ body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.4 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.5 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -1938,12 +1957,12 @@ body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.4 · 青灵<br>
+      小说阅读器 v1.9.5 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.4</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.5</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2070,7 +2089,7 @@ body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2101,7 +2120,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.4";
+const APP_VERSION = "1.9.5";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6078,13 +6097,37 @@ function tabSwipeStart(e) {
   if (e.target.closest("input,textarea,select,[contenteditable],.shelf-filters")) return;
   const p = localPoint(e);
   if (p.x < 18 || p.x > localWidth() - 18) return; // 边缘留给系统返回手势
-  tabSwipeCandidate = {id: e.pointerId, x0: p.x, y0: p.y,
+  tabSwipeCandidate = {id: e.pointerId, x0: p.x, y0: p.y, armed: false, armedHead: null,
     samples: [{x: p.x, t: performance.now()}]};
-  // 预提升当前页图层：横滑锁定那帧不再现场建图层（闪烁源之一）
-  $("#" + currentView)?.classList.add("tab-swipe-armed");
+  // v1.9.5 按下不预提升图层：will-change 祖先会成 fixed 胶囊的包含块，
+  // 胶囊被卷到屏幕外（点中央消失/起手闪烁根因）。横向意图明确才提升。
+}
+function tabSwipeArm(c) {
+  if (!c || c.armed) return;
+  c.armed = true;
+  const el = $("#" + currentView);
+  if (!el) return;
+  el.classList.add("tab-swipe-armed");
+  const head = el.querySelector(".shelf-head,.mine-head");
+  if (head && head.classList.contains("is-floating")) {
+    // 提升后胶囊改以整页为包含块，同步补偿滚动位，视觉位置纹丝不动
+    try { head.getAnimations().forEach(a => a.cancel()); } catch(err) {}
+    head.style.transform = `translate(-50%,${appScrollY()}px)`;
+    c.armedHead = head;
+  }
+}
+function tabSwipeDisarm(c) {
+  $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
+  if (c && c.armedHead) { c.armedHead.style.transform = ""; c.armedHead = null; }
+  if (c) c.armed = false;
 }
 function tabSwipeLock(c, p) {
-  const from = currentView, to = from === "shelf" ? "mine" : "shelf";
+  tabSwipeBegin(currentView, currentView === "shelf" ? "mine" : "shelf",
+    {id: c.id, x0: c.x0, samples: c.samples});
+  tabSwipeCandidate = null;
+  tabSwipeApply(p.x - c.x0);
+}
+function tabSwipeBegin(from, to, meta) {
   const dir = to === "mine" ? 1 : -1; // 目标页停在 dir*屏宽 处
   rememberViewScroll();
   const W = localWidth(), H = localHeight();
@@ -6101,7 +6144,7 @@ function tabSwipeLock(c, p) {
     // 的巨型图层分块光栅化跟不上，旧块残留成半透明双影），
     // 内容由内层平移显示各自滚动位
     el.style.height = H + "px";
-    el.style.zIndex = v === to ? "31" : "30";
+    el.style.zIndex = "30"; // 相邻并排不重叠，谁也不盖谁
     inners[v] = el.querySelector(".page-inner");
     const head = el.querySelector(".shelf-head,.mine-head");
     if (head && head.classList.contains("is-floating")) {
@@ -6111,11 +6154,13 @@ function tabSwipeLock(c, p) {
       heads.push(head);
     }
   });
-  tabSwipe = {id: c.id, from, to, dir, W, fromEl, toEl, heads, inners,
+  tabSwipe = {id: meta.id, from, to, dir, W, fromEl, toEl, heads, inners,
     fromBaseY: baseY(from), toBaseY: baseY(to), dx: 0, rawDx: 0, raf: 0,
-    x0: c.x0, samples: c.samples};
-  tabSwipeCandidate = null;
-  tabSwipeApply(p.x - c.x0);
+    x0: meta.x0, samples: meta.samples || []};
+  // 内层只做纵向滚动位偏移，横向平移交给页框（相邻分页）
+  inners[from].style.transform = `translate3d(0,${tabSwipe.fromBaseY}px,0)`;
+  inners[to].style.transform = `translate3d(0,${tabSwipe.toBaseY}px,0)`;
+  tabSwipeApply(0);
 }
 function tabSwipeApply(rawDx) {
   const s = tabSwipe; if (!s) return;
@@ -6127,8 +6172,10 @@ function tabSwipeApply(rawDx) {
   const baseFrac = s.from === "mine" ? 1 : 0;
   const prog = Math.max(-.12, Math.min(1, -s.dir * dx / s.W));
   navPillSet(baseFrac + (s.to === "mine" ? prog : -prog), 1 + Math.min(.14, Math.abs(dx) / s.W * .18));
-  s.inners[s.from].style.transform = `translate3d(${dx.toFixed(1)}px,${s.fromBaseY}px,0)`;
-  s.inners[s.to].style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,${s.toBaseY}px,0)`;
+  // 真相邻分页：两页框并排平移，边缘相接（from 右缘 = to 左缘），
+  // 拉出多少就露出多少另一页真实内容，中间没有空白底
+  s.fromEl.style.transform = `translate3d(${dx.toFixed(1)}px,0,0)`;
+  s.toEl.style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,0,0)`;
 }
 function tabSwipeFinish(commit) {
   const s = tabSwipe; if (!s) return;
@@ -6144,7 +6191,7 @@ function tabSwipeFinish(commit) {
     // fill:forwards 的吸附动画必须取消，否则目标页之后再显示时
     // 还被动画的终点 transform 压在屏幕外（实测短滑弹回后点导航中招）
     if (s.raf) cancelAnimationFrame(s.raf);
-    [s.inners[s.from], s.inners[s.to]].forEach(el => {
+    [s.inners[s.from], s.inners[s.to], s.fromEl, s.toEl].forEach(el => {
       try { el.getAnimations().forEach(a => { a.onfinish = null; a.oncancel = null; a.cancel(); }); } catch(err) {}
       el.style.transform = "";
     });
@@ -6164,17 +6211,17 @@ function tabSwipeFinish(commit) {
     }
   };
   navPillSpring(commit ? s.to : s.from);
-  if (reduced || dist < 2 || !s.inners[s.from].animate) { cleanup(); return; }
+  if (reduced || dist < 2 || !s.fromEl.animate) { cleanup(); return; }
   pulseAnimating(420);
   const dur = Math.max(180, Math.min(340, dist / s.W * 420));
   const ease = "cubic-bezier(.22,1,.36,1)";
-  const a1 = s.inners[s.from].animate(
-    [{transform: `translate3d(${s.dx}px,${s.fromBaseY}px,0)`},
-     {transform: `translate3d(${targetDx}px,${s.fromBaseY}px,0)`}],
+  const a1 = s.fromEl.animate(
+    [{transform: `translate3d(${s.dx}px,0,0)`},
+     {transform: `translate3d(${targetDx}px,0,0)`}],
     {duration: dur, easing: ease, fill: "forwards"});
-  s.inners[s.to].animate(
-    [{transform: `translate3d(${s.dx + s.dir * s.W}px,${s.toBaseY}px,0)`},
-     {transform: `translate3d(${targetDx + s.dir * s.W}px,${s.toBaseY}px,0)`}],
+  s.toEl.animate(
+    [{transform: `translate3d(${s.dx + s.dir * s.W}px,0,0)`},
+     {transform: `translate3d(${targetDx + s.dir * s.W}px,0,0)`}],
     {duration: dur, easing: ease, fill: "forwards"});
   a1.onfinish = cleanup;
   a1.oncancel = cleanup;
@@ -6201,16 +6248,18 @@ function initTabSwipe() {
     if (!c || e.pointerId !== c.id) return;
     const p = localPoint(e), dx = p.x - c.x0, dy = p.y - c.y0;
     c.samples.push({x: p.x, t: performance.now()});
+    // 横向意图明确才预提升（点按/纵滑不碰图层，胶囊常驻不闪）
+    if (!c.armed && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) tabSwipeArm(c);
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
     if (Math.abs(dx) > Math.abs(dy) * 1.15) tabSwipeLock(c, p); else if (Math.abs(dy) > 18) {
+      tabSwipeDisarm(c);
       tabSwipeCandidate = null; // 纵滑：交给原生滚动
-      $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
     }
   }, {passive: true});
   const end = (e, cancelled) => {
     if (tabSwipeCandidate && e.pointerId === tabSwipeCandidate.id) {
+      tabSwipeDisarm(tabSwipeCandidate);
       tabSwipeCandidate = null;
-      $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
     }
     const s = tabSwipe;
     if (!s || e.pointerId !== s.id) return;
@@ -6597,8 +6646,63 @@ function bindEvents() {
   });
   $$(".bottom-nav button").forEach(b => b.onclick = () => {
     if (!b.classList.contains("on")) haptic("selection");
-    showView(b.dataset.view);
+    // v1.9.5 点底导航也走相邻分页滑动（泰英：不要跳变/淡入），
+    // 与左右滑同一套动画；电脑/阅读中/弹窗开着时保持直接切换
+    if (b.dataset.view !== currentView && !tabSwipe && !tabSwipeCandidate &&
+        (isFsRotated() || innerWidth < 900) && !R && !overlayIsOpen() &&
+        $("#reader").classList.contains("hidden")) {
+      tabSwipeBegin(currentView, b.dataset.view, {id: -1, x0: 0, samples: []});
+      tabSwipeFinish(true);
+    } else showView(b.dataset.view);
   });
+  // v1.9.5 底导航可拖（泰英）：拖胶囊左右，页面相邻滑动跟随手指，
+  // 松手按距离/速度吸附切页或弹回；轻点仍是点按切页（同款滑动）。
+  // 胶囊往右拖=去「我的」、页面往左滑（页位移=-拖动位移），反之亦然；
+  // 往反方向拖是橡皮筋阻尼。与页内横滑共用 tabSwipe 状态机/胶囊同步。
+  let navDrag = null;
+  const bottomNav = $(".bottom-nav");
+  if (bottomNav) {
+    bottomNav.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" || tabSwipe || tabSwipeCandidate || navDrag) return;
+      if (!isFsRotated() && innerWidth >= 900) return;
+      if (R || overlayIsOpen() || !$("#reader").classList.contains("hidden")) return;
+      const pt = localPoint(e);
+      navDrag = {id: e.pointerId, x0: pt.x, y0: pt.y, locked: false,
+        samples: [{x: -pt.x, t: performance.now()}]};
+      try { bottomNav.setPointerCapture(e.pointerId); } catch(err) {}
+    });
+    bottomNav.addEventListener("pointermove", e => {
+      const d = navDrag;
+      if (!d || e.pointerId !== d.id) return;
+      const pt = localPoint(e), dx = pt.x - d.x0, dy = pt.y - d.y0;
+      d.samples.push({x: -pt.x, t: performance.now()});
+      while (d.samples.length > 2 && performance.now() - d.samples[0].t > 120) d.samples.shift();
+      if (!d.locked) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
+        d.locked = true;
+        tabSwipeBegin(currentView, currentView === "shelf" ? "mine" : "shelf",
+          {id: -2, x0: 0, samples: d.samples});
+      }
+      if (tabSwipe) { tabSwipe.rawDx = -dx; tabSwipeApply(-dx); }
+    });
+    const navDragEnd = (e, cancelled) => {
+      const d = navDrag;
+      if (!d || e.pointerId !== d.id) return;
+      navDrag = null;
+      if (!d.locked || !tabSwipe) return; // 没拖动：交给按钮 click 点按切页
+      if (cancelled) { tabSwipeFinish(false); return; }
+      const s = tabSwipe, now = performance.now();
+      const recent = d.samples.filter(q => now - q.t <= 120);
+      let vel = 0;
+      if (recent.length > 1 && recent[recent.length - 1].t > recent[0].t)
+        vel = (recent[recent.length - 1].x - recent[0].x) /
+              (recent[recent.length - 1].t - recent[0].t); // 页位移速度 px/ms
+      const progress = -s.dir * s.dx / s.W, velToward = -s.dir * vel;
+      tabSwipeFinish(progress > .28 || (velToward > .45 && progress > .08));
+    };
+    bottomNav.addEventListener("pointerup", e => navDragEnd(e, false));
+    bottomNav.addEventListener("pointercancel", e => navDragEnd(e, true));
+  }
   initTabSwipe(); // v1.9.0 书架/我的左右滑切换
   navPillSet(currentView === "mine" ? 1 : 0);
   document.addEventListener("click", e => {
