@@ -1446,7 +1446,7 @@ body.is-scrolling .bottom-nav,body.is-scrolling .continue-banner{
 .shelf-head.is-morphing,.mine-head.is-morphing{background:var(--glass-sheen),rgba(252,253,255,.94)}
 body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{background:var(--glass-sheen),rgba(32,42,56,.94)}
 
-/* v1.8.18 书架顶栏淡淡主题色 + 日历萌版玻璃（泰英：书架顶栏也做成
+/* v1.8.19 书架顶栏淡淡主题色 + 日历萌版玻璃（泰英：书架顶栏也做成
    「我的」顶栏那种淡淡的主题色效果；日历电脑端太单调、手机端也做
    萌一点的玻璃感、带主题色）。书架展开卡复用「我的」同款主题色晕染
    （右上 accent2 光晕 + 左下 accent 微光 + 155deg 渐变），收起药丸
@@ -1513,6 +1513,16 @@ body.night .cal-card .cal-cell{background:linear-gradient(160deg,rgba(58,72,92,.
   box-shadow:0 8px 20px rgba(var(--accent-rgb),.42),inset 0 1px 0 rgba(255,255,255,.7)}
 .cal-card .cal-cell.lv3 i,.cal-card .cal-cell.lv4 i{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .cal-card .cal-cell.today{outline:2.5px solid var(--accent);outline-offset:-2.5px;font-weight:800}
+/* v1.8.19 选中日反馈（泰英：点 9 号/8 号只出信息、没框起来，
+   不清楚点的是哪天）：淡淡主题色填充 + 内描边环 + 加粗，
+   与今天的实线粗框区分；深底档（lv3/lv4）只加环不改底色保可读；
+   选中今天时填充 + 今天粗框叠加。 */
+.cal-card .cal-cell.selected{font-weight:800;
+  box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb),.65),0 6px 16px rgba(var(--accent-rgb),.28),inset 0 1px 0 rgba(255,255,255,.9)}
+.cal-card .cal-cell.selected.lv0,.cal-card .cal-cell.selected.lv1,.cal-card .cal-cell.selected.lv2{
+  background:linear-gradient(160deg,rgba(var(--accent2-rgb),.55),rgba(var(--accent-rgb),.34));color:var(--accent-deep)}
+body.night .cal-card .cal-cell.selected.lv0,body.night .cal-card .cal-cell.selected.lv1,body.night .cal-card .cal-cell.selected.lv2{
+  background:linear-gradient(160deg,rgba(var(--accent-rgb),.45),rgba(var(--accent-rgb),.28));color:#fff}
 .cal-card .cal-detail{margin-top:15px;padding:10px 14px;border-radius:16px;
   background:rgba(var(--accent2-rgb),.13);color:var(--ink-sub)}
 body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
@@ -1573,7 +1583,7 @@ body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.18 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.19 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1635,12 +1645,12 @@ body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.18 · 青灵<br>
+      小说阅读器 v1.8.19 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.18</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.19</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1767,7 +1777,7 @@ body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.18 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.19 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1798,7 +1808,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.18";
+const APP_VERSION = "1.8.19";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5402,6 +5412,15 @@ function renderMine() {
   setTimeout(() => { renderCalendar(calYear, calMonth); updateStorageInfo(); updateInstallInfo(); }, 450);
 }
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+let calSelected = null; // v1.8.19 选中的日期 key，翻月保留、翻回该月恢复高亮与详情
+function calDetailText(s, key) {
+  const sec = s[key] || 0;
+  const dayBooks = (s.dayBooks || {})[key] || {};
+  const names = Object.entries(dayBooks).map(([t, v]) => `《${t}》${fmtDuration(v)}`).join("、");
+  return sec
+    ? `${key} 阅读 ${fmtDuration(sec)}${names ? " · " + names : ""}`
+    : `${key} 没有阅读记录`;
+}
 function renderCalendar(year, month) {
   calYear = year; calMonth = month;
   const s = readStats();
@@ -5415,18 +5434,23 @@ function renderCalendar(year, month) {
     const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const sec = s[key] || 0, mins = sec / 60;
     const level = mins <= 0 ? 0 : mins < 10 ? 1 : mins < 30 ? 2 : mins < 60 ? 3 : 4;
-    cells += `<button class="cal-cell lv${level} ${key === todayKey ? "today" : ""}" data-day="${key}">
+    cells += `<button class="cal-cell lv${level} ${key === todayKey ? "today" : ""} ${key === calSelected ? "selected" : ""}" data-day="${key}" aria-pressed="${key === calSelected}" aria-label="${year}年${month + 1}月${d}日${key === todayKey ? "，今天" : ""}">
       <span>${d}</span>${sec ? `<i></i>` : ""}</button>`;
   }
   $("#cal-title").textContent = `${year}年${month + 1}月`;
   $("#cal-grid").innerHTML = cells;
+  // 选中日在当前月：详情同步显示该日；翻去别的月则回提示语，选中保留待翻回恢复
+  $("#cal-detail").textContent = (calSelected && calSelected.startsWith(`${year}-${String(month + 1).padStart(2, "0")}-`))
+    ? calDetailText(s, calSelected)
+    : "点任意一天，看那天读了多久。颜色越深，读得越久。";
   $$("#cal-grid [data-day]").forEach(c => c.onclick = () => {
-    const sec = s[c.dataset.day] || 0;
-    const dayBooks = (s.dayBooks || {})[c.dataset.day] || {};
-    const names = Object.entries(dayBooks).map(([t, v]) => `《${t}》${fmtDuration(v)}`).join("、");
-    $("#cal-detail").textContent = sec
-      ? `${c.dataset.day} 阅读 ${fmtDuration(sec)}${names ? " · " + names : ""}`
-      : `${c.dataset.day} 没有阅读记录`;
+    calSelected = c.dataset.day;
+    $$("#cal-grid [data-day]").forEach(x => {
+      const on = x.dataset.day === calSelected;
+      x.classList.toggle("selected", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+    $("#cal-detail").textContent = calDetailText(s, calSelected);
   });
 }
 /* 导航栈：书架是家。书架/我的是同级页签，切换不叠历史——
