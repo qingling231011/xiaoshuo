@@ -2848,6 +2848,32 @@ body.night .sheet::before{
 @media(prefers-reduced-motion:reduce){
   .sheet{transform:translateY(115%)}.sheet.on{transform:translateY(0)}
 }
+
+/* ================= v2.1.6 导入图标看不清修复（泰英真机截图） =================
+   根因：v2.0.6 手机扁平化规则 .mini-btn{background:#fff!important}
+   把收起态导入圆钮的主题色渐变底刷成白色，但 .mini-btn.primary
+   的白色图标色（--on-accent）还在，白图标压白底看不见（搜索钮
+   是深色图标所以正常；帧率牌只是压在岛上方，没挡图标本体）。
+   同族问题一并修：阅读底栏/桌面侧工具选中态 .on 的主题色底被
+   v2.1.1 面板内控件玻璃规则覆盖、设置 sheet 选中 chip 白字压
+   浅色晕染、书架顶栏 .btn 文字色用不随夜间切换的 --shelf-text
+   （夜间全屏钮深字压深底）。修法：primary/on 态主题色渐变底+
+   白图标用 !important 恢复（全屏转正的 background-image:none
+   一并压过），顶栏按钮文字改随夜间切换的 --ink。岛形变动画、
+   恒定玻璃材质、布局尺寸、点击区域全不动。 */
+.mini-btn.primary,body.night .mini-btn.primary,
+body.fs-rotated .mini-btn.primary,body.fs-rotated.night .mini-btn.primary{
+  background:linear-gradient(160deg,var(--accent2),var(--accent))!important;
+  color:var(--on-accent)!important;
+  border-color:rgba(255,255,255,.35)!important}
+.read-bar .bar-btn.on,.side-tools button.on,.sheet .chip.on{
+  background:linear-gradient(145deg,var(--accent2),var(--accent))!important;
+  color:var(--on-accent)!important;
+  border-color:rgba(255,255,255,.55)!important}
+body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
+  background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.shelf-actions .btn{color:var(--ink)}
+.shelf-actions .btn.primary{color:var(--on-accent)}
 </style>
 
 </head>
@@ -2896,7 +2922,7 @@ body.night .sheet::before{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.5 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2958,7 +2984,7 @@ body.night .sheet::before{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.5 · 青灵<br>
+      小说阅读器 v2.1.6 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3092,7 +3118,7 @@ body.night .sheet::before{
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3132,7 +3158,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.5";
+const APP_VERSION = "2.1.6";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
