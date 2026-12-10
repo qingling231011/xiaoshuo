@@ -1181,7 +1181,7 @@ body.fs-rotated .read-status{bottom:calc(6px + env(safe-area-inset-right))}
 body.fs-rotated #fps-meter{top:calc(10px + env(safe-area-inset-left))}
 body.fs-rotated .img-zoom-close{top:calc(14px + env(safe-area-inset-left))}
 
-/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.9 按泰英要求挪回右上角。
+/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.7 按泰英要求挪回右上角。
    --sat/--sab 统一安全区变量（全屏旋转时轴向互换），真机 env() 自动取值 */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
@@ -1219,6 +1219,17 @@ html{background:linear-gradient(180deg,#eaf2fb,#f2f7fc 42%,#f6f1e7)}
 body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animating .drawer,
 body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
   -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+
+/* v1.8.10 帧率牌移到最顶部条带（泰英截图指定位置）：小药丸贴屏幕最顶端右侧，
+   在顶栏上方一档；挖孔在顶部中央、药丸靠右，文字不被摄像头遮。开着帧率时
+   顶栏/我的顶卡/阅读顶栏整体下移让出条带，关掉恢复贴顶。 */
+#fps-meter{top:3px;right:10px;font-size:11px;line-height:1.35;padding:3px 9px}
+body.fs-rotated #fps-meter{top:3px}
+body.fps-on .shelf-head{top:calc(30px + var(--sat));margin-top:calc(30px + var(--sat))}
+body.fps-on .shelf-head.is-floating{top:calc(30px + var(--sat))}
+body.fps-on .mine-head{margin-top:calc(30px + var(--sat))}
+body.fps-on #bar-top{top:calc(32px + var(--sat))}
+body.fps-on .sk-head{margin-top:calc(30px + var(--sat,0px))}
 </style>
 </head>
 <body>
@@ -1264,7 +1275,7 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.10 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1314,14 +1325,14 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.9 · 青灵<br>
+      小说阅读器 v1.8.10 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.9</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.10</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
-      <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
+      <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
 </div>
@@ -1446,7 +1457,7 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.10 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1477,7 +1488,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.9";
+const APP_VERSION = "1.8.10";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1990,6 +2001,7 @@ function syncFpsMeter() {
   const el = $("#fps-meter"); if (!el) return;
   cancelAnimationFrame(fpsRaf); fpsRaf = 0;
   el.classList.toggle("hidden", !settings.fpsMeter);
+  document.body.classList.toggle("fps-on", !!settings.fpsMeter);
   if (!settings.fpsMeter) return;
   let last = performance.now(), frames = 0, acc = 0, worst = 0;
   const loop = now => {
@@ -5346,7 +5358,7 @@ function buildSettingsUI() {
   if (fpsBtn) fpsBtn.onclick = () => {
     settings.fpsMeter = !settings.fpsMeter;
     saveSettings(); syncSettingsUI(); syncFpsMeter(); haptic("light");
-    toast(settings.fpsMeter ? "帧率显示已开（右上角）" : "帧率显示已关");
+    toast(settings.fpsMeter ? "帧率显示已开（最顶部）" : "帧率显示已关");
   };
   $$("[data-step]").forEach(b => b.onclick = () => {
     const [key, delta] = b.dataset.step.split(",");
