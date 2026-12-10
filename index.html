@@ -1582,15 +1582,6 @@ body.night @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filte
 @media(max-width:899px){#shelf,#mine{touch-action:pan-y}}
 body.fs-rotated #shelf,body.fs-rotated #mine{touch-action:pan-x}
 .shelf-filters{touch-action:pan-x pan-y}
-body.tab-swiping{overflow:hidden;overscroll-behavior:none}
-.tab-swipe-page{position:fixed;left:0;top:0;width:100%;overflow:hidden;z-index:30;
-  will-change:transform;backface-visibility:hidden;
-  background:radial-gradient(110% 46% at 88% -6%,rgba(var(--accent2-rgb),.34),transparent 62%),
-    radial-gradient(90% 42% at -10% 4%,rgba(var(--accent-rgb),.16),transparent 60%),
-    linear-gradient(180deg,#f2f7fc 0%,#f7f4ec 48%,#f6f1e7 100%);
-  box-shadow:0 0 44px rgba(30,60,110,.20)}
-body.night .tab-swipe-page{background:radial-gradient(110% 46% at 88% -6%,rgba(var(--accent-rgb),.24),transparent 62%),
-  linear-gradient(180deg,#1c222c 0%,#211d18 55%,#1f1b16 100%)}
 
 /* ================= v1.9.1 动画帧率专项 + 底导航弹簧胶囊 + 年份滚轮 =================
    泰英：电脑 60Hz 动画掉到 20 多帧。调研 GitHub 热门液态玻璃项目
@@ -1760,11 +1751,8 @@ body.night .nav-pill{background:linear-gradient(135deg,rgba(var(--accent2-rgb),.
       linear-gradient(180deg,rgba(var(--accent2-rgb),.76),rgba(var(--accent-rgb),.68) 55%,rgba(var(--accent-rgb),.82))}
   /* 横滑页纯色底：整屏径向渐变在巨型图层上逐帧重绘是闪烁/掉帧源；
      纯色与页面氛围底色一致，边缘露出时无跳变 */
-  .tab-swipe-page{box-shadow:0 0 16px rgba(30,60,110,.16);background:#f4f6f2}
-  body.night .tab-swipe-page{background:#1d1915}
   /* 手指按下（候选横滑）就预提升当前页图层，锁定横滑那一帧不再
      现场建图层闪一下；纵滑/松手即撤，不常驻占显存 */
-  .tab-swipe-armed{will-change:transform;backface-visibility:hidden}
   .cal-card .cal-cell{contain:layout style}
   .book-card{content-visibility:auto}
 }
@@ -1782,8 +1770,6 @@ body.fs-rotated.is-scrolling .shelf-head,body.fs-rotated.is-scrolling .mine-head
 body.fs-rotated .shelf-head.is-morphing,body.fs-rotated .mine-head.is-morphing{
   -webkit-backdrop-filter:none;backdrop-filter:none}
 body.fs-rotated .read-bar{-webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
-body.fs-rotated .tab-swipe-page{background:#f4f6f2;box-shadow:0 0 16px rgba(30,60,110,.16)}
-body.fs-rotated.night .tab-swipe-page{background:#1d1915}
 body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none}
 
 /* ================= v1.9.4 手机顿挫/重影专项（泰英实机录屏） =================
@@ -1800,9 +1786,6 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
    指针移动 rAF 合并；renderMine 签名去重+日历空闲渲染；手机残余
    backdrop 全清、阴影降档；顶栏内容瞬时切换、FLIP 拉伸钳制。 */
 .page-inner{display:flex;flex-direction:column;min-height:100dvh}
-.tab-swipe-page{contain:layout paint style}
-.tab-swipe-page>.page-inner{will-change:transform;backface-visibility:hidden}
-.tab-swipe-armed>.page-inner{will-change:transform;backface-visibility:hidden}
 @media(max-width:899px){
   /* 残余小 backdrop 全清（每本书两个，滚动时逐帧重采样背景） */
   .book-menu-btn,.cover-fmt,.chip,.stepper,.search-row input,.btn,.mini-btn,
@@ -1817,7 +1800,6 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     inset 0 1px 0 rgba(200,232,255,.28),inset 0 -1px 0 rgba(0,0,0,.30)}
   .cover{box-shadow:0 4px 12px rgba(50,80,130,.16),0 1px 3px rgba(50,80,130,.10),
     inset 4px 0 10px rgba(0,0,0,.14)}
-  .tab-swipe-page{box-shadow:none}
   /* 顶栏形变：内容瞬时切换，不交叉淡入（双影源）；scrolled 不再
      触发背景/阴影/transform 过渡逐帧重绘 */
   .head-full,.head-full>.shelf-head-in,.shelf-head-mini,
@@ -1844,10 +1826,6 @@ body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
    目标页框的纯色底盖住当前页，拉出的是一片空白。改页框本身平移：
    当前页 translateX(dx)、目标页 translateX(dx±屏宽)，两框边缘严丝
    合缝，露出的就是另一页真实内容，没有空白。 */
-.tab-swipe-armed{will-change:auto;backface-visibility:visible}
-.tab-swipe-page{will-change:transform;backface-visibility:hidden}
-@media(max-width:899px){.tab-swipe-page{box-shadow:none}}
-body.fs-rotated .tab-swipe-page{box-shadow:none}
 @media(max-width:899px){.bottom-nav{touch-action:none}}
 body.fs-rotated .bottom-nav{touch-action:none}
 
@@ -1871,11 +1849,6 @@ body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb
    transform 平移（安卓 WebView 对内层合成层分块光栅残留旧块=半透明
    双影），改 margin-top 布局偏移单次绘制；去掉 contain:paint 与
    backface-visibility（图块缓存残留源），只页框一层 transform。 */
-.tab-swipe-page{background:#f4f6f2;contain:none;backface-visibility:visible;box-shadow:none}
-body.night .tab-swipe-page{background:#1d1915}
-.tab-swipe-page>.page-inner{background:#f4f6f2;will-change:auto;backface-visibility:visible}
-body.night .tab-swipe-page>.page-inner{background:#1d1915}
-.tab-swipe-armed>.page-inner{will-change:auto}
 
 /* v1.9.7 入场审计：骨架屏 9 条 shimmer 无限动画在启动渲染书架时抢帧，
    整页 opacity 入场强制全屏合成。骨架改静态实底、淡出 180ms；
@@ -2054,19 +2027,63 @@ body.night .search-row input:focus,body.night .search-row input:focus-visible{
    阈值 64<书架 150，隐藏页岛状态未对齐，切回后才形变重入。修法：
    我的顶栏与书架同 sticky 贴顶常驻；横滑/切页前两岛按各自记住的
    滚动位瞬时对齐（无 FLIP 重入动画），滑入即是最终形态。 */
-.tab-swipe-page,.tab-swipe-page>.page-inner,
-body.night .tab-swipe-page,body.night .tab-swipe-page>.page-inner,
-body.fs-rotated .tab-swipe-page,body.fs-rotated.night .tab-swipe-page{background:transparent}
 .mine-head{position:sticky;top:3px;z-index:40}
 .mine-head.is-floating{position:fixed;top:3px}
 
-/* v2.0.1 toast 位置（泰英：提示弹在书架/我的底部导航栏上方一点，
+/* v2.0.2 toast 位置（泰英：提示弹在书架/我的底部导航栏上方一点，
    不要在屏幕中间）。原 bottom:150px 离导航栏太远。手机导航栏
    bottom:12px + 高约64px，顶边距底约76px，toast 距底88px
    即导航栏上方约12px；桌面无底部导航，距底32px。 */
 #toast{bottom:calc(32px + env(safe-area-inset-bottom))}
 @media(max-width:899px){#toast{bottom:calc(88px + env(safe-area-inset-bottom))}}
 body.fs-rotated #toast{bottom:calc(88px + env(safe-area-inset-right))}
+
+/* ================= v2.0.2 原生 scroll-snap 分页（泰英录屏重影） =================
+   JS transform 横滑在安卓 WebView 上反复双影/闪烁，整套删除。手机端
+   改微信/ViewPager 式原生轨道：#tab-pager 是横向 scroll-snap 容器
+   （合成器滚动，JS 不逐帧写 transform），书架/我的各占一屏宽并排，
+   每页自己是纵向滚动容器（滚动位天然保留），灵动岛 sticky 在各自
+   页内、随页横移不跨页悬停。底导航胶囊由 pager scrollLeft 同步；
+   点按/拖胶囊 = scrollTo({behavior:smooth})。电脑端 pager 退化为
+   普通块容器，点按切换 + 文档滚动不变。 */
+#tab-pager{display:block}
+.nav-pill{transform-origin:center}
+.shelf-filters{overscroll-behavior-x:contain}
+#update-banner{bottom:calc(32px + env(safe-area-inset-bottom))}
+@media(max-width:899px){
+  html,body{height:100%;overflow:hidden}
+  #app-root{height:100dvh;overflow:hidden}
+  #tab-pager{display:flex;height:100dvh;overflow-x:auto;overflow-y:clip;
+    scroll-snap-type:x mandatory;overscroll-behavior:contain;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  #tab-pager::-webkit-scrollbar{display:none}
+  #tab-pager>.tab-page{flex:0 0 100%;width:100%;height:100%;min-height:0;
+    overflow-y:auto;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always;
+    overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y;
+    padding-bottom:0}
+  #tab-pager>.tab-page::-webkit-scrollbar{display:none}
+  #tab-pager>.tab-page.hidden{display:block!important}
+  #tab-pager .page-inner{min-height:100%}
+  /* 灵动岛 sticky 在页内：收起/展开都随本页横移，不再 fixed 跨页 */
+  #tab-pager .shelf-head.is-floating,#tab-pager .mine-head.is-floating{
+    position:sticky;top:3px;left:auto;transform:none;margin:3px auto 4px}
+  body.scrolled #tab-pager .shelf-head.is-floating{transform:none}
+  #update-banner{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+body.fs-rotated #tab-pager{display:flex;height:100%;overflow-x:auto;overflow-y:clip;
+  scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+body.fs-rotated #tab-pager::-webkit-scrollbar{display:none}
+body.fs-rotated #tab-pager>.tab-page{flex:0 0 100%;width:100%;height:100%;min-height:0;
+  overflow-y:auto;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always;
+  overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:0}
+body.fs-rotated #tab-pager>.tab-page::-webkit-scrollbar{display:none}
+body.fs-rotated #tab-pager>.tab-page.hidden{display:block!important}
+body.fs-rotated #tab-pager .page-inner{min-height:100%}
+body.fs-rotated #tab-pager .shelf-head.is-floating,
+body.fs-rotated #tab-pager .mine-head.is-floating{
+  position:sticky;top:3px;left:auto;transform:none;margin:3px auto 4px}
+body.fs-rotated #update-banner{bottom:calc(88px + env(safe-area-inset-right))}
 </style>
 
 </head>
@@ -2075,8 +2092,10 @@ body.fs-rotated #toast{bottom:calc(88px + env(safe-area-inset-right))}
 <div id="boot-skeleton" aria-hidden="true"><div class="sk-head"><div class="sk-line sk-title"></div><div class="sk-line sk-sub"></div><div class="sk-line sk-search"></div></div><div class="sk-grid"><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div></div></div>
 
 
+<!-- 书架/我的原生分页轨道（v2.0.2 scroll-snap） -->
+<div id="tab-pager">
 <!-- 书架 -->
-<div id="shelf"><div class="page-inner">
+<div id="shelf" class="tab-page"><div class="page-inner">
   <div id="shelf-head-spacer" aria-hidden="true"></div>
   <header class="shelf-head" id="shelf-head"><div class="head-full"><div class="shelf-head-in">
     <div class="shelf-title-row">
@@ -2113,12 +2132,12 @@ body.fs-rotated #toast{bottom:calc(88px + env(safe-area-inset-right))}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.1 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.0.2 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
 <!-- 我的 -->
-<div id="mine" class="hidden"><div class="page-inner">
+<div id="mine" class="tab-page hidden"><div class="page-inner">
   <div id="mine-head-spacer" aria-hidden="true"></div>
   <header class="mine-head" id="mine-head"><div class="mine-head-full"><div class="mine-head-full-in">
     <div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div>
@@ -2175,17 +2194,18 @@ body.fs-rotated #toast{bottom:calc(88px + env(safe-area-inset-right))}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.1 · 青灵<br>
+      小说阅读器 v2.0.2 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.1</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.2</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
 </div></div>
+</div><!-- /#tab-pager -->
 <nav class="bottom-nav"><span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
   <button data-view="shelf" class="on" aria-label="书架"><span class="ico" data-icon="books"></span><small>书架</small></button>
   <button data-view="mine" aria-label="我的"><span class="ico" data-icon="user"></span><small>我的</small></button>
@@ -2307,7 +2327,7 @@ body.fs-rotated #toast{bottom:calc(88px + env(safe-area-inset-right))}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2338,7 +2358,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.1";
+const APP_VERSION = "2.0.2";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2384,22 +2404,32 @@ function hydrateIcons(root = document) {
   root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 }
 
-let toastTimer = null;
+let toastTimer = null, _toastMsg = "";
+function hideToast() {
+  const t = $("#toast"); if (t) t.classList.remove("on");
+  _toastMsg = ""; clearTimeout(toastTimer);
+}
 function toast(msg, ms = 2400) {
-  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  // v2.0.2 去重：同一提示已在显示只续时，不重启动画/不叠第二个；
+  // 更新横幅在场时它就是唯一更新提示，toast 不再同位置叠上来
+  if ($("#update-banner")?.classList.contains("on") && /新版本|最新版本/.test(msg)) return;
+  const t = $("#toast");
+  if (_toastMsg !== msg || !t.classList.contains("on")) {
+    t.textContent = msg; t.classList.add("on"); _toastMsg = msg;
+  }
   t.style.pointerEvents = "none";
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
 function toastUndo(msg, undoFn) {
-  const t = $("#toast");
+  const t = $("#toast"); _toastMsg = msg;
   t.innerHTML = "";
   t.appendChild(document.createTextNode(msg));
   const b = document.createElement("button");
   b.className = "undo-btn"; b.textContent = "撤销";
-  b.onclick = () => { t.classList.remove("on"); undoFn(); };
+  b.onclick = () => { hideToast(); undoFn(); };
   t.appendChild(b);
   t.classList.add("on"); t.style.pointerEvents = "auto";
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2500); // v1.8.21 泰英：撤回提示别等太久，约 2.5 秒消失，仍来得及点
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500); // v1.8.21 泰英：撤回提示别等太久，约 2.5 秒消失，仍来得及点
 }
 /* 保存失败绝不静默：弹提示说明哪一步没存上（同类提示 8 秒内只弹一次，防刷屏） */
 const _saveErrAt = {};
@@ -3364,6 +3394,15 @@ function syncOverlayLock() {
   const open = overlayIsOpen();
   if (open && _overlayLockY === null) {
     _overlayLockY = appScrollY();
+    if (typeof pagerMode === "function" && pagerMode()) {
+      // v2.0.2 分页轨道：锁轨道+两页纵滚即可，不动 body fixed
+      // （body fixed 会让 pager/灵动岛整屏跳位闪烁）；scrollTop 原样保留
+      document.body.classList.add("overlay-lock");
+      const pager = $("#tab-pager");
+      if (pager) { pager.style.overflowX = "hidden"; pager.style.scrollSnapType = "none"; }
+      $$("#tab-pager>.tab-page").forEach(el => el.style.overflowY = "hidden");
+      return;
+    }
     if (isFsRotated()) { // 旋转时根容器是滚动体，直接锁它
       const root = $("#app-root"); if (root) root.style.overflowY = "hidden";
       document.body.classList.add("overlay-lock"); return;
@@ -3380,6 +3419,13 @@ function syncOverlayLock() {
     if (sbw) b.style.paddingRight = sbw + "px";
   } else if (!open && _overlayLockY !== null) {
     const y = _overlayLockY; _overlayLockY = null;
+    if (typeof pagerMode === "function" && pagerMode()) {
+      document.body.classList.remove("overlay-lock");
+      const pager = $("#tab-pager");
+      if (pager) { pager.style.overflowX = ""; pager.style.scrollSnapType = ""; }
+      $$("#tab-pager>.tab-page").forEach(el => el.style.overflowY = "");
+      return;
+    }
     const root = $("#app-root"); if (root) root.style.overflowY = "";
     if (isFsRotated()) {
       document.body.classList.remove("overlay-lock");
@@ -5114,6 +5160,7 @@ async function openBook(id) {
        anchorPara: book.progress?.para || 0, animating: false, lastInteract: Date.now()};
   if (R.chapter >= book.chapters.length) { R.chapter = 0; R.anchorPara = 0; }
   rememberViewScroll(); // 记下书架滚动位，读完回来还在原地（v1.9.0）
+  $("#tab-pager").classList.add("hidden");
   $("#shelf").classList.add("hidden");
   $("#reader").classList.remove("hidden");
   document.body.style.overflow = "hidden";
@@ -5128,7 +5175,9 @@ function closeReader(fromPop) {
   stopAutoRead(false); stopReadTimer();
   $("#reader").classList.add("hidden");
   $("#reader").classList.remove("bars-on");
+  $("#tab-pager").classList.remove("hidden");
   $("#shelf").classList.remove("hidden");
+  if (pagerMode()) { $("#mine").classList.remove("hidden"); syncPagerLayout(true); }
   document.body.style.overflow = "";
   closePanels();
   R = null; current = null;
@@ -6164,32 +6213,71 @@ function pushOverlayGuard() {
 let currentView = "shelf";
 const viewScroll = {shelf: 0, mine: 0};
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch(e) {}
+/* v2.0.2 原生 scroll-snap 分页：手机端 #tab-pager 横向轨道、每页
+   独立纵滚容器；电脑端 pager 退化普通块、文档滚动。以下助手统一
+   两种模式的滚动位读写，旧 JS transform 横滑整套删除。 */
+function pagerMode() { return isFsRotated() || innerWidth < 900; }
+function pagerEl() { return $("#tab-pager"); }
+function pageEl(view) { return $("#" + (view || currentView)); }
+function pagerIndex(view) { return view === "mine" ? 1 : 0; }
 function rememberViewScroll() {
-  // 弹窗锁屏/左右滑期间文档滚动位会被钳到 0，不能拿它覆盖记住的位置
-  if (overlayIsOpen() || document.body.classList.contains("tab-swiping")) return;
-  viewScroll[currentView] = appScrollY();
+  if (overlayIsOpen()) return;
+  if (pagerMode()) {
+    // 两页纵滚位都在各自容器里原样保留，这里只同步一份记录
+    ["shelf", "mine"].forEach(v => { const el = pageEl(v); if (el) viewScroll[v] = el.scrollTop; });
+  } else viewScroll[currentView] = appScrollY();
 }
-function dispatchAppScroll() {
+function dispatchAppScroll(view) {
   window.dispatchEvent(new Event("scroll"));
+  const el = pageEl(view || currentView);
+  if (el && pagerMode()) el.dispatchEvent(new Event("scroll"));
   const root = $("#app-root");
   if (root && isFsRotated()) root.dispatchEvent(new Event("scroll"));
 }
+function commitPagerView(view, opts) {
+  // pager 吸附落定/点按落定后统一提交：导航栈、底导航、渲染、震动
+  opts = opts || {};
+  const changed = view !== currentView;
+  currentView = view;
+  $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  if (view === "mine") renderMine();
+  if (window.__syncIslands) window.__syncIslands();
+  if (changed && opts.haptic) haptic("selection");
+  if (changed && !opts.fromPop) tabNav(view);
+  return changed;
+}
 function showView(view, fromPop, opts) {
   opts = opts || {};
-  if (typeof tabSwipeFlushSettle === "function") tabSwipeFlushSettle();
   if (view === currentView && !opts.force) {
     // 点当前页签回顶部（原有习惯）；返回键落到同页则原地不动
-    if (!fromPop) { viewScroll[view] = 0; scrollAppTo(0); dispatchAppScroll(); }
+    if (!fromPop) {
+      viewScroll[view] = 0;
+      if (pagerMode()) pageEl(view)?.scrollTo({top: 0, behavior: "smooth"});
+      else { scrollAppTo(0); dispatchAppScroll(); }
+    }
     return;
   }
   if (!opts.skipRemember) rememberViewScroll();
+  if (pagerMode() && $("#reader").classList.contains("hidden")) {
+    // 原生轨道滑动：scrollTo smooth 由合成器驱动，胶囊靠 scroll 事件跟随
+    const pager = pagerEl();
+    $("#tab-pager").classList.remove("hidden");
+    $("#shelf").classList.remove("hidden");
+    $("#mine").classList.remove("hidden");
+    if (view === "mine") renderMine();
+    if (window.__syncIslands) window.__syncIslands();
+    commitPagerView(view, {fromPop});
+    const target = pagerIndex(view) * pager.clientWidth;
+    if (Math.abs(pager.scrollLeft - target) > 1)
+      pager.scrollTo({left: target, behavior: (opts.instant || overlayIsOpen()) ? "auto" : "smooth"});
+    else navPillSet(pagerIndex(view));
+    return;
+  }
   pulseAnimating(420);
+  $("#tab-pager").classList.remove("hidden");
   $("#shelf").classList.toggle("hidden", view !== "shelf");
   $("#mine").classList.toggle("hidden", view !== "mine");
   currentView = view;
-  const shown = view === "mine" ? $("#mine") : $("#shelf");
-  // v1.9.2 整页淡入去掉：整页 opacity 动画逐帧重绘玻璃卡，是切页
-  // 闪烁/掉帧来源之一；底导航弹簧胶囊已提供切页动感
   if (!opts.noFade) navPillSpring(view);
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
@@ -6197,10 +6285,34 @@ function showView(view, fromPop, opts) {
   scrollAppTo(viewScroll[view] || 0);
   requestAnimationFrame(() => {
     if (currentView !== view) return;
-    scrollAppTo(viewScroll[view] || 0); // 布局落定后再钉一次，防被钳位
-    dispatchAppScroll(); // 灵动岛按恢复的滚动位对齐展开/收起
+    scrollAppTo(viewScroll[view] || 0);
+    dispatchAppScroll();
   });
   if (!fromPop) tabNav(view);
+}
+function syncPagerLayout(instant) {
+  // 断点/旋转切换时对齐：进分页两页都渲染、轨道停在当前页、纵滚位恢复；
+  // 回桌面只显示当前页、文档滚回该页位置
+  const pager = pagerEl(); if (!pager) return;
+  if (!$("#reader").classList.contains("hidden")) return;
+  if (pagerMode()) {
+    $("#shelf").classList.remove("hidden");
+    $("#mine").classList.remove("hidden");
+    ["shelf", "mine"].forEach(v => {
+      const el = pageEl(v);
+      if (el && Math.abs(el.scrollTop - (viewScroll[v] || 0)) > 1 && instant)
+        el.scrollTop = viewScroll[v] || 0;
+    });
+    const target = pagerIndex(currentView) * pager.clientWidth;
+    if (Math.abs(pager.scrollLeft - target) > 1) pager.scrollLeft = target;
+    navPillSet(pagerIndex(currentView));
+  } else {
+    rememberViewScroll();
+    $("#shelf").classList.toggle("hidden", currentView !== "shelf");
+    $("#mine").classList.toggle("hidden", currentView !== "mine");
+    scrollAppTo(viewScroll[currentView] || 0);
+  }
+  if (window.__syncIslands) window.__syncIslands();
 }
 function goBack() {
   if (navStack.length > 1) history.back();
@@ -6298,233 +6410,48 @@ function openCalWheel(kind) {
 function openYearPicker() { openCalWheel("year"); }
 function openMonthPicker() { openCalWheel("month"); }
 
-/* ================= 书架/我的左右滑切换（v1.9.0，泰英） =================
-   手机端全页横滑：书架左滑进「我的」，我的右滑回书架，两页并排
-   跟手平移（只改 transform，120 帧友好），松手按距离（>28% 屏宽）
-   或甩动速度吸附，够不着就弹回；滑反方向是橡皮筋阻尼。纵滑不
-   受影响（touch-action:pan-y，浏览器接管纵向时 pointercancel）。
-   左右边缘 18px 不接手，留给系统返回手势。电脑端鼠标不触发，
-   保持点按导航。切页走 showView 同一条路：底部导航同步、返回
-   逻辑不变（我的→返回→书架→返回→离开），每页滚动位各自恢复。 */
-let tabSwipe = null, tabSwipeCandidate = null, tabSwipeSuppressClickUntil = 0;
-let tabSwipeSettle = null; // v1.9.6 吸附动画未落定时的清理句柄（防快速连滑空白）
-window.addEventListener("click", e => {
-  // v1.9.6 底导航点按不吞：快速连点切页要跟手，误开书防护只管页面内容
-  if (Date.now() < tabSwipeSuppressClickUntil && !e.target.closest(".bottom-nav")) {
-    e.preventDefault(); e.stopPropagation();
-  }
-}, true); // 横滑松手后的 click 不能误开书/误点按钮（window 捕获先于中央震动）
-function tabSwipeStart(e) {
-  if (e.pointerType === "mouse") return;
-  tabSwipeFlushSettle(); // v1.9.6 上一滑吸附未落定就连滑：先同步落定再接手
-  if (tabSwipe || tabSwipeCandidate) return;
-  if (!isFsRotated() && innerWidth >= 900) return; // 电脑端保持点按
-  if (R || overlayIsOpen()) return;
-  if (!$("#reader").classList.contains("hidden")) return;
-  if (e.target.closest("input,textarea,select,[contenteditable],.shelf-filters")) return;
-  const p = localPoint(e);
-  if (p.x < 18 || p.x > localWidth() - 18) return; // 边缘留给系统返回手势
-  tabSwipeCandidate = {id: e.pointerId, x0: p.x, y0: p.y, armed: false, armedHead: null,
-    samples: [{x: p.x, t: performance.now()}]};
-  // v1.9.5 按下不预提升图层：will-change 祖先会成 fixed 胶囊的包含块，
-  // 胶囊被卷到屏幕外（点中央消失/起手闪烁根因）。横向意图明确才提升。
-}
-function tabSwipeArm(c) {
-  if (!c || c.armed) return;
-  c.armed = true;
-  const el = $("#" + currentView);
-  if (!el) return;
-  el.classList.add("tab-swipe-armed");
-  const head = el.querySelector(".shelf-head,.mine-head");
-  if (head && head.classList.contains("is-floating")) {
-    // 提升后胶囊改以整页为包含块，同步补偿滚动位，视觉位置纹丝不动
-    try { head.getAnimations().forEach(a => a.cancel()); } catch(err) {}
-    head.style.transform = `translate(-50%,${appScrollY()}px)`;
-    c.armedHead = head;
-  }
-}
-function tabSwipeDisarm(c) {
-  $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
-  if (c && c.armedHead) { c.armedHead.style.transform = ""; c.armedHead = null; }
-  if (c) c.armed = false;
-}
-function tabSwipeLock(c, p) {
-  tabSwipeBegin(currentView, currentView === "shelf" ? "mine" : "shelf",
-    {id: c.id, x0: c.x0, samples: c.samples});
-  tabSwipeCandidate = null;
-  tabSwipeApply(p.x - c.x0);
-}
-function tabSwipeFlushSettle() {
-  // v1.9.6 快速连滑空白根因：finish 后 tabSwipe 立刻置空、吸附动画
-  // 还在跑（fill:forwards 压住 transform），新一滑复用同一批元素，
-  // 旧动画终点把页面压在屏幕外，旧 cleanup 迟到又摘类/藏页/切视图，
-  // 于是整屏空白。修法：任何新切页动作开始前，先把未落定的吸附
-  // 同步清理完（等价于动画瞬间完成），状态机永远单线。
-  if (tabSwipeSettle) tabSwipeSettle.cleanup();
-}
-function tabSwipeBegin(from, to, meta) {
-  tabSwipeFlushSettle();
-  const dir = to === "mine" ? 1 : -1; // 目标页停在 dir*屏宽 处
-  rememberViewScroll();
-  const W = localWidth(), H = localHeight();
-  const fromEl = $("#" + from), toEl = $("#" + to);
-  if (to === "mine") renderMine();
-  fromEl.classList.remove("hidden");
-  toEl.classList.remove("hidden");
-  if (window.__syncIslands) window.__syncIslands(); // v2.0.0 两岛预对齐常驻，不重入
-  // 防御：清掉两页/内层/顶栏上任何残留动画，fill 终点不许压新位移
-  [fromEl, toEl].forEach(el => {
-    [el, el.querySelector(".page-inner"), el.querySelector(".shelf-head,.mine-head")]
-      .forEach(n => { if (n) try { n.getAnimations().forEach(a => a.cancel()); } catch(err) {} });
-  });
-  document.body.classList.add("tab-swiping");
-  pulseAnimating(700); // 滑动期间玻璃模糊降档保帧率
-  const baseY = v => isFsRotated() ? viewScroll[from] - viewScroll[v] : -viewScroll[v];
-  const heads = [], inners = {};
-  [[fromEl, from], [toEl, to]].forEach(([el, v]) => {
-    el.classList.add("tab-swipe-page");
-    // v1.9.4 视口裁剪层：页框只占一屏（旧版 height=视口+滚动位
-    // 的巨型图层分块光栅化跟不上，旧块残留成半透明双影），
-    // 内容由内层平移显示各自滚动位
-    el.style.height = H + "px";
-    el.style.zIndex = "30"; // 相邻并排不重叠，谁也不盖谁
-    inners[v] = el.querySelector(".page-inner");
-    const head = el.querySelector(".shelf-head,.mine-head");
-    if (head && head.classList.contains("is-floating")) {
-      // 悬浮灵动岛在平移的页面里会跟着卷走，反向补偿钉回顶部原位
-      try { head.getAnimations().forEach(a => a.cancel()); } catch(err) {}
-      head.style.transform = `translate(-50%,${isFsRotated() ? viewScroll[v] : 0}px)`; // v2.0.0 页框 fixed 后岛已贴顶，再补偿滚动位会把岛卷出屏幕（实测 top=603）落定才回来=每次重新出来
-      heads.push(head);
-    }
-  });
-  tabSwipe = {id: meta.id, from, to, dir, W, fromEl, toEl, heads, inners,
-    fromBaseY: baseY(from), toBaseY: baseY(to), dx: 0, rawDx: 0, raf: 0,
-    x0: meta.x0, samples: meta.samples || []};
-  // 内层只做纵向滚动位偏移，横向平移交给页框（相邻分页）
-  inners[from].style.marginTop = tabSwipe.fromBaseY + "px";
-  inners[to].style.marginTop = tabSwipe.toBaseY + "px";
-  tabSwipeApply(0);
-}
-function tabSwipeApply(rawDx) {
-  const s = tabSwipe; if (!s) return;
-  let dx = rawDx;
-  const toward = -s.dir * dx > 0; // 朝目标页方向
-  if (!toward) dx = Math.sign(dx) * Math.min(90, Math.abs(dx) * .35); // 反方向橡皮筋
-  dx = Math.max(-s.W, Math.min(s.W, dx));
-  s.dx = dx;
-  const baseFrac = s.from === "mine" ? 1 : 0;
-  const prog = Math.max(-.12, Math.min(1, -s.dir * dx / s.W));
-  navPillSet(baseFrac + (s.to === "mine" ? prog : -prog), 1 + Math.min(.14, Math.abs(dx) / s.W * .18));
-  // 真相邻分页：两页框并排平移，边缘相接（from 右缘 = to 左缘），
-  // 拉出多少就露出多少另一页真实内容，中间没有空白底
-  s.fromEl.style.transform = `translate3d(${dx.toFixed(1)}px,0,0)`;
-  s.toEl.style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,0,0)`;
-}
-function tabSwipeFinish(commit) {
-  const s = tabSwipe; if (!s) return;
-  if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; tabSwipeApply(s.rawDx); }
-  tabSwipe = null;
-  tabSwipeSuppressClickUntil = Date.now() + 450;
-  const targetDx = commit ? -s.dir * s.W : 0;
-  const dist = Math.abs(targetDx - s.dx);
-  const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cleaned = false, watchdog = 0;
-  const cleanup = () => {
-    if (cleaned) return; cleaned = true;
-    if (watchdog) clearTimeout(watchdog);
-    if (tabSwipeSettle && tabSwipeSettle.s === s) tabSwipeSettle = null;
-    // fill:forwards 的吸附动画必须取消，否则目标页之后再显示时
-    // 还被动画的终点 transform 压在屏幕外（实测短滑弹回后点导航中招）
-    if (s.raf) cancelAnimationFrame(s.raf);
-    [s.inners[s.from], s.inners[s.to], s.fromEl, s.toEl].forEach(el => {
-      try { el.getAnimations().forEach(a => { a.onfinish = null; a.oncancel = null; a.cancel(); }); } catch(err) {}
-      el.style.transform = ""; el.style.marginTop = "";
-    });
-    [s.fromEl, s.toEl].forEach(el => {
-      el.classList.remove("tab-swipe-page", "tab-swipe-armed");
-      el.style.transform = ""; el.style.height = ""; el.style.zIndex = "";
-    });
-    s.heads.forEach(h => { h.style.transform = ""; });
-    document.body.classList.remove("tab-swiping");
-    if (commit) {
-      haptic("selection"); // 切页轻震一下
-      showView(s.to, false, {noFade: true, skipRemember: true});
-    } else {
-      s.toEl.classList.add("hidden");
-      scrollAppTo(viewScroll[s.from] || 0); // 弹回原页原位置
-      requestAnimationFrame(dispatchAppScroll);
-    }
+/* ================= 书架/我的原生分页（v2.0.2，泰英录屏重影） =================
+   旧 JS transform 横滑（pointer 跟踪 + 两页 fixed 平移 + 吸附动画）
+   在安卓 WebView 上反复半透明双影/闪烁，整套删除。改原生
+   scroll-snap 轨道：横滑由浏览器合成器滚动（同微信/ViewPager），
+   JS 只监听 scroll 同步底导航胶囊、落定后提交页签/导航栈；
+   点底导航/拖胶囊 = scrollTo smooth / 直接写 scrollLeft（原生滚动，
+   不是 transform）。每页纵滚位在各自容器里天然保留。 */
+let _pagerGestureUntil = 0, _pagerSettleTimer = 0, _pagerLastLeft = 0;
+function initPager() {
+  const pager = pagerEl(); if (!pager) return;
+  const markGesture = () => { _pagerGestureUntil = Date.now() + 900; };
+  pager.addEventListener("pointerdown", markGesture, {passive: true});
+  pager.addEventListener("touchstart", markGesture, {passive: true});
+  pager.addEventListener("wheel", markGesture, {passive: true});
+  const settle = () => {
+    if (!pagerMode() || !$("#reader").classList.contains("hidden")) return;
+    const w = pager.clientWidth; if (!w) return;
+    const frac = Math.max(0, Math.min(1, pager.scrollLeft / w));
+    if (Math.abs(frac - Math.round(frac)) > .02) return; // 还没吸附落定
+    const view = frac > .5 ? "mine" : "shelf";
+    navPillSet(pagerIndex(view));
+    commitPagerView(view, {haptic: Date.now() < _pagerGestureUntil});
   };
-  tabSwipeSettle = {s, cleanup};
-  navPillSpring(commit ? s.to : s.from);
-  if (reduced || dist < 2 || !s.fromEl.animate) { cleanup(); return; }
-  pulseAnimating(420);
-  const dur = Math.max(180, Math.min(340, dist / s.W * 420));
-  const ease = "cubic-bezier(.22,1,.36,1)";
-  const a1 = s.fromEl.animate(
-    [{transform: `translate3d(${s.dx}px,0,0)`},
-     {transform: `translate3d(${targetDx}px,0,0)`}],
-    {duration: dur, easing: ease, fill: "forwards"});
-  s.toEl.animate(
-    [{transform: `translate3d(${s.dx + s.dir * s.W}px,0,0)`},
-     {transform: `translate3d(${targetDx + s.dir * s.W}px,0,0)`}],
-    {duration: dur, easing: ease, fill: "forwards"});
-  a1.onfinish = cleanup;
-  a1.oncancel = cleanup;
-  watchdog = setTimeout(cleanup, dur + 160); // 动画事件丢失也必须落定，防卡空白
-}
-function initTabSwipe() {
-  [$("#shelf"), $("#mine")].forEach(el => {
-    if (el) el.addEventListener("pointerdown", tabSwipeStart);
-  });
-  window.addEventListener("pointermove", e => {
-    const c = tabSwipeCandidate, s = tabSwipe;
-    if (s) {
-      if (e.pointerId !== s.id) return;
-      const p = localPoint(e), now = performance.now();
-      s.samples.push({x: p.x, t: now});
-      while (s.samples.length > 2 && now - s.samples[0].t > 120) s.samples.shift();
-      // v1.9.4 指针事件可比刷新率更密，合并到每帧一次写 transform，
-      // 避免一帧内多次样式写入/胶囊重算挤占 8.3ms 帧预算
-      s.rawDx = p.x - s.x0;
-      if (!s.raf) s.raf = requestAnimationFrame(() => {
-        if (tabSwipe === s) { s.raf = 0; tabSwipeApply(s.rawDx); }
-      });
-      return;
-    }
-    if (!c || e.pointerId !== c.id) return;
-    const p = localPoint(e), dx = p.x - c.x0, dy = p.y - c.y0;
-    c.samples.push({x: p.x, t: performance.now()});
-    // 横向意图明确才预提升（点按/纵滑不碰图层，胶囊常驻不闪）
-    if (!c.armed && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) tabSwipeArm(c);
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
-    if (Math.abs(dx) > Math.abs(dy) * 1.15) tabSwipeLock(c, p); else if (Math.abs(dy) > 18) {
-      tabSwipeDisarm(c);
-      tabSwipeCandidate = null; // 纵滑：交给原生滚动
-    }
+  pager.addEventListener("scroll", () => {
+    if (!pagerMode()) return;
+    const w = pager.clientWidth; if (!w) return;
+    const frac = Math.max(0, Math.min(1, pager.scrollLeft / w));
+    const vel = Math.abs(pager.scrollLeft - _pagerLastLeft);
+    _pagerLastLeft = pager.scrollLeft;
+    navPillSet(frac, 1 + Math.min(.14, vel / w * .9)); // 胶囊跟随+轻拉伸
+    const near = frac > .5 ? "mine" : "shelf";
+    $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === near));
+    clearTimeout(_pagerSettleTimer);
+    _pagerSettleTimer = setTimeout(settle, 90);
   }, {passive: true});
-  const end = (e, cancelled) => {
-    if (tabSwipeCandidate && e.pointerId === tabSwipeCandidate.id) {
-      tabSwipeDisarm(tabSwipeCandidate);
-      tabSwipeCandidate = null;
-    }
-    const s = tabSwipe;
-    if (!s || e.pointerId !== s.id) return;
-    if (cancelled) { tabSwipeFinish(false); return; }
-    const now = performance.now();
-    const recent = s.samples.filter(q => now - q.t <= 120);
-    let vel = 0;
-    if (recent.length > 1) {
-      const a = recent[0], b = recent[recent.length - 1];
-      if (b.t > a.t) vel = (b.x - a.x) / (b.t - a.t); // px/ms
-    }
-    const progress = -s.dir * s.dx / s.W;
-    const velToward = -s.dir * vel;
-    tabSwipeFinish(progress > .28 || (velToward > .45 && progress > .08));
-  };
-  window.addEventListener("pointerup", e => end(e, false));
-  window.addEventListener("pointercancel", e => end(e, true));
-  window.addEventListener("resize", () => { if (tabSwipe) tabSwipeFinish(false); });
+  pager.addEventListener("scrollend", settle, {passive: true});
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => syncPagerLayout(true), 80);
+  });
+  syncPagerLayout(true);
 }
 
 /* ================= 更新日志（v1.8.4） =================
@@ -6815,11 +6742,20 @@ function localPoint(e) {
     ? {x: innerHeight - e.clientY, y: e.clientX}
     : {x: e.clientX, y: e.clientY};
 }
-function appScrollY() {
+function appScrollY(view) {
+  if (typeof pagerMode === "function" && pagerMode()) {
+    const el = pageEl(view || currentView);
+    return el ? el.scrollTop : 0;
+  }
   const root = $("#app-root");
   return isFsRotated() && root ? root.scrollTop : (window.scrollY || 0);
 }
-function scrollAppTo(y) {
+function scrollAppTo(y, view) {
+  if (typeof pagerMode === "function" && pagerMode()) {
+    const el = pageEl(view || currentView);
+    if (el) el.scrollTop = y;
+    return;
+  }
   const root = $("#app-root");
   if (isFsRotated() && root) root.scrollTop = y; else window.scrollTo(0, y);
 }
@@ -6832,6 +6768,7 @@ function syncFsRotation() {
   if (should === was) return;
   document.documentElement.classList.toggle("fs-rotated", should);
   document.body.classList.toggle("fs-rotated", should);
+  requestAnimationFrame(() => syncPagerLayout(true));
   // 轴向变了：封面字号、阅读分页、设置禁用态都要按本地尺寸重算
   requestAnimationFrame(() => {
     fitCoverTitles(); syncSettingsUI();
@@ -6891,68 +6828,67 @@ function bindEvents() {
   $("#shelf-search").addEventListener("input", () => {
     clearTimeout(searchTimer); searchTimer = setTimeout(renderShelf, 130);
   });
+  let navDragSuppressClickUntil = 0;
   $$(".bottom-nav button").forEach(b => b.onclick = () => {
+    if (Date.now() < navDragSuppressClickUntil) return; // 拖胶囊松手不误触发点按
     if (!b.classList.contains("on")) haptic("selection");
-    // v1.9.5 点底导航也走相邻分页滑动（泰英：不要跳变/淡入），
-    // 与左右滑同一套动画；电脑/阅读中/弹窗开着时保持直接切换
-    if (b.dataset.view !== currentView && !tabSwipe && !tabSwipeCandidate &&
-        (isFsRotated() || innerWidth < 900) && !R && !overlayIsOpen() &&
-        $("#reader").classList.contains("hidden")) {
-      tabSwipeBegin(currentView, b.dataset.view, {id: -1, x0: 0, samples: []});
-      tabSwipeFinish(true);
-    } else showView(b.dataset.view);
+    showView(b.dataset.view); // 手机端原生轨道 smooth 滑动，电脑直接切换
   });
-  // v1.9.5 底导航可拖（泰英）：拖胶囊左右，页面相邻滑动跟随手指，
-  // 松手按距离/速度吸附切页或弹回；轻点仍是点按切页（同款滑动）。
-  // 胶囊往右拖=去「我的」、页面往左滑（页位移=-拖动位移），反之亦然；
-  // 往反方向拖是橡皮筋阻尼。与页内横滑共用 tabSwipe 状态机/胶囊同步。
+  // v2.0.2 底导航可拖：拖胶囊直接写 pager.scrollLeft（原生滚动），
+  // 页面相邻跟随；松手按进度/速度 scrollTo 吸附到目标页或弹回。
   let navDrag = null;
   const bottomNav = $(".bottom-nav");
   if (bottomNav) {
     bottomNav.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse") return;
-      tabSwipeFlushSettle(); // 连拖/连点：上一吸附先落定
-      if (tabSwipe || tabSwipeCandidate || navDrag) return;
-      if (!isFsRotated() && innerWidth >= 900) return;
-      if (R || overlayIsOpen() || !$("#reader").classList.contains("hidden")) return;
-      const pt = localPoint(e);
+      if (e.pointerType === "mouse" || navDrag) return;
+      if (!pagerMode() || R || overlayIsOpen() || !$("#reader").classList.contains("hidden")) return;
+      const pt = localPoint(e), pager = pagerEl();
       navDrag = {id: e.pointerId, x0: pt.x, y0: pt.y, locked: false,
-        samples: [{x: -pt.x, t: performance.now()}]};
+        startLeft: pager.scrollLeft, samples: [{x: pt.x, t: performance.now()}]};
       try { bottomNav.setPointerCapture(e.pointerId); } catch(err) {}
     });
     bottomNav.addEventListener("pointermove", e => {
       const d = navDrag;
       if (!d || e.pointerId !== d.id) return;
       const pt = localPoint(e), dx = pt.x - d.x0, dy = pt.y - d.y0;
-      d.samples.push({x: -pt.x, t: performance.now()});
+      d.samples.push({x: pt.x, t: performance.now()});
       while (d.samples.length > 2 && performance.now() - d.samples[0].t > 120) d.samples.shift();
       if (!d.locked) {
         if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(dy)) return;
         d.locked = true;
-        tabSwipeBegin(currentView, currentView === "shelf" ? "mine" : "shelf",
-          {id: -2, x0: 0, samples: d.samples});
+        _pagerGestureUntil = Date.now() + 900;
       }
-      if (tabSwipe) { tabSwipe.rawDx = -dx; tabSwipeApply(-dx); }
+      const pager = pagerEl();
+      // 胶囊行程=导航半宽，对应一整页：按比例放大到轨道位移
+      const factor = pager.clientWidth / Math.max(1, bottomNav.clientWidth / 2);
+      pager.scrollLeft = Math.max(0, Math.min(pager.clientWidth, d.startLeft + dx * factor));
     });
     const navDragEnd = (e, cancelled) => {
       const d = navDrag;
       if (!d || e.pointerId !== d.id) return;
       navDrag = null;
-      if (!d.locked || !tabSwipe) return; // 没拖动：交给按钮 click 点按切页
-      if (cancelled) { tabSwipeFinish(false); return; }
-      const s = tabSwipe, now = performance.now();
+      if (!d.locked) return; // 没拖动：交给按钮 click
+      navDragSuppressClickUntil = Date.now() + 450;
+      const pager = pagerEl(), w = pager.clientWidth;
+      const frac = w ? pager.scrollLeft / w : 0;
+      const now = performance.now();
       const recent = d.samples.filter(q => now - q.t <= 120);
       let vel = 0;
       if (recent.length > 1 && recent[recent.length - 1].t > recent[0].t)
         vel = (recent[recent.length - 1].x - recent[0].x) /
-              (recent[recent.length - 1].t - recent[0].t); // 页位移速度 px/ms
-      const progress = -s.dir * s.dx / s.W, velToward = -s.dir * vel;
-      tabSwipeFinish(progress > .28 || (velToward > .45 && progress > .08));
+              (recent[recent.length - 1].t - recent[0].t); // 胶囊 px/ms
+      const from = d.startLeft > w / 2 ? 1 : 0;
+      let target = Math.round(frac);
+      if (!cancelled && Math.abs(vel) > .45 && Math.abs(frac - from) > .08)
+        target = vel > 0 ? 1 : 0;
+      if (cancelled) target = from;
+      _pagerGestureUntil = Date.now() + 900;
+      pager.scrollTo({left: target * w, behavior: "smooth"});
     };
     bottomNav.addEventListener("pointerup", e => navDragEnd(e, false));
     bottomNav.addEventListener("pointercancel", e => navDragEnd(e, true));
   }
-  initTabSwipe(); // v1.9.0 书架/我的左右滑切换
+  initPager(); // v2.0.2 原生 scroll-snap 分页
   navPillSet(currentView === "mine" ? 1 : 0);
   document.addEventListener("click", e => {
     const btn = e.target.closest(".btn.primary, .next-ch-btn, .ch-end-btn.primary");
@@ -6962,7 +6898,7 @@ function bindEvents() {
      滑回顶部恢复。形变全程锚定水平中心（v1.8.2 修法）：left:50% 不动、
      transform-origin 顶边中心，FLIP 只用 translateX(-50% + dx) + scale，
      dx 从旧中心差插值到 0，第一帧起中心对齐，不先往右收再弹回。 */
-  function createIsland(head, spacer, mini, onMiniClick, collapseAt) {
+  function createIsland(head, spacer, mini, onMiniClick, collapseAt, view) {
     let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
     let expandScrollY = 0, anim = null, token = 0, marginCache = null;
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
@@ -6972,6 +6908,7 @@ function bindEvents() {
       if (anim) { anim.cancel(); anim = null; }
       head.style.transition = ""; head.style.transform = "";
       head.style.transformOrigin = ""; head.style.left = "";
+      const spacerOld = parseFloat(spacer.style.height) || 0;
       if (next !== "flow" && state === "flow") {
         // 边距只测一次并缓存：滚动中途 getComputedStyle+offsetHeight
         // 会强制同步布局，是收起那一帧顿挫的来源之一（v1.9.4）
@@ -6979,7 +6916,7 @@ function bindEvents() {
           const cs = getComputedStyle(head);
           marginCache = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
         }
-        spacer.style.height = (firstRect.height + marginCache) + "px";
+        if (!pagerMode()) spacer.style.height = (firstRect.height + marginCache) + "px";
         head.classList.add("is-floating");
       }
       if (next === "flow") {
@@ -6987,10 +6924,15 @@ function bindEvents() {
         spacer.style.height = "0px";
       } else {
         head.classList.toggle("is-collapsed", next === "collapsed");
-        if (next === "expanded") expandScrollY = appScrollY();
+        if (next === "expanded") expandScrollY = appScrollY(view);
       }
       state = next;
       const lastRect = head.getBoundingClientRect();
+      if (pagerMode() && next !== "flow") {
+        // v2.0.2 sticky 岛仍在页内文档流：占位 = 原总高 - 岛新高，
+        // 内容总高不变不跳位，岛随本页横移（不再 fixed 跨页悬停）
+        spacer.style.height = Math.max(0, spacerOld + firstRect.height - lastRect.height) + "px";
+      }
       const floating = head.classList.contains("is-floating");
       // 钳制 FLIP 起点偏移：快滑/跳滚时起点不许在屏幕外，避免药丸
       // 从内容后面飞回来 overshoot（v1.8.16，书架/我的共用）
@@ -7005,7 +6947,7 @@ function bindEvents() {
       const myToken = ++token;
       if (instant) { head.classList.remove("is-morphing"); return; } // v2.0.0 切页预对齐：无重入形变
       head.classList.add("is-morphing"); pulseAnimating(500);
-      const baseX = floating ? "-50%" : "0px";
+      const baseX = (floating && !pagerMode()) ? "-50%" : "0px"; // 分页内 sticky 岛靠 margin auto 居中
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
       const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7053,19 +6995,31 @@ function bindEvents() {
       const focusSearch = !!e.target.closest("#mini-search");
       expand();
       if (focusSearch) setTimeout(() => $("#shelf-search").focus(), 380);
-    });
+    }, 150, "shelf");
   const mineIsland = createIsland($("#mine-head"), $("#mine-head-spacer"), $("#mine-head-mini"),
     (e, expand) => {
       if (e.target.closest("#mine-mini-back")) return;
       expand();
-    }, 64); // 我的展开卡高约110px<书架阈值150，提前收起防整卡被卷过（v1.8.17）
+    }, 64, "mine"); // 我的展开卡高约110px<书架阈值150，提前收起防整卡被卷过（v1.8.17）
   $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
-  window.__syncIslands = () => { shelfIsland.sync(viewScroll.shelf || 0); mineIsland.sync(viewScroll.mine || 0); };
+  window.__syncIslands = () => { shelfIsland.sync(appScrollY("shelf")); mineIsland.sync(appScrollY("mine")); };
   let lastScrollY = appScrollY();
   const shelfEl = $("#shelf"), mineEl = $("#mine"); // 缓存：滚动帧内不查 DOM
   function onShelfScroll() {
-    if (document.body.classList.contains("tab-swiping")) return; // 左右滑期间文档位被钳 0，别误判回顶部展开
-    if (document.body.classList.contains("overlay-lock")) return; // v1.9.1 弹窗锁滚动位被钳 0，灵动岛别误展开（⋯菜单整屏闪根因）
+    if (document.body.classList.contains("overlay-lock")) return;
+    if (pagerMode()) {
+      // 每页岛按自己页的纵滚位对齐；scrolled 只看当前页
+      const ys = shelfEl.scrollTop, ym = mineEl.scrollTop;
+      const y = currentView === "mine" ? ym : ys;
+      const sc = y > 10;
+      if (sc !== onShelfScroll._sc) { onShelfScroll._sc = sc;
+        document.body.classList.toggle("scrolled", sc); }
+      shelfIsland.onScroll(ys, lastScrollY, true);
+      mineIsland.onScroll(ym, lastScrollY, true);
+      viewScroll.shelf = ys; viewScroll.mine = ym;
+      lastScrollY = y;
+      return;
+    }
     const y = appScrollY();
     const sc = y > 10;
     if (sc !== onShelfScroll._sc) { onShelfScroll._sc = sc;
@@ -7076,11 +7030,10 @@ function bindEvents() {
   }
   let scrollRaf = 0, scrollIdleTimer = 0;
   const onAnyScroll = () => {
-    if (document.body.classList.contains("overlay-lock")) return; // 锁定期不切玻璃档，防闪
-    // v1.9.2 手机端不再切 is-scrolling（玻璃恒定，切换=闪烁+重算）
-    if (localWidth() >= 900) {
+    if (document.body.classList.contains("overlay-lock")) return;
+    if (localWidth() >= 900 && !isFsRotated()) {
       if (!document.body.classList.contains("is-scrolling"))
-        document.body.classList.add("is-scrolling"); // 滚动期玻璃模糊降档保帧率
+        document.body.classList.add("is-scrolling");
       clearTimeout(scrollIdleTimer);
       scrollIdleTimer = setTimeout(() =>
         document.body.classList.remove("is-scrolling"), 160);
@@ -7089,7 +7042,9 @@ function bindEvents() {
     scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onShelfScroll(); });
   };
   window.addEventListener("scroll", onAnyScroll, {passive: true});
-  const appRoot = $("#app-root"); // 旋转兜底时根容器是滚动体
+  shelfEl.addEventListener("scroll", onAnyScroll, {passive: true});
+  mineEl.addEventListener("scroll", onAnyScroll, {passive: true});
+  const appRoot = $("#app-root");
   if (appRoot) appRoot.addEventListener("scroll", onAnyScroll, {passive: true});
   const mineBtn = $("#btn-mine"); if (mineBtn) mineBtn.onclick = () => showView("mine");
   $("#mine-edit-name").onclick = async () => {
@@ -7365,13 +7320,15 @@ function compareVersion(a, b) {
   for (let i = 0; i < 3; i++) { if ((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); }
   return 0;
 }
+let _updateCheckPromise = null;
 async function checkForUpdate(btn) {
+  if (_updateCheckPromise) return _updateCheckPromise; // 连点/并发只跑一次、只弹一个提示
+  _updateCheckPromise = (async () => {
   if (btn) { btn.disabled = true; btn.textContent = "正在检测…"; }
   try {
     if (swRegistration) { try { await swRegistration.update(); } catch(e) {} }
     if (swRegistration && swRegistration.waiting && navigator.serviceWorker.controller) {
-      haptic("success"); showUpdateBanner(swRegistration.waiting);
-      toast("发现新版本，点下方按钮刷新更新"); return;
+      haptic("success"); showUpdateBanner(swRegistration.waiting); return; // 横幅即唯一提示，不再叠 toast
     }
     const res = await fetch("index.html?check=" + Date.now(), {cache: "no-store"});
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -7380,8 +7337,7 @@ async function checkForUpdate(btn) {
     if (!m) throw new Error("没读到版本号");
     if (compareVersion(m[1], APP_VERSION) > 0) {
       haptic("success");
-      showUpdateBanner(swRegistration && swRegistration.waiting);
-      toast("发现新版本 v" + m[1] + "，点下方按钮刷新更新");
+      showUpdateBanner(swRegistration && swRegistration.waiting, m[1]);
     } else {
       haptic("success");
       toast("已是最新版本 v" + APP_VERSION);
@@ -7391,14 +7347,23 @@ async function checkForUpdate(btn) {
     toast("检测失败，可能是断网了，联网后再试");
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "检测新版本"; }
+    _updateCheckPromise = null;
   }
+  })();
+  return _updateCheckPromise;
 }
-function showUpdateBanner(worker) {
+let _updateBannerWorker = null;
+function showUpdateBanner(worker, version) {
   const banner = $("#update-banner");
   if (!banner) return;
+  if (banner.classList.contains("on") && _updateBannerWorker === (worker || null)) return; // 去重
+  _updateBannerWorker = worker || null;
+  hideToast(); // 更新提示只留横幅一个，不与 toast 重叠
+  const label = banner.querySelector("span");
+  if (label) label.textContent = version ? `发现新版本 v${version}` : "发现新版本";
   banner.classList.add("on");
   $("#btn-update-refresh").onclick = () => {
-    banner.classList.remove("on");
+    banner.classList.remove("on"); _updateBannerWorker = null;
     if (worker) worker.postMessage({type: "SKIP_WAITING"});
     else location.reload();
   };
