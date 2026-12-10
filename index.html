@@ -2587,6 +2587,25 @@ body.night .side-tools button{
     background:rgb(252,253,255)!important}
   body.night .read-bar,body.night .sheet,body.night .drawer,body.night .modal,
   body.night .side-tools,body.night .mine-card.cal-card{background:rgb(30,40,54)!important}}
+
+/* ================= v2.1.2 阅读设置/更多矮 sheet 可拖关闭（泰英） =================
+   小白杠原在滚动内容里，滑到底就看不见；改固定拖拽区（不随内容滚），
+   杠加宽加深看得清；sheet 高度封顶约 60% 屏（手指够得着），内容在
+   内部滚动、重开回顶部；按住拖拽区下拉关闭，短拉弹簧弹回。更多菜单
+   同款 sheet，不再居中弹窗。 */
+.sheet{max-height:min(60dvh,560px);display:flex;flex-direction:column;overflow:hidden}
+.sheet-grip-zone{flex:none;padding:12px 0 10px;cursor:grab;touch-action:none;position:relative;z-index:3}
+.sheet-grip-zone:active{cursor:grabbing}
+.sheet-grip{width:52px;height:5px;border-radius:99px;margin:0 auto;
+  background:rgba(var(--accent-rgb),.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 4px rgba(var(--accent-rgb),.35)}
+body.night .sheet-grip{background:rgba(200,232,255,.65)}
+.sheet-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.sheet.dragging{transition:none!important}
+.sheet h3.sheet-title{margin:0 44px 10px 4px;font-size:17px}
+#more-sheet .menu-list{display:flex;flex-direction:column;gap:6px}
+@media(min-width:900px){.sheet{max-height:min(72dvh,640px)}}
 </style>
 
 </head>
@@ -2635,7 +2654,7 @@ body.night .side-tools button{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.1 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.2 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2697,7 +2716,7 @@ body.night .side-tools button{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.1 · 青灵<br>
+      小说阅读器 v2.1.2 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2773,7 +2792,8 @@ body.night .side-tools button{
 <!-- 阅读设置 -->
 <section class="sheet" id="settings-sheet" role="dialog" aria-modal="true" aria-label="阅读设置">
   <button class="panel-close" id="settings-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
-  <div class="sheet-grip"></div>
+  <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
+  <div class="sheet-scroll" id="settings-scroll">
   <div class="set-row"><div class="set-label">字号</div><div class="set-ctrl">
     <div class="stepper"><button data-step="fontSize,-1">A−</button><span class="val" id="val-font"></span><button data-step="fontSize,1">A＋</button></div>
   </div></div>
@@ -2830,7 +2850,16 @@ body.night .side-tools button{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  </div>
+</section>
+
+<!-- 阅读更多（同设置矮 sheet，可拖关闭） -->
+<section class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="更多">
+  <button class="panel-close" id="more-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
+  <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
+  <h3 class="sheet-title" id="more-title"></h3>
+  <div class="sheet-scroll" id="more-scroll"><div class="menu-list" id="more-list"></div></div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2861,7 +2890,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.1";
+const APP_VERSION = "2.1.2";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3891,7 +3920,8 @@ let _overlayLockY = null;
 function overlayIsOpen() {
   return !!document.querySelector("#modal-root .modal-wrap, .img-zoom-wrap")
     || $("#drawer")?.classList.contains("on")
-    || $("#settings-sheet")?.classList.contains("on");
+    || $("#settings-sheet")?.classList.contains("on")
+    || $("#more-sheet")?.classList.contains("on");
 }
 function syncOverlayLock() {
   const open = overlayIsOpen();
@@ -3944,7 +3974,7 @@ function syncOverlayLock() {
 }
 /* 窗口内可滚动容器；滑到顶/底再继续滑就拦下，不让背景跟着动 */
 function overlayScroller(target) {
-  return target.closest?.(".modal, .drawer-list, .sheet") || null;
+  return target.closest?.(".modal, .drawer-list, .sheet-scroll, .sheet") || null;
 }
 document.addEventListener("touchmove", e => {
   if (!overlayIsOpen()) return;
@@ -3960,7 +3990,7 @@ document.addEventListener("touchmove", e => {
   if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
 }, {passive: false});
 document.addEventListener("touchend", () => {
-  document.querySelectorAll(".modal,.drawer-list,.sheet").forEach(el => el._lastTouchY = null);
+  document.querySelectorAll(".modal,.drawer-list,.sheet,.sheet-scroll").forEach(el => el._lastTouchY = null);
 }, {passive: true});
 document.addEventListener("wheel", e => {
   if (!overlayIsOpen()) return;
@@ -6258,6 +6288,7 @@ function renderDrawerList() {
 }
 function openSettings() {
   pulseAnimating(520); haptic("light");
+  const sc = $("#settings-scroll"); if (sc) sc.scrollTop = 0; // 重开回顶部（泰英）
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
   syncOverlayLock();
@@ -6266,10 +6297,11 @@ function openSettings() {
 }
 function closePanels() {
   pulseAnimating(480);
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) haptic("light");
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#more-sheet")?.classList.contains("on")) haptic("light");
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
+  const ms = $("#more-sheet"); if (ms) ms.classList.remove("on");
   hideSelPop();
   syncOverlayLock();
 }
@@ -6830,7 +6862,7 @@ window.addEventListener("popstate", () => {
   }
   // 面板开着时，返回键先关面板
   if ($("#modal-root .modal-wrap:not(.closing)")) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) {
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on")) {
     closePanels(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return;
   }
   if (navStack.length > 1) navStack.pop();
@@ -7195,7 +7227,7 @@ function toggleNight() {
 }
 function readerMoreMenu() {
   if (!R) return;
-  menuModal(`《${R.book.title}》`, [
+  const items = [
     {icon: "search", label: "搜索本书", fn: searchInBook},
     {icon: "play", label: "自动阅读", fn: () => { closePanels(); startAutoRead(); }},
     {icon: "bookmark", label: "书签列表", fn: () => openDrawer("bookmarks")},
@@ -7212,7 +7244,48 @@ function readerMoreMenu() {
 书签 ${b.bookmarks.length} 个 · 划线 ${b.highlights.length} 条</p>
         <div class="modal-btns"><button class="btn primary" onclick="closeModal()">知道了</button></div>`);
     }},
-  ]);
+  ];
+  haptic("light");
+  $("#more-title").textContent = `《${R.book.title}》`;
+  $("#more-list").innerHTML = items.map((it, i) =>
+    `<button data-i="${i}"><span class="menu-ico ico">${icon(it.icon || "book")}</span>${esc(it.label)}</button>`).join("");
+  $("#more-list").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+    haptic("selection"); closePanels(); items[+b.dataset.i].fn();
+  });
+  const sc = $("#more-scroll"); if (sc) sc.scrollTop = 0;
+  $("#scrim").classList.add("on");
+  $("#more-sheet").classList.add("on");
+  syncOverlayLock();
+}
+/* v2.1.2 sheet 下拉关闭：按住拖拽区跟手下拉，过阈值/快甩关闭，短拉弹回 */
+function attachSheetDrag(sheet) {
+  if (!sheet || sheet._dragBound) return; sheet._dragBound = true;
+  const zone = sheet.querySelector(".sheet-grip-zone"); if (!zone) return;
+  let startY = 0, dy = 0, lastY = 0, lastT = 0, vel = 0, dragging = false;
+  zone.addEventListener("pointerdown", e => {
+    if (!sheet.classList.contains("on")) return;
+    dragging = true; dy = 0; vel = 0;
+    startY = lastY = localPoint(e).y; lastT = performance.now();
+    sheet.classList.add("dragging");
+    try { zone.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+  zone.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const y = localPoint(e).y, now = performance.now();
+    if (now > lastT) vel = (y - lastY) / (now - lastT);
+    lastY = y; lastT = now;
+    dy = Math.max(0, y - startY);
+    sheet.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (!dragging) return; dragging = false;
+    sheet.classList.remove("dragging");
+    sheet.style.transform = "";
+    if (dy > 90 || (dy > 40 && vel > 0.55)) closePanels();
+    dy = 0;
+  };
+  zone.addEventListener("pointerup", end);
+  zone.addEventListener("pointercancel", end);
 }
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -7656,6 +7729,8 @@ function bindEvents() {
   if (mineMiniBack) mineMiniBack.onclick = e => { e.stopPropagation(); goBack(); };
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
+  const mc = $("#more-close"); if (mc) mc.onclick = closePanels;
+  attachSheetDrag($("#settings-sheet")); attachSheetDrag($("#more-sheet"));
   $("#btn-bookmark").onclick = () => toggleBookmark(false);
   // v1.9.4 阅读顶栏去掉 ⋯（与底部「更多」重复，泰英），保留返回/书名/书签
   const more2 = $("#btn-more2"); if (more2) more2.onclick = () => { haptic("light"); readerMoreMenu(); };
@@ -7775,7 +7850,7 @@ function bindEvents() {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !R) {
       if ($("#modal-root").innerHTML) closeModal();
-      else if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) closePanels();
+      else if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on")) closePanels();
       return;
     }
     if (e.target.matches("input,textarea,select")) return;
@@ -7784,7 +7859,7 @@ function bindEvents() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); searchInBook(); }
     else if (e.key === "Escape") {
       if ($("#modal-root").innerHTML) closeModal();
-      else if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) closePanels();
+      else if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on")) closePanels();
       else if (reader.classList.contains("bars-on")) reader.classList.remove("bars-on");
     }
     else if (e.key === "f" || e.key === "F") toggleFullscreen();
