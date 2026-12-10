@@ -1181,7 +1181,7 @@ body.fs-rotated .read-status{bottom:calc(6px + env(safe-area-inset-right))}
 body.fs-rotated #fps-meter{top:calc(10px + env(safe-area-inset-left))}
 body.fs-rotated .img-zoom-close{top:calc(14px + env(safe-area-inset-left))}
 
-/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.8 按泰英要求挪回右上角。
+/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.9 按泰英要求挪回右上角。
    --sat/--sab 统一安全区变量（全屏旋转时轴向互换），真机 env() 自动取值 */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
@@ -1192,7 +1192,7 @@ body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-ri
 #fps-meter{top:calc(10px + var(--sat));bottom:auto;right:12px}
 @media(max-width:899px){.shelf-head{margin-top:calc(6px + var(--sat))}}
 
-/* v1.8.8 首屏骨架：与书架同色同布局，加载期不再空白/蓝闪；微光只走 transform */
+/* v1.8.9 首屏骨架：与书架同色同布局，加载期不再空白/蓝闪；微光只走 transform */
 html{background:linear-gradient(180deg,#eaf2fb,#f2f7fc 42%,#f6f1e7)}
 #boot-skeleton{position:fixed;inset:0;z-index:400;overflow:hidden;pointer-events:none;
   background:radial-gradient(110% 46% at 88% -6%,rgba(100,181,255,.30),transparent 62%),
@@ -1212,7 +1212,7 @@ html{background:linear-gradient(180deg,#eaf2fb,#f2f7fc 42%,#f6f1e7)}
 .sk-cover{aspect-ratio:3/4.1;border-radius:8px 14px 14px 8px}
 @media(min-width:900px){.sk-grid{grid-template-columns:repeat(6,1fr);max-width:1080px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.sk-line::after{animation:none}#boot-skeleton{transition:none}}
-/* v1.8.8 动画合成层收敛：抽屉/设置不再常驻 will-change（常驻大图层占显存、
+/* v1.8.9 动画合成层收敛：抽屉/设置不再常驻 will-change（常驻大图层占显存、
    动画时还要维护），只在打开期间提升；动画期玻璃模糊 6→4px */
 .drawer,.sheet{will-change:auto}
 .drawer.on,.sheet.on{will-change:transform}
@@ -1261,10 +1261,10 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     <div class="book-grid" id="book-grid"></div>
     <div class="empty-shelf hidden" id="empty-shelf">
       <div class="big ico" data-icon="books"></div>
-      <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
+      <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.8 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1290,7 +1290,7 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     </div>
     <div class="mine-card"><div class="mine-menu">
       <button id="mine-edit-name"><span class="menu-ico ico" data-icon="edit"></span>修改昵称<span class="arr ico" data-icon="chevron-right"></span></button>
-      <button id="mine-import-book"><span class="menu-ico ico" data-icon="book-plus"></span>导入书籍（TXT / EPUB）<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-import-book"><span class="menu-ico ico" data-icon="book-plus"></span>导入书籍（TXT / EPUB / MOBI / AZW3）<span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-export"><span class="menu-ico ico" data-icon="download"></span>导出整库备份（一个 zip 包）<span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-import-backup"><span class="menu-ico ico" data-icon="upload"></span>导入备份包<span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-export-notes"><span class="menu-ico ico" data-icon="note"></span>导出划线笔记（Markdown）<span class="arr ico" data-icon="chevron-right"></span></button>
@@ -1314,12 +1314,13 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.8 · 青灵<br>
-      泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
+      小说阅读器 v1.8.9 · 青灵<br>
+      泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.8</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.9</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1445,7 +1446,7 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1453,7 +1454,7 @@ body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
 <div id="update-banner" role="status"><span>发现新版本</span><button class="btn primary" id="btn-update-refresh">点刷新更新</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">处理中…</div></div>
-<input type="file" id="file-books" accept="*/*" multiple class="hidden">
+<input type="file" id="file-books" accept=".txt,.epub,.mobi,.azw3,.azw,*/*" multiple class="hidden">
 <input type="file" id="file-backup" accept="*/*" class="hidden">
 <input type="file" id="file-font" accept=".ttf,.otf,.woff,.woff2,font/*,*/*" class="hidden">
 <div id="fps-meter" class="hidden" aria-hidden="true"></div>
@@ -1476,7 +1477,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.8";
+const APP_VERSION = "1.8.9";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2304,7 +2305,7 @@ function renderShelf() {
   if (!list.length) $("#empty-shelf").querySelector("div:last-child").innerHTML = inTrash
     ? "回收站是空的<br>删掉的书会先放这里，30 天内可恢复"
     : q || shelfFilter.type !== "all" ? "这个筛选下没有书<br>换个筛选，或导入新书"
-    : "书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来";
+    : "书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来";
   $("#shelf-sec").classList.toggle("hidden", list.length === 0 && !inTrash);
   // 继续阅读横幅（只在全部视图、没搜索时显示最近一本未删的书）
   const recent = [...activeBooks()].filter(b => b.lastReadAt).sort((a, b) => b.lastReadAt - a.lastReadAt)[0];
@@ -3255,6 +3256,185 @@ async function parseEpubFile(file, onProgress) {
   return {title, author, chapters, cover};
 }
 
+
+/* ================= MOBI / AZW3 解析 =================
+   PalmDB + PalmDOC/MOBI 头 + EXTH 元数据；PalmDOC LZ77 解压与无压缩；
+   HUFF/CDIC 与 DRM 给明确错误。双格式（MOBI6+KF8）优先读 MOBI6 部分，
+   纯 KF8 按 rawML 的 pagebreak 切章（骨架/片段顺序为尽力还原）。 */
+function mobiU16(b, o) { return (b[o] << 8) | b[o + 1]; }
+function mobiU32(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+function palmdocDecompress(data) {
+  const out = [];
+  let i = 0;
+  while (i < data.length) {
+    const c = data[i++];
+    if (c === 0) out.push(0);
+    else if (c >= 1 && c <= 8) { for (let k = 0; k < c && i < data.length; k++) out.push(data[i++]); }
+    else if (c <= 0x7f) out.push(c);
+    else if (c <= 0xbf) {
+      if (i >= data.length) break;
+      const v = (c << 8) | data[i++];
+      const dist = (v >> 3) & 0x7ff, len = (v & 7) + 3;
+      if (!dist) continue;
+      for (let k = 0; k < len; k++) out.push(out[out.length - dist]);
+    } else { out.push(32, c ^ 0x80); }
+  }
+  return new Uint8Array(out);
+}
+function mobiTrailingSize(data, flags) {
+  // extra data flags：bit0 = 多字节字符重叠尾，bit1+ = 带长度的尾部条目
+  let size = 0;
+  let f = flags >> 1;
+  while (f) {
+    if (f & 1) {
+      let v = 0, pos = data.length - size - 1, shift = 0;
+      while (pos >= 0 && shift < 28) {
+        const byte = data[pos--];
+        v |= (byte & 0x7f) << shift; shift += 7;
+        if (byte & 0x80) break;
+      }
+      size += v;
+    }
+    f >>= 1;
+  }
+  if (flags & 1) {
+    const last = data[data.length - size - 1];
+    if (last !== undefined) size += (last & 3) + 1;
+  }
+  return Math.min(size, data.length);
+}
+function mobiImageDataUrl(bytes) {
+  if (!bytes || bytes.length < 4) return null;
+  let mime = null;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) mime = "image/jpeg";
+  else if (bytes[0] === 0x89 && bytes[1] === 0x50) mime = "image/png";
+  else if (bytes[0] === 0x47 && bytes[1] === 0x49) mime = "image/gif";
+  else if (bytes[0] === 0x42 && bytes[1] === 0x4d) mime = "image/bmp";
+  if (!mime || bytes.length > 3 * 1024 * 1024) return null;
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return `data:${mime};base64,` + btoa(bin);
+}
+async function parseMobiFile(file, onProgress) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const fail = m => { throw new Error(m); };
+  if (buf.length < 78) fail("这不是有效的 MOBI 文件（文件太小）");
+  const typeCreator = new TextDecoder("latin1").decode(buf.subarray(60, 68));
+  if (typeCreator !== "BOOKMOBI" && typeCreator !== "TEXtREAd")
+    fail("这不是有效的 MOBI/AZW3 文件（文件头不对）");
+  const numRecords = mobiU16(buf, 76);
+  if (!numRecords || 78 + numRecords * 8 > buf.length) fail("这不是有效的 MOBI 文件（记录表损坏）");
+  const offsets = [];
+  for (let i = 0; i < numRecords; i++) offsets.push(mobiU32(buf, 78 + i * 8));
+  const record = i => buf.subarray(offsets[i], i + 1 < numRecords ? offsets[i + 1] : buf.length);
+  const rec0 = record(0);
+  if (rec0.length < 16) fail("这本 MOBI 的书籍信息损坏");
+  const compression = mobiU16(rec0, 0);
+  const textLength = mobiU32(rec0, 4);
+  const textRecordCount = mobiU16(rec0, 8);
+  const encryption = mobiU16(rec0, 12);
+  if (encryption !== 0) fail("这本 MOBI/AZW3 带 DRM 加密，无法导入，请换一个未加密的版本");
+  if (compression === 17480) fail("这本 MOBI 用了 HUFF/CDIC 压缩，暂不支持导入，请先转成 EPUB 或 TXT");
+  if (compression !== 1 && compression !== 2) fail("这本 MOBI 的压缩方式不支持（" + compression + "），请先转成 EPUB");
+  if (textLength > 250 * 1024 * 1024) fail("这本 MOBI 正文超过 250MB 上限，已拒绝导入");
+  const hasMobi = rec0.length > 20 && new TextDecoder("latin1").decode(rec0.subarray(16, 20)) === "MOBI";
+  const mobiHeaderLen = hasMobi ? mobiU32(rec0, 20) : 0;
+  const encoding = hasMobi && rec0.length > 32 ? mobiU32(rec0, 28) : 65001;
+  const decoder = new TextDecoder(encoding === 1252 ? "windows-1252" : "utf-8", {fatal: false});
+  const firstImageIndex = hasMobi && rec0.length > 112 ? mobiU32(rec0, 108) : 0xffffffff;
+  const extraFlags = hasMobi && rec0.length > 244 ? mobiU16(rec0, 242) : 0;
+  // 书名：MOBI 全名优先，其次 EXTH 503，最后 PalmDB 名/文件名
+  let title = "", author = "", cover = null;
+  if (hasMobi && rec0.length > 92) {
+    const no = mobiU32(rec0, 84), nl = mobiU32(rec0, 88);
+    if (no > 0 && nl > 0 && no + nl <= rec0.length) title = decoder.decode(rec0.subarray(no, no + nl)).replace(/\0/g, "").trim();
+  }
+  const exthFlags = hasMobi && rec0.length > 132 ? mobiU32(rec0, 128) : 0;
+  if (hasMobi && (exthFlags & 0x40)) {
+    const exthAt = 16 + mobiHeaderLen;
+    if (exthAt + 12 <= rec0.length && new TextDecoder("latin1").decode(rec0.subarray(exthAt, exthAt + 4)) === "EXTH") {
+      const exthLen = mobiU32(rec0, exthAt + 4), count = mobiU32(rec0, exthAt + 8);
+      let p = exthAt + 12;
+      const end = Math.min(rec0.length, exthAt + exthLen);
+      for (let i = 0; i < count && p + 8 <= end; i++) {
+        const t = mobiU32(rec0, p), l = mobiU32(rec0, p + 4);
+        if (l < 8 || p + l > end + 8) break;
+        const data = rec0.subarray(p + 8, Math.min(p + l, end));
+        if (t === 100 && !author) author = decoder.decode(data).replace(/\0/g, "").trim();
+        else if (t === 503) { const s = decoder.decode(data).replace(/\0/g, "").trim(); if (s) title = s; }
+        else if ((t === 201 || t === 202) && !cover && data.length >= 4 && firstImageIndex !== 0xffffffff) {
+          const idx = firstImageIndex + mobiU32(data, 0);
+          if (idx < numRecords) cover = mobiImageDataUrl(record(idx));
+        }
+        p += l;
+      }
+    }
+  }
+  if (!title) title = new TextDecoder("latin1").decode(buf.subarray(0, 32)).replace(/\0.*$/, "").trim() || file.name.replace(/\.[^.]+$/, "");
+  // 正文记录解压拼接
+  const parts = [];
+  let total = 0;
+  for (let i = 1; i <= textRecordCount && i < numRecords; i++) {
+    let data = record(i);
+    if (extraFlags) data = data.subarray(0, data.length - mobiTrailingSize(data, extraFlags));
+    const raw = compression === 2 ? palmdocDecompress(data) : data;
+    parts.push(raw); total += raw.length;
+    if (onProgress && i % 20 === 0) { onProgress(Math.round(i / Math.max(1, textRecordCount) * 80)); await tick(); }
+  }
+  const textBytes = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { textBytes.set(p, at); at += p.length; }
+  const html = decoder.decode(textBytes.subarray(0, textLength || total));
+  if (!html.trim()) fail("这本 MOBI 里没有读到正文，可能带 DRM 加密或文件已损坏");
+  // 按 pagebreak 切章；没有 pagebreak 时按 h1/h2 切；再不行整本一章
+  let chunks = html.split(/<mbp:pagebreak[^>]*>/i);
+  if (chunks.length < 2) {
+    const byHead = html.split(/(?=<h[12][\s>])/i).filter(s => s.trim());
+    if (byHead.length > 1) chunks = byHead;
+  }
+  const chapters = [];
+  let imageCount = 0;
+  for (let ci = 0; ci < chunks.length; ci++) {
+    const doc = new DOMParser().parseFromString(chunks[ci], "text/html");
+    doc.querySelectorAll("script,style").forEach(el => el.remove());
+    const paras = [];
+    const blocks = doc.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,div");
+    const seen = new Set();
+    const pushImg = img => {
+      const rec = img.getAttribute("recindex") || ((img.getAttribute("src") || "").match(/kindle:embed:([0-9a-z]+)/i) || [])[1];
+      if (!rec || firstImageIndex === 0xffffffff || imageCount >= 800) return;
+      const n = parseInt(rec, /^[0-9]+$/.test(rec) ? 10 : 32);
+      if (!n) return;
+      const idx = firstImageIndex + n - 1;
+      if (idx >= numRecords) return;
+      const url = mobiImageDataUrl(record(idx));
+      if (url) { imageCount++; paras.push({img: url, alt: img.getAttribute("alt") || ""}); }
+    };
+    for (const el of blocks) {
+      if (seen.has(el)) continue;
+      const text = el.textContent.replace(/\s+/g, " ").trim();
+      // div 只在没有块级子元素时取，避免和内层 p 重复
+      if (el.tagName === "DIV" && el.querySelector("p,h1,h2,h3,h4,li,blockquote,div")) continue;
+      if (text) { paras.push(text); el.querySelectorAll("*").forEach(x => seen.add(x)); }
+      el.querySelectorAll("img").forEach(pushImg);
+    }
+    doc.querySelectorAll("img").forEach(img => { if (!img.closest("p,li,blockquote,div,h1,h2,h3,h4")) pushImg(img); });
+    if (!paras.length) {
+      const text = (doc.body ? doc.body.textContent : "").replace(/\s+/g, " ").trim();
+      if (text) paras.push(text);
+    }
+    if (!paras.length) continue;
+    const h = doc.querySelector("h1,h2,h3,title");
+    let chTitle = h ? h.textContent.trim().replace(/\s+/g, " ") : "";
+    if (chTitle && paras[0] === chTitle) paras.shift();
+    if (!chTitle && typeof paras[0] === "string" && paras[0].length <= 40) chTitle = paras[0];
+    chapters.push({title: chTitle || `第${chapters.length + 1}章`, paras: paras.length ? paras : ["（本章无正文）"], footnotes: []});
+    if (onProgress && ci % 20 === 0) { onProgress(80 + Math.round(ci / chunks.length * 20)); await tick(); }
+  }
+  if (!chapters.length) fail("这本 MOBI 里没有读到正文，可能带 DRM 加密或文件已损坏");
+  return {title, author, chapters, cover};
+}
+
 /* ================= 导入书籍 ================= */
 async function importBookFiles(fileList) {
   const files = [...fileList];
@@ -3266,16 +3446,17 @@ async function importBookFiles(fileList) {
     await tick();
     try {
       let ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (ext !== "txt" && ext !== "epub") { // vivo 等文件管理器可能不带扩展名，按类型兜底
+      if (!["txt","epub","mobi","azw3","azw"].includes(ext)) { // vivo 等文件管理器可能不带扩展名，按类型兜底
         if (file.type === "text/plain") ext = "txt";
         else if (/epub/.test(file.type || "")) ext = "epub";
-        else throw new Error("只支持 TXT 和 EPUB 格式");
+        else if (/mobipocket|kindle/.test(file.type || "")) ext = "mobi";
+        else throw new Error("只支持 TXT、EPUB、MOBI 和 AZW3 格式");
       }
       const hash = await hashBlob(file);
       const dupBook = books.find(b => b.hash === hash);
       if (dupBook) { if (dupBook.trashedAt) dupTrash++; else dup++; continue; }
       const onProg = pct => { $("#loading-text").textContent = `导入中 ${i + 1}/${files.length}：${file.name}（${pct}%）`; };
-      const parsed = ext === "txt" ? await parseTxtFile(file, "standard", onProg) : await parseEpubFile(file, onProg);
+      const parsed = ext === "txt" ? await parseTxtFile(file, "standard", onProg) : ext === "epub" ? await parseEpubFile(file, onProg) : await parseMobiFile(file, onProg);
       const book = {
         id: uid(), title: parsed.title, author: parsed.author || "", format: ext, hash,
         cover: parsed.cover || null, chapters: parsed.chapters,
@@ -3372,7 +3553,7 @@ async function importBackupFile(file) {
     meta = JSON.parse(await metaFile.async("string"));
     if (!Array.isArray(meta.books)) throw new Error("备份包内容不正确");
     for (const m of meta.books) {
-      if (!m || typeof m.title !== "string" || (m.format !== "txt" && m.format !== "epub") || !m.hash || !m.file)
+      if (!m || typeof m.title !== "string" || !["txt","epub","mobi","azw3","azw"].includes(m.format) || !m.hash || !m.file)
         throw new Error("备份包内容不正确（有书的信息不完整）");
     }
   } catch(e) { loading(false); haptic("warning"); toast("导入失败：" + e.message + "，现在的书架没有动", 5000); return; }
@@ -3396,7 +3577,7 @@ async function importBackupFile(file) {
     if (!entry) throw new Error("备份包里缺少书文件");
     const blob = await entry.async("blob");
     const named = new File([blob], m.originalName || `${m.title}.${m.format}`);
-    const parsed = m.format === "epub" ? await parseEpubFile(named) : await parseTxtFile(named, m.txtRule || "standard");
+    const parsed = m.format === "epub" ? await parseEpubFile(named) : m.format === "txt" ? await parseTxtFile(named, m.txtRule || "standard") : await parseMobiFile(named);
     const rec = {
       id: uid(), title: m.title || parsed.title, author: m.author || parsed.author || "",
       format: m.format, hash: m.hash, cover: m.cover || parsed.cover || null,
@@ -4532,7 +4713,7 @@ function openSettings() {
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
   syncOverlayLock();
-  // 设置项同步延后到滑入动画基本结束，不和动画抢主线程（v1.8.8 实测打开 p95 66ms 的主因之一）
+  // 设置项同步延后到滑入动画基本结束，不和动画抢主线程（v1.8.9 实测打开 p95 66ms 的主因之一）
   setTimeout(() => syncSettingsUI(), 700);
 }
 function closePanels() {
@@ -5090,7 +5271,7 @@ const SAMPLE_TEXT = `《山外山》示例书
 两个人一前一后走进雾里。客栈的灯笼在他们身后，慢慢熄了。
 
 第五章 山外山
-（示例书到这里就结束了。导入你自己的 TXT 或 EPUB 小说，就能开始正式阅读。）
+（示例书到这里就结束了。导入你自己的 TXT、EPUB、MOBI 或 AZW3 小说，就能开始正式阅读。）
 试试这些功能：点屏幕中间出菜单；左右滑动或点按翻页；在设置里切换滑动、覆盖、上下滚动、无动画四种翻页；长按选中一句话划线、写想法；点右上角书签；回到书架导出备份，换一台设备导入，进度还在。`;
 async function seedSampleIfNeeded() {
   if (localStorage.getItem("xs-seeded")) return;
@@ -5480,6 +5661,26 @@ function bindEvents() {
   syncFsRotation();
   const checkBtn = $("#btn-check-update");
   if (checkBtn) checkBtn.onclick = () => checkForUpdate(checkBtn);
+  /* 安卓版：壳内显示应用版本+检测APK更新（桥接强制检测，不走每日节流，
+     壳弹窗下载 GitHub Releases 的 APK 并拉起安装）；浏览器里给下载链接 */
+  const androidRow = $("#android-app-row");
+  if (androidRow) {
+    const bridge = window.AndroidBridge;
+    if (bridge && bridge.checkUpdate) {
+      let appVer = "";
+      try { appVer = bridge.appVersion ? bridge.appVersion() : ""; } catch(e) {}
+      androidRow.innerHTML = `<div class="version-row" style="margin-top:0"><span class="cur">安卓版 <b>${appVer ? "v" + esc(appVer) : ""}</b></span><button class="btn" id="btn-apk-update">检测APK更新</button></div>
+        <p class="mine-card-note">检测到新版应用后，在应用内下载并安装，书架数据不丢；网页内容打开即是最新，不用等应用更新。</p>`;
+      androidRow.querySelector("#btn-apk-update").onclick = () => {
+        haptic("selection");
+        toast("正在检测安卓版更新…");
+        try { bridge.checkUpdate(); } catch(e) { toast("检测失败，请稍后再试", 3600); }
+      };
+    } else {
+      androidRow.innerHTML = `<div class="version-row" style="margin-top:0"><span class="cur">安卓版</span><a class="btn" href="https://github.com/qingling231011/xiaoshuo/releases/latest" target="_blank" rel="noopener" style="text-decoration:none">下载 APK</a></div>
+        <p class="mine-card-note">安卓手机装 APK 后竖屏真全屏，应用内可检测更新并下载安装；书架数据与浏览器分开，用整库备份搬过去。</p>`;
+    }
+  }
   const clBtn = $("#btn-changelog");
   if (clBtn) clBtn.onclick = openChangelog;
   const curVer = $("#cur-version");

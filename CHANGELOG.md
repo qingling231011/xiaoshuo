@@ -6,6 +6,22 @@
 
 ---
 
+## v1.8.9 · 2026-12-10 · 青灵
+
+泰英反馈：MOBI 能不能导入；APK 包体更新希望在 APK 里检测、下载、安装。
+
+### MOBI / AZW3 导入
+- 新增 PalmDB/MOBI 解析：EXTH 元数据（书名/作者/封面）、PalmDOC LZ77 解压与无压缩、UTF-8/Windows-1252 编码、按 `<mbp:pagebreak>` 切章（无分页符时按 h1/h2 切）、`recindex`/`kindle:embed` 插图、格式徽标 MOBI/AZW3；文件选择接受 .mobi/.azw3/.azw，整库备份/恢复同样支持。
+- DRM 加密与 HUFF/CDIC 压缩给明确错误提示（转 EPUB/TXT）；双格式 MOBI6+KF8 读 MOBI6 部分，纯 KF8 按 rawML 切章、顺序尽力还原。
+- 验证：自构造 MOBI6 夹具（PalmDOC 压缩+EXTH+封面+插图）与无压缩 AZW3 夹具，headless 导入/徽标/作者/阅读/重解析 11 项断言全过、零页面报错。
+
+### 安卓版更新入口
+- 「我的-关于」新增安卓版区：App 内显示安卓版版本（如 v1.0.4）和「检测APK更新」按钮，调用壳桥接强制检测（不走每日节流），壳弹窗从 GitHub Releases 下载 APK 并拉起安装；浏览器里显示「下载 APK」链接。壳原有每日自动检测保留。
+
+已知限制：HUFF/CDIC 压缩与 DRM 的 MOBI 不支持；纯 KF8 章节顺序未做骨架/片段精确重组；真机 MOBI 文件与 APK 更新安装待泰英实测。
+
+---
+
 ## v1.8.8 · 2026-12-10 · 青灵
 
 泰英反馈：每次进入先出现蓝屏；动画再尽可能优化流畅。
