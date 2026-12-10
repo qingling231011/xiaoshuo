@@ -12,6 +12,8 @@
 
 启动时每天最多检测一次 GitHub Releases 最新版（tag 形如 `app-v1.0.2`），有新版弹窗 → App 内下载 APK → 拉起系统安装（需用户确认，安卓规定不能静默安装）。网页也可调用 `AndroidBridge.checkUpdate()` 手动检测，`AndroidBridge.appVersion()` 返回壳版本。
 
+检测主通道走 `github.com/.../releases/latest` 重定向解析 tag，不占 GitHub API 未登录限额（60 次/小时/IP，v1.0.4 以前只走 API，移动网络共享 IP 容易 403）；API 仅作兜底。下载地址按 `releases/download/<tag>/xiaoshuo-app-v<版本号>.apk` 拼接，所以 Release 附件必须保持这个命名。
+
 发新版壳：改 `build.sh` 的 `VERSION_NAME/VERSION_CODE`（或环境变量传入）重新打包，把 APK 传到仓库 Releases，tag 用 `app-v<版本号>`。签名必须用同一把钥匙才能覆盖安装且不丢数据。
 
 ## 构建

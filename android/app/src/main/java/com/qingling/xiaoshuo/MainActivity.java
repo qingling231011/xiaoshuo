@@ -61,6 +61,14 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
+    private static final String APP_VERSION = "1.0.5";
+    // Primary update check goes through the github.com "latest release" redirect,
+    // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
+    // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
+    private static final String RELEASE_LATEST_PAGE =
+            "https://github.com/qingling231011/xiaoshuo/releases/latest";
+    private static final String RELEASE_DOWNLOAD_BASE =
+            "https://github.com/qingling231011/xiaoshuo/releases/download/";
     private static final String RELEASE_API =
             "https://api.github.com/repos/qingling231011/xiaoshuo/releases/latest";
     private static final int REQ_FILE = 1001;
@@ -260,7 +268,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.4");
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/" + APP_VERSION);
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
@@ -466,7 +474,7 @@ public class MainActivity extends Activity {
         public void toast(String msg) { MainActivity.this.toast(msg); }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.4"; }
+        public String appVersion() { return APP_VERSION; }
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
@@ -508,6 +516,27 @@ public class MainActivity extends Activity {
     }
 
     // ---------- shell self-update via GitHub Releases ----------
+    // Primary: github.com/releases/latest redirect -> tag in final URL.
+    // This does NOT use the GitHub API, so no unauthenticated rate limit
+    // (60 req/hour/IP) — the old API-only check failed with 403 on 泰英's phone.
+    // Fallback: GitHub API with proper UA/Accept headers.
+    private static class UpdateInfo {
+        final String version;
+        final String apkUrl;
+        UpdateInfo(String version, String apkUrl) {
+            this.version = version;
+            this.apkUrl = apkUrl;
+        }
+    }
+
+    private static class UpdateCheckException extends Exception {
+        final boolean rateLimited;
+        UpdateCheckException(String message, boolean rateLimited) {
+            super(message);
+            this.rateLimited = rateLimited;
+        }
+    }
+
     private void maybeCheckUpdate(boolean manual) {
         SharedPreferences prefs = getSharedPreferences("shell", MODE_PRIVATE);
         long last = prefs.getLong("lastUpdateCheck", 0);
@@ -515,41 +544,10 @@ public class MainActivity extends Activity {
         prefs.edit().putLong("lastUpdateCheck", System.currentTimeMillis()).apply();
         new Thread(() -> {
             try {
-                HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
-                conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.4");
-                conn.setConnectTimeout(10000);
-                conn.setReadTimeout(10000);
-                if (conn.getResponseCode() != 200) {
-                    if (manual) toast("检测更新失败（" + conn.getResponseCode() + "）");
-                    return;
-                }
-                StringBuilder sb = new StringBuilder();
-                try (BufferedReader r = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(line);
-                }
-                JSONObject rel = new JSONObject(sb.toString());
-                String tag = rel.optString("tag_name", "");
-                String remote = tag.startsWith("app-v") ? tag.substring(5) : null;
-                if (remote == null) {
-                    if (manual) toast("已是最新版本");
-                    return;
-                }
-                String apkUrl = null;
-                JSONArray assets = rel.optJSONArray("assets");
-                if (assets != null) {
-                    for (int i = 0; i < assets.length(); i++) {
-                        JSONObject a = assets.getJSONObject(i);
-                        if (a.optString("name", "").endsWith(".apk")) {
-                            apkUrl = a.optString("browser_download_url", null);
-                            break;
-                        }
-                    }
-                }
-                if (apkUrl != null && compareVersions(remote, "1.0.4") > 0) {
-                    final String url = apkUrl;
+                UpdateInfo info = checkForUpdate();
+                if (info != null && compareVersions(info.version, APP_VERSION) > 0) {
+                    final String url = info.apkUrl;
+                    final String remote = info.version;
                     runOnUiThread(() -> new AlertDialog.Builder(this)
                             .setTitle("发现新版应用 v" + remote)
                             .setMessage("下载后会拉起安装，书架数据不会丢。")
@@ -557,12 +555,155 @@ public class MainActivity extends Activity {
                             .setNegativeButton("以后再说", null)
                             .show());
                 } else if (manual) {
-                    toast("已是最新版本");
+                    toast("已是最新版本（安卓版 v" + APP_VERSION + "）");
                 }
+            } catch (UpdateCheckException e) {
+                if (manual) toast(e.getMessage());
             } catch (Exception e) {
-                if (manual) toast("检测更新失败：" + e.getMessage());
+                if (manual) toast("检测更新失败：网络异常，请检查网络后重试");
             }
         }).start();
+    }
+
+    private UpdateInfo checkForUpdate() throws UpdateCheckException {
+        UpdateCheckException primaryError = null;
+        try {
+            return checkViaLatestRedirect();
+        } catch (UpdateCheckException e) {
+            primaryError = e;
+        }
+        try {
+            return checkViaApi();
+        } catch (UpdateCheckException apiError) {
+            // A rate-limit answer is the most informative one to show.
+            if (apiError.rateLimited) throw apiError;
+            throw primaryError != null ? primaryError : apiError;
+        }
+    }
+
+    private UpdateInfo infoFromTag(String tag) {
+        if (tag == null || !tag.startsWith("app-v")) return null;
+        String remote = tag.substring(5);
+        if (!remote.matches("[0-9]+(\\.[0-9]+)*")) return null;
+        String apkUrl = RELEASE_DOWNLOAD_BASE + tag + "/xiaoshuo-app-v" + remote + ".apk";
+        return new UpdateInfo(remote, apkUrl);
+    }
+
+    private String parseTagFromUrl(String url) {
+        if (url == null) return null;
+        String marker = "/releases/tag/";
+        int i = url.indexOf(marker);
+        if (i < 0) return null;
+        String rest = url.substring(i + marker.length());
+        int end = rest.length();
+        for (char c : new char[]{'/', '?', '#'}) {
+            int j = rest.indexOf(c);
+            if (j >= 0 && j < end) end = j;
+        }
+        try {
+            return java.net.URLDecoder.decode(rest.substring(0, end), "UTF-8");
+        } catch (Exception e) {
+            return rest.substring(0, end);
+        }
+    }
+
+    private UpdateInfo checkViaLatestRedirect() throws UpdateCheckException {
+        String url = RELEASE_LATEST_PAGE;
+        for (int hop = 0; hop < 6; hop++) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/" + APP_VERSION);
+                conn.setRequestProperty("Accept", "text/html");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                int code = conn.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String location = conn.getHeaderField("Location");
+                    if (location == null) break;
+                    String tag = parseTagFromUrl(location);
+                    if (tag != null) return infoFromTag(tag);
+                    url = new URL(new URL(url), location).toString();
+                    continue;
+                }
+                if (code == 200) {
+                    String tag = parseTagFromUrl(conn.getURL().toString());
+                    if (tag != null) return infoFromTag(tag);
+                    break;
+                }
+                if (code == 403 || code == 429) {
+                    throw new UpdateCheckException(
+                            "检测更新失败：GitHub 暂时限制了访问（" + code + "），请过一会儿再试", true);
+                }
+                throw new UpdateCheckException(
+                        "检测更新失败：GitHub 返回 " + code + "，请稍后再试", false);
+            } catch (UpdateCheckException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new UpdateCheckException(
+                        "检测更新失败：连不上 GitHub，请检查网络后重试", false);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        throw new UpdateCheckException("检测更新失败：没找到最新版本信息，请稍后再试", false);
+    }
+
+    private UpdateInfo checkViaApi() throws UpdateCheckException {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
+            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            conn.setRequestProperty("User-Agent", "XiaoshuoApp/" + APP_VERSION);
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(10000);
+            int code = conn.getResponseCode();
+            if (code == 403 || code == 429) {
+                throw new UpdateCheckException(
+                        "检测更新失败：GitHub 接口次数受限（" + code
+                                + "），请过一会儿再试，或到 GitHub Releases 手动下载", true);
+            }
+            if (code == 404) return null;
+            if (code != 200) {
+                throw new UpdateCheckException(
+                        "检测更新失败：GitHub 返回 " + code + "，请稍后再试", false);
+            }
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader r = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line);
+            }
+            JSONObject rel = new JSONObject(sb.toString());
+            String tag = rel.optString("tag_name", "");
+            UpdateInfo info = infoFromTag(tag);
+            if (info == null) return null;
+            // Prefer the real asset URL from the API; fall back to the
+            // constructed releases/download/<tag>/xiaoshuo-app-v<version>.apk.
+            JSONArray assets = rel.optJSONArray("assets");
+            if (assets != null) {
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject a = assets.getJSONObject(i);
+                    if (a.optString("name", "").endsWith(".apk")) {
+                        String assetUrl = a.optString("browser_download_url", "");
+                        if (!assetUrl.isEmpty()) return new UpdateInfo(info.version, assetUrl);
+                        break;
+                    }
+                }
+            }
+            return info;
+        } catch (UpdateCheckException e) {
+            throw e;
+        } catch (java.io.IOException e) {
+            throw new UpdateCheckException(
+                    "检测更新失败：连不上 GitHub，请检查网络后重试", false);
+        } catch (Exception e) {
+            throw new UpdateCheckException("检测更新失败：版本信息解析出错，请稍后再试", false);
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private int compareVersions(String a, String b) {
@@ -588,15 +729,36 @@ public class MainActivity extends Activity {
                 if (!dir.exists()) dir.mkdirs();
                 File apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.4");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/" + APP_VERSION);
                 conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(60000);
+                int code = conn.getResponseCode();
+                if (code == 404) {
+                    toast("下载失败：新版安装包还没上传完整，请稍后再试");
+                    return;
+                }
+                if (code == 403 || code == 429) {
+                    toast("下载失败：GitHub 暂时限制了访问（" + code + "），请过一会儿再试");
+                    return;
+                }
+                if (code != 200) {
+                    toast("下载失败：GitHub 返回 " + code + "，请稍后再试");
+                    return;
+                }
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {
                     byte[] buf = new byte[65536];
                     int n;
                     while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 }
+                if (apk.length() == 0) {
+                    toast("下载失败：安装包是空的，请重新检测更新");
+                    return;
+                }
                 runOnUiThread(() -> installApk(apk));
+            } catch (java.io.IOException e) {
+                toast("下载失败：网络异常，请检查网络后重试");
             } catch (Exception e) {
                 toast("下载失败：" + e.getMessage());
             }
