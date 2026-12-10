@@ -1230,6 +1230,85 @@ body.fps-on .shelf-head.is-floating{top:calc(30px + var(--sat))}
 body.fps-on .mine-head{margin-top:calc(30px + var(--sat))}
 body.fps-on #bar-top{top:calc(32px + var(--sat))}
 body.fps-on .sk-head{margin-top:calc(30px + var(--sat,0px))}
+
+/* ================= v1.8.11 「我的」浅蓝液态玻璃 + 灵动岛 =================
+   泰英反馈：原「我的」顶部整块饱和蓝太重、不是想要的感觉。改成与书架
+   顶栏同语言的浅蓝液态玻璃：半透明主题色晕染 + 玻璃高光 + 背景模糊，
+   文字回墨色；上滑收成灵动岛药丸（小头像 + 名字 + 小签名 + 返回），
+   点按展开、滑回顶部恢复，居中 FLIP 形变与书架一致。 */
+.mine-head{color:var(--ink);border:1px solid var(--glass-border);
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.38),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.16),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.20),rgba(252,253,255,.42) 52%,rgba(var(--accent-rgb),.13));
+  -webkit-backdrop-filter:blur(16px) saturate(165%);backdrop-filter:blur(16px) saturate(165%);
+  box-shadow:var(--glass-shadow);transform-origin:50% 0;
+  transition:box-shadow .35s var(--ease),background .3s var(--ease)}
+body.night .mine-head{background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.22),rgba(30,40,54,.55) 55%,rgba(var(--accent-rgb),.14))}
+body.scrolled .mine-head{box-shadow:0 20px 48px rgba(var(--accent-rgb),.20),0 3px 12px rgba(40,70,120,.14),
+  inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(var(--accent-rgb),.16)}
+.mine-name{color:var(--ink)}
+.mine-sign{color:var(--ink-sub);opacity:1}
+.mine-sign.empty{opacity:.8}
+.mine-avatar{background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(var(--accent2-rgb),.35));
+  box-shadow:0 8px 22px rgba(var(--accent-rgb),.26),inset 0 1px 0 rgba(255,255,255,.95),
+    0 0 0 2px rgba(255,255,255,.65)}
+.mine-back{background:var(--glass-sheen),rgba(252,253,255,.62);color:var(--ink);
+  border:1px solid var(--glass-border);box-shadow:0 3px 12px rgba(45,75,120,.10),
+  inset 0 1px 0 rgba(255,255,255,.8)}
+body.night .mine-back{background:rgba(40,52,68,.66)}
+.mine-head-text{min-width:0}
+/* 灵动岛收起态 */
+#mine-head-spacer{height:0}
+.mine-head-full{display:grid;grid-template-rows:1fr;opacity:1;transition:opacity .22s var(--ease)}
+.mine-head-full>.mine-head-full-in{min-height:0;overflow:hidden;transition:opacity .22s var(--ease)}
+.mine-head:not(.is-collapsed) .mine-head-full>.mine-head-full-in{overflow:visible}
+.mine-head-mini{display:flex;align-items:center;gap:10px;max-height:0;opacity:0;overflow:hidden;
+  pointer-events:none;transition:opacity .22s var(--ease)}
+.mine-head.is-floating{position:fixed;top:calc(6px + var(--sat));left:50%;
+  transform:translateX(-50%);margin:0;z-index:40}
+body.fps-on .mine-head.is-floating{top:calc(30px + var(--sat))}
+.mine-head.is-floating:not(.is-collapsed){
+  box-shadow:0 28px 60px rgba(30,60,110,.28),0 6px 18px rgba(40,70,120,.16),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+.mine-head.is-collapsed{width:min(360px,calc(100% - 24px));padding:7px 16px 7px 8px;
+  border-radius:999px;cursor:pointer;
+  background:var(--glass-sheen),
+    radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.34),transparent 58%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.72) 55%,rgba(var(--accent-rgb),.12));
+  box-shadow:0 18px 42px rgba(var(--accent-rgb),.22),0 4px 14px rgba(40,70,120,.16),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+@media(min-width:900px){.mine-head.is-collapsed{width:min(460px,calc(100% - 28px))}}
+.mine-head.is-collapsed .mine-head-full{grid-template-rows:0fr;opacity:0}
+.mine-head.is-collapsed .mine-head-full>.mine-head-full-in{opacity:0;pointer-events:none}
+.mine-head.is-collapsed .mine-head-mini{max-height:48px;opacity:1;pointer-events:auto}
+.mine-head.is-morphing{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+body.animating .mine-head{-webkit-backdrop-filter:blur(6px) saturate(135%);backdrop-filter:blur(6px) saturate(135%)}
+.mine-mini-back{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(252,253,255,.62);border:1px solid var(--glass-border);color:var(--ink);
+  box-shadow:0 3px 10px rgba(45,75,120,.10);cursor:pointer;transition:transform .18s var(--spring)}
+body.night .mine-mini-back{background:rgba(40,52,68,.66)}
+.mine-mini-back:active{transform:scale(.9)}
+.mine-mini-back .ico svg{width:16px;height:16px}
+.mine-mini-avatar{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--accent-deep);
+  background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(var(--accent2-rgb),.40));
+  box-shadow:0 4px 12px rgba(var(--accent-rgb),.26),0 0 0 2px rgba(255,255,255,.65)}
+.mine-mini-avatar img{width:100%;height:100%;object-fit:cover}
+.mine-mini-text{min-width:0;flex:1}
+.mine-mini-name{font-size:15px;font-weight:750;letter-spacing:.3px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.mine-mini-sign{font-size:11.5px;color:var(--ink-sub);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.35}
+body.fs-rotated .mine-head.is-collapsed{width:min(360px,calc(100% - 24px));padding:7px 16px 7px 8px}
+body.fs-rotated .mine-head.is-floating{top:calc(6px + env(safe-area-inset-left))}
+body.fs-rotated.fps-on .mine-head.is-floating{top:calc(30px + env(safe-area-inset-left))}
+@media(min-width:900px){
+  .mine-head{-webkit-backdrop-filter:blur(10px) saturate(145%);backdrop-filter:blur(10px) saturate(145%)}
+  body.animating .mine-head{-webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+}
 </style>
 </head>
 <body>
@@ -1275,19 +1354,31 @@ body.fps-on .sk-head{margin-top:calc(30px + var(--sat,0px))}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.10 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.11 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
 <!-- 我的 -->
 <div id="mine" class="hidden">
-  <div class="mine-head"><div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div><div class="mine-head-in">
-    <div class="mine-avatar" id="mine-avatar" title="点我换头像" role="button" tabindex="0" aria-label="更换头像">泰</div>
-    <div>
-      <div class="mine-name" id="mine-name" title="点我改昵称" role="button" tabindex="0" aria-label="修改昵称">泰英</div>
-      <div class="mine-sign" id="mine-sign" title="点我改签名" role="button" tabindex="0" aria-label="修改个人签名">在字里行间，遇见另一个世界。</div>
+  <div id="mine-head-spacer" aria-hidden="true"></div>
+  <header class="mine-head" id="mine-head"><div class="mine-head-full"><div class="mine-head-full-in">
+    <div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div>
+    <div class="mine-head-in">
+      <div class="mine-avatar" id="mine-avatar" title="点我换头像" role="button" tabindex="0" aria-label="更换头像">泰</div>
+      <div class="mine-head-text">
+        <div class="mine-name" id="mine-name" title="点我改昵称" role="button" tabindex="0" aria-label="修改昵称">泰英</div>
+        <div class="mine-sign" id="mine-sign" title="点我改签名" role="button" tabindex="0" aria-label="修改个人签名">在字里行间，遇见另一个世界。</div>
+      </div>
     </div>
   </div></div>
+  <div class="mine-head-mini" id="mine-head-mini" role="button" tabindex="0" aria-label="展开我的信息" aria-expanded="false">
+    <button class="mine-mini-back" id="mine-mini-back" aria-label="返回"><span class="ico" data-icon="chevron-left"></span></button>
+    <div class="mine-mini-avatar" id="mine-mini-avatar" aria-hidden="true">泰</div>
+    <div class="mine-mini-text">
+      <div class="mine-mini-name" id="mine-mini-name">泰英</div>
+      <div class="mine-mini-sign" id="mine-mini-sign">在字里行间，遇见另一个世界。</div>
+    </div>
+  </div></header>
   <div class="mine-body">
     <div class="stat-grid" id="mine-stats"></div>
     <div class="mine-card">
@@ -1325,12 +1416,12 @@ body.fps-on .sk-head{margin-top:calc(30px + var(--sat,0px))}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.10 · 青灵<br>
+      小说阅读器 v1.8.11 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.10</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.11</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1457,7 +1548,7 @@ body.fps-on .sk-head{margin-top:calc(30px + var(--sat,0px))}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.10 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.11 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1488,7 +1579,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.10";
+const APP_VERSION = "1.8.11";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5039,8 +5130,10 @@ function signature() { // null=没设置过（用默认），""=主动清空
 function renderSignature() {
   const el = $("#mine-sign"); if (!el) return;
   const sig = signature();
-  el.textContent = sig === null ? DEFAULT_SIGNATURE : (sig || "点这里写签名");
+  const text = sig === null ? DEFAULT_SIGNATURE : (sig || "点这里写签名");
+  el.textContent = text;
   el.classList.toggle("empty", sig === "");
+  const mini = $("#mine-mini-sign"); if (mini) mini.textContent = text;
 }
 let avatarDataUrl = null;
 /* 头像双存：IndexedDB + localStorage 各一份，任一被浏览器回收都能从另一份恢复并补齐。
@@ -5061,14 +5154,17 @@ async function saveAvatarDual(dataUrl) {
   return {okKv, okLs, verified};
 }
 function renderAvatar() {
+  const html = avatarDataUrl ? `<img src="${avatarDataUrl}" alt="头像">` : null;
   const el = $("#mine-avatar");
-  if (avatarDataUrl) el.innerHTML = `<img src="${avatarDataUrl}" alt="头像">`;
-  else el.textContent = nickname().slice(0, 1);
+  if (html) el.innerHTML = html; else el.textContent = nickname().slice(0, 1);
+  const mini = $("#mine-mini-avatar");
+  if (mini) { if (html) mini.innerHTML = html; else mini.textContent = nickname().slice(0, 1); }
 }
 function renderMine() {
   const st = statsSummary();
   const name = nickname();
   $("#mine-name").textContent = name;
+  const miniName = $("#mine-mini-name"); if (miniName) miniName.textContent = name;
   renderSignature();
   renderAvatar();
   $("#mine-stats").innerHTML = [
@@ -5545,76 +5641,99 @@ function bindEvents() {
     const btn = e.target.closest(".btn.primary, .next-ch-btn, .ch-end-btn.primary");
     if (btn && !btn.disabled) haptic("primary");
   });
-  /* 灵动岛式顶栏：下滑收起成小药丸，点按展开，滑回顶部恢复 */
-  const shelfHead = $("#shelf-head"), headSpacer = $("#shelf-head-spacer"), headMini = $("#shelf-head-mini");
-  let headState = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
-  let expandScrollY = 0, lastScrollY = appScrollY();
-  const COLLAPSE_AT = 150, EXPAND_AT = 36;
-  let headAnim = null, headMorphToken = 0;
-  function setHeadState(next) {
-    if (next === headState) return;
-    // 先量当前视觉矩形（可能正处在上一次形变中途），再取消旧动画、
-    // 清掉一切内联定位——旧版中断形变时内联 left/transform 残留，
-    // 终点矩形量测被污染，清理时药丸才从右边弹回中间（泰英反馈）。
-    const firstRect = shelfHead.getBoundingClientRect();
-    if (headAnim) { headAnim.cancel(); headAnim = null; }
-    shelfHead.style.transition = ""; shelfHead.style.transform = "";
-    shelfHead.style.transformOrigin = ""; shelfHead.style.left = "";
-    if (next !== "flow" && headState === "flow") {
-      const cs = getComputedStyle(shelfHead);
-      headSpacer.style.height = (shelfHead.offsetHeight +
-        parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
-      shelfHead.classList.add("is-floating");
+  /* 灵动岛式顶栏（书架 + 我的共用）：下滑收起成小药丸，点按展开，
+     滑回顶部恢复。形变全程锚定水平中心（v1.8.2 修法）：left:50% 不动、
+     transform-origin 顶边中心，FLIP 只用 translateX(-50% + dx) + scale，
+     dx 从旧中心差插值到 0，第一帧起中心对齐，不先往右收再弹回。 */
+  function createIsland(head, spacer, mini, onMiniClick) {
+    let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
+    let expandScrollY = 0, anim = null, token = 0;
+    const COLLAPSE_AT = 150, EXPAND_AT = 36;
+    function setState(next) {
+      if (next === state || !head) return;
+      const firstRect = head.getBoundingClientRect();
+      if (anim) { anim.cancel(); anim = null; }
+      head.style.transition = ""; head.style.transform = "";
+      head.style.transformOrigin = ""; head.style.left = "";
+      if (next !== "flow" && state === "flow") {
+        const cs = getComputedStyle(head);
+        spacer.style.height = (head.offsetHeight +
+          parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
+        head.classList.add("is-floating");
+      }
+      if (next === "flow") {
+        head.classList.remove("is-floating", "is-collapsed");
+        spacer.style.height = "0px";
+      } else {
+        head.classList.toggle("is-collapsed", next === "collapsed");
+        if (next === "expanded") expandScrollY = appScrollY();
+      }
+      state = next;
+      const lastRect = head.getBoundingClientRect();
+      const floating = head.classList.contains("is-floating");
+      const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+      const dy = firstRect.top - lastRect.top;
+      const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
+      const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
+      const myToken = ++token;
+      head.classList.add("is-morphing"); pulseAnimating(600);
+      const baseX = floating ? "-50%" : "0px";
+      const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+      const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
+      const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!isFsRotated() && head.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+        anim = head.animate([{transform: from}, {transform: to}],
+          {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)"});
+        anim.onfinish = () => { if (myToken === token) { anim = null; head.classList.remove("is-morphing"); } };
+        anim.oncancel = () => { if (myToken === token) head.classList.remove("is-morphing"); };
+      } else {
+        setTimeout(() => { if (myToken === token) head.classList.remove("is-morphing"); }, 60);
+      }
+      if (mini) mini.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
     }
-    if (next === "flow") {
-      shelfHead.classList.remove("is-floating", "is-collapsed");
-      headSpacer.style.height = "0px";
-    } else {
-      shelfHead.classList.toggle("is-collapsed", next === "collapsed");
-      if (next === "expanded") expandScrollY = appScrollY();
+    function expand() {
+      if (state !== "collapsed") return;
+      haptic("selection");
+      setState("expanded");
     }
-    headState = next;
-    // FLIP 中心锚定：布局一次性变到终态，动画只走 transform。
-    // 悬浮态 left 恒为 50%，transform-origin 顶边中心，
-    // translateX(-50% + dx) 中 dx = 旧中心与新中心之差，插值到 0；
-    // 旧中心本就在屏幕中心时 dx=0，全程中心纹丝不动。
-    const lastRect = shelfHead.getBoundingClientRect();
-    const floating = shelfHead.classList.contains("is-floating");
-    const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
-    const dy = firstRect.top - lastRect.top;
-    const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
-    const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
-    const token = ++headMorphToken;
-    shelfHead.classList.add("is-morphing"); pulseAnimating(600);
-    const baseX = floating ? "-50%" : "0px";
-    const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-    const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
-    const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isFsRotated() && shelfHead.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
-      headAnim = shelfHead.animate(
-        [{transform: from}, {transform: to}],
-        {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)"});
-      const done = () => {
-        if (token !== headMorphToken) return;
-        headAnim = null;
-        shelfHead.classList.remove("is-morphing");
-      };
-      headAnim.onfinish = done;
-      headAnim.oncancel = () => { if (token === headMorphToken) shelfHead.classList.remove("is-morphing"); };
-    } else {
-      setTimeout(() => { if (token === headMorphToken) shelfHead.classList.remove("is-morphing"); }, 60);
+    if (mini) {
+      mini.addEventListener("click", e => onMiniClick(e, expand));
+      mini.addEventListener("keydown", e => {
+        if ((e.key === "Enter" || e.key === " ") && e.target === mini) { e.preventDefault(); expand(); }
+      });
+      document.addEventListener("pointerdown", e => {
+        if (state === "expanded" && !head.contains(e.target)) setState("collapsed");
+      }, true);
     }
-    if (headMini) headMini.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
+    return {
+      onScroll(y, lastY, visible) {
+        if (!visible) return;
+        if (y <= EXPAND_AT) setState("flow");
+        else if (state === "flow" && y > COLLAPSE_AT && y > lastY) setState("collapsed");
+        else if (state === "expanded" && Math.abs(y - expandScrollY) > 90 &&
+                 document.activeElement !== $("#shelf-search")) setState("collapsed");
+      }
+    };
   }
+  const shelfIsland = createIsland($("#shelf-head"), $("#shelf-head-spacer"), $("#shelf-head-mini"),
+    (e, expand) => {
+      if (e.target.closest("#mini-import")) return;
+      const focusSearch = !!e.target.closest("#mini-search");
+      expand();
+      if (focusSearch) setTimeout(() => $("#shelf-search").focus(), 380);
+    });
+  const mineIsland = createIsland($("#mine-head"), $("#mine-head-spacer"), $("#mine-head-mini"),
+    (e, expand) => {
+      if (e.target.closest("#mine-mini-back")) return;
+      expand();
+    });
+  $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
+  let lastScrollY = appScrollY();
   function onShelfScroll() {
     const y = appScrollY();
     document.body.classList.toggle("scrolled", y > 10);
-    if (!$("#shelf").classList.contains("hidden")) {
-      if (y <= EXPAND_AT) setHeadState("flow");
-      else if (headState === "flow" && y > COLLAPSE_AT && y > lastScrollY) setHeadState("collapsed");
-      else if (headState === "expanded" && Math.abs(y - expandScrollY) > 90 &&
-               document.activeElement !== $("#shelf-search")) setHeadState("collapsed");
-    }
+    shelfIsland.onScroll(y, lastScrollY, !$("#shelf").classList.contains("hidden"));
+    mineIsland.onScroll(y, lastScrollY, !$("#mine").classList.contains("hidden"));
     lastScrollY = y;
   }
   let scrollRaf = 0;
@@ -5625,25 +5744,6 @@ function bindEvents() {
   window.addEventListener("scroll", onAnyScroll, {passive: true});
   const appRoot = $("#app-root"); // 旋转兜底时根容器是滚动体
   if (appRoot) appRoot.addEventListener("scroll", onAnyScroll, {passive: true});
-  if (headMini) {
-    const expandHead = focusSearch => {
-      if (headState !== "collapsed") return;
-      haptic("selection");
-      setHeadState("expanded");
-      if (focusSearch) setTimeout(() => $("#shelf-search").focus(), 380);
-    };
-    headMini.addEventListener("click", e => {
-      if (e.target.closest("#mini-import")) return;
-      expandHead(!!e.target.closest("#mini-search"));
-    });
-    headMini.addEventListener("keydown", e => {
-      if ((e.key === "Enter" || e.key === " ") && e.target === headMini) { e.preventDefault(); expandHead(false); }
-    });
-    $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
-    document.addEventListener("pointerdown", e => {
-      if (headState === "expanded" && !shelfHead.contains(e.target)) setHeadState("collapsed");
-    }, true);
-  }
   const mineBtn = $("#btn-mine"); if (mineBtn) mineBtn.onclick = () => showView("mine");
   $("#mine-edit-name").onclick = async () => {
     const v = await promptModal("修改昵称", "昵称", nickname());
@@ -5711,6 +5811,8 @@ function bindEvents() {
   $("#btn-back").onclick = () => { haptic("light"); closeReader(false); };
   $("#btn-reader-back").onclick = () => { haptic("light"); closeReader(false); };
   $("#mine-back").onclick = goBack;
+  const mineMiniBack = $("#mine-mini-back");
+  if (mineMiniBack) mineMiniBack.onclick = e => { e.stopPropagation(); goBack(); };
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
   $("#btn-bookmark").onclick = () => toggleBookmark(false);
