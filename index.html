@@ -737,6 +737,77 @@ body.night .book-status.finished{color:#63e6c4}
 #update-banner .btn{flex:none;padding:8px 16px}
 :focus-visible{outline:3px solid rgba(var(--accent-rgb),.55);outline-offset:3px;border-radius:8px}
 .book-card:focus-visible{outline-offset:5px}
+
+/* ================= v1.7.2 灵动岛式顶栏 + 封面安全区 =================
+   顶栏：下滑收起成悬浮小药丸（fixed + 占位防跳动），点按展开成完整玻璃卡
+   盖在内容上，滑回顶部自动恢复原位展开。封面：左上 ⋯ 与右上格式徽标是
+   安全区，四种版式的书名都从安全区下方开始，互不重叠。 */
+#shelf-head-spacer{height:0}
+.shelf-head{will-change:width,transform;
+  transition:width .52s var(--spring),padding .52s var(--spring),border-radius .52s var(--spring),
+    background .3s var(--ease),box-shadow .35s var(--ease),transform .52s var(--spring)}
+.head-full{display:grid;grid-template-rows:1fr;opacity:1;
+  transition:grid-template-rows .52s var(--spring),opacity .28s var(--ease)}
+.head-full>.shelf-head-in{min-height:0;overflow:hidden;transform-origin:top center;
+  transition:transform .52s var(--spring),opacity .28s var(--ease)}
+.shelf-head-mini{display:flex;align-items:center;gap:8px;max-height:0;opacity:0;overflow:hidden;
+  transform:scale(.9);pointer-events:none;
+  transition:max-height .52s var(--spring),opacity .3s var(--ease),transform .52s var(--spring)}
+.mini-title{font-size:16.5px;font-weight:750;letter-spacing:.5px;color:#22344a;white-space:nowrap}
+body.night .mini-title{color:#e8f1fb}
+.mini-title .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:3px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));color:transparent;font-size:0;vertical-align:2px}
+.mini-count{font-size:12px;color:#55677f;white-space:nowrap}
+body.night .mini-count{color:#9db2c8}
+.mini-spacer{flex:1}
+.mini-btn{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--glass-sheen),var(--glass-bg);border:1px solid var(--glass-border);color:var(--ink);
+  box-shadow:0 3px 10px rgba(45,75,120,.10);cursor:pointer;
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  transition:transform .18s var(--spring),filter .18s var(--ease)}
+.mini-btn:active{transform:scale(.9)}
+.mini-btn .ico svg{width:16px;height:16px}
+.mini-btn.primary{background:linear-gradient(160deg,var(--accent2),var(--accent));color:var(--on-accent);
+  border-color:rgba(255,255,255,.35);box-shadow:0 6px 16px rgba(var(--accent-rgb),.38)}
+.shelf-head.is-floating{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%);margin:0;z-index:40}
+body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
+.shelf-head.is-floating:not(.is-collapsed){
+  box-shadow:0 28px 60px rgba(30,60,110,.28),0 6px 18px rgba(40,70,120,.16),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+.shelf-head.is-collapsed{width:min(360px,calc(100% - 24px));padding:8px 9px 8px 19px;border-radius:999px;cursor:pointer;
+  background:var(--glass-sheen),var(--glass-bg-strong);
+  box-shadow:0 18px 42px rgba(var(--accent-rgb),.22),0 4px 14px rgba(40,70,120,.16),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+@media(min-width:900px){.shelf-head.is-collapsed{width:min(460px,calc(100% - 28px))}}
+.shelf-head.is-collapsed .head-full{grid-template-rows:0fr;opacity:0}
+.shelf-head.is-collapsed .head-full>.shelf-head-in{transform:scale(.94) translateY(-10px);opacity:0;pointer-events:none}
+.shelf-head.is-collapsed .shelf-head-mini{max-height:48px;opacity:1;transform:scale(1);pointer-events:auto}
+/* 封面安全区与排版层次 */
+.book-menu-btn{width:24px;height:24px;top:7px;left:7px;background:rgba(15,25,40,.26);
+  border-color:rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
+.book-menu-btn::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+.book-menu-btn .ico svg{width:13px;height:13px}
+.cover-fmt{top:7px;right:7px;font-size:9.5px;padding:2px 6px;background:rgba(15,25,40,.26);
+  border-color:rgba(255,255,255,.22);letter-spacing:.6px}
+.cover-auto{padding:30% 12% 11%}
+.cover-title{letter-spacing:.08em;line-height:1.45;font-weight:720;
+  text-shadow:0 1px 8px rgba(0,0,0,.28)}
+.cover-rule{width:28px;margin-top:11px;opacity:.9}
+.cover-author{font-size:11px;letter-spacing:.18em;opacity:.88}
+.cover-layout-spine{padding-top:33%}
+.cover-layout-texture{padding-top:35%}
+.cover-layout-texture .cover-ornament{top:16%}
+.cover-layout-vertical{padding:31% 15% 11%}
+.cover-layout-vertical .cover-frame{inset:10% 7% 6%}
+.cover-layout-vertical .cover-title{max-height:60%}
+.cover-layout-minimal{padding-top:33%}
+.cover-layout-minimal .cover-title{margin-top:4%}
+.cover-layout-minimal .cover-ornament{top:19%}
+.cover-layout-vertical{align-items:flex-end}
+.cover-layout-vertical .cover-author{align-self:flex-start}
+.cb-cover .cover-auto{padding:14% 11% 11%}
+.cb-cover .cover-layout-spine{padding-left:19%}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -746,7 +817,8 @@ body.night .book-status.finished{color:#63e6c4}
 
 <!-- 书架 -->
 <div id="shelf">
-  <header class="shelf-head"><div class="shelf-head-in">
+  <div id="shelf-head-spacer" aria-hidden="true"></div>
+  <header class="shelf-head" id="shelf-head"><div class="head-full"><div class="shelf-head-in">
     <div class="shelf-title-row">
       <div>
         <div class="shelf-title">小说书架<span class="dot">.</span></div>
@@ -761,6 +833,13 @@ body.night .book-status.finished{color:#63e6c4}
       </div>
     </div>
     <div class="search-row"><span class="search-ico ico" data-icon="search"></span><input id="shelf-search" type="search" aria-label="搜索书架" placeholder="搜索书架（只搜你导入的书）"></div>
+  </div></div>
+  <div class="shelf-head-mini" id="shelf-head-mini" role="button" tabindex="0" aria-label="展开书架顶栏" aria-expanded="false">
+    <span class="mini-title">小说书架<span class="dot">.</span></span>
+    <span class="mini-count" id="mini-count"></span>
+    <span class="mini-spacer"></span>
+    <button class="mini-btn" id="mini-search" aria-label="搜索书架"><span class="ico" data-icon="search"></span></button>
+    <button class="mini-btn primary" id="mini-import" aria-label="导入书籍"><span class="ico" data-icon="plus"></span></button>
   </div></header>
   <main class="shelf-body">
     <div class="continue-banner hidden" id="continue-banner"></div>
@@ -773,7 +852,7 @@ body.night .book-status.finished{color:#63e6c4}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.7.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.7.2 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -822,7 +901,7 @@ body.night .book-status.finished{color:#63e6c4}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.7.1 · 青灵<br>
+      小说阅读器 v1.7.2 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -945,7 +1024,7 @@ body.night .book-status.finished{color:#63e6c4}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -973,7 +1052,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.7.2";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1451,7 +1530,7 @@ function coverTitleFit(title) {
   for (let pct = 22; pct >= 9; pct -= 0.5) {
     const perLine = Math.max(2, Math.floor(76 / (pct * 1.1)));
     const lines = Math.ceil(len / perLine);
-    if (lines <= 6 && (lines + 0.5) * pct * 1.42 <= 88) return {pct, lines: Math.min(6, lines + 1), len};
+    if (lines <= 6 && (lines + 0.5) * pct * 1.42 <= 76) return {pct, lines: Math.min(6, lines + 1), len};
   }
   return {pct: 9, lines: 6, len};
 }
@@ -1479,7 +1558,8 @@ function coverHTML(book) {
     : layout === "minimal" ? `<div class="cover-ornament"></div>` : "";
   let pct = layout === "minimal" ? Math.min(24, fit.pct * 1.1) : fit.pct;
   if (layout === "spine") pct *= 0.84; // 书脊版式可用宽更窄
-  if (layout === "vertical") pct = Math.min(pct, Math.max(8.5, Math.sqrt(1850 / Math.max(fit.len || 6, 1)))); // 竖排按列数反推字号防溢出
+  if (layout === "texture") pct *= 0.86; // 纹理版式标题区更靠下，字号再收一档防压作者行
+  if (layout === "vertical") pct = Math.min(pct, 16, Math.max(8.5, Math.sqrt(1450 / Math.max(fit.len || 6, 1)))); // 竖排按列数反推字号防溢出
   return `<div class="cover-auto cover-layout-${layout}" style="background:linear-gradient(160deg,${b},${a} 74%)">
     <div class="cover-frame"></div>${ornament}
     <div class="cover-title" data-pct="${pct}" style="--cover-lines:${fit.lines}">${esc(book.title)}</div>
@@ -1614,6 +1694,7 @@ function renderShelf() {
   $("#shelf-sub").textContent = books.length
     ? `共 ${activeBooks().length} 本${trashN ? ` · 回收站 ${trashN} 本` : ""} · 书和进度只存在这台设备`
     : "本地阅读 · 书和进度只存在这台设备";
+  const mc = $("#mini-count"); if (mc) mc.textContent = books.length ? `共 ${activeBooks().length} 本` : "";
   $("#shelf-sec").textContent = inTrash ? "回收站" : shelfFilter.type === "group" ? shelfFilter.value
     : shelfFilter.type === "status" ? READ_STATUS[shelfFilter.value] : "我的书架";
   const trashBar = $("#trash-bar");
@@ -1757,6 +1838,7 @@ document.addEventListener("wheel", e => {
 }, {passive: false});
 let _modalReturnFocus = null;
 function showModal(html) {
+  pushOverlayGuard();
   _modalReturnFocus = document.activeElement;
   $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><button class="panel-close" onclick="closeModal()" title="关闭" aria-label="关闭"><span class="ico">${icon("x")}</span></button>${html}</div></div>`;
   const wrap = $("#modal-root .modal-wrap");
@@ -3952,12 +4034,34 @@ function renderCalendar(year, month) {
       : `${c.dataset.day} 没有阅读记录`;
   });
 }
-/* 导航栈：我的/阅读页都能返回，浏览器与安卓返回键同样有效 */
+/* 导航栈：书架是家。书架/我的是同级页签，切换不叠历史——
+   我的只占书架上面一层，来回切只改这一层（replaceState）；
+   于是 我的→返回→书架→返回→离开网站。阅读页正常压一层，
+   返回回书架；弹窗/面板返回先关自己。 */
 let navStack = ["shelf"];
 function pushNav(view) {
   if (navStack[navStack.length - 1] === view) return;
   navStack.push(view);
   try { history.pushState({view}, ""); } catch(e) {}
+}
+function tabNav(view) {
+  const top = navStack[navStack.length - 1];
+  if (top === view) return;
+  if (navStack.length === 1 && view === "mine") { pushNav("mine"); return; }
+  if (top === "shelf" || top === "mine") {
+    navStack[navStack.length - 1] = view;
+    try { history.replaceState({view}, ""); } catch(e) {}
+    return;
+  }
+  pushNav(view);
+}
+/* 书架是唯一一层时弹窗没有可借的历史条目，压一层守卫，
+   这样返回键先关弹窗而不是离开网站 */
+function pushOverlayGuard() {
+  if (navStack.length === 1 && navStack[0] === "shelf") {
+    navStack.push("overlay");
+    try { history.pushState({view: "overlay"}, ""); } catch(e) {}
+  }
 }
 function showView(view, fromPop) {
   $("#shelf").classList.toggle("hidden", view !== "shelf");
@@ -3967,13 +4071,19 @@ function showView(view, fromPop) {
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
   window.scrollTo(0, 0);
-  if (!fromPop) pushNav(view);
+  if (!fromPop) tabNav(view);
 }
 function goBack() {
   if (navStack.length > 1) history.back();
   else showView("shelf", true);
 }
 window.addEventListener("popstate", () => {
+  // 书架上弹窗的守卫层：返回只关弹窗，人还留在书架
+  if (navStack[navStack.length - 1] === "overlay") {
+    navStack.pop();
+    if ($("#modal-root").innerHTML) closeModal();
+    return;
+  }
   // 面板开着时，返回键先关面板
   if ($("#modal-root").innerHTML) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
   if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) {
@@ -4171,14 +4281,64 @@ function bindEvents() {
     const btn = e.target.closest(".btn.primary, .next-ch-btn, .ch-end-btn.primary");
     if (btn && !btn.disabled) haptic("primary");
   });
+  /* 灵动岛式顶栏：下滑收起成小药丸，点按展开，滑回顶部恢复 */
+  const shelfHead = $("#shelf-head"), headSpacer = $("#shelf-head-spacer"), headMini = $("#shelf-head-mini");
+  let headState = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
+  let expandScrollY = 0, lastScrollY = window.scrollY;
+  const COLLAPSE_AT = 150, EXPAND_AT = 36;
+  function setHeadState(next) {
+    if (next === headState) return;
+    if (next !== "flow" && headState === "flow") {
+      const cs = getComputedStyle(shelfHead);
+      headSpacer.style.height = (shelfHead.offsetHeight +
+        parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
+      shelfHead.classList.add("is-floating");
+    }
+    if (next === "flow") {
+      shelfHead.classList.remove("is-floating", "is-collapsed");
+      headSpacer.style.height = "0px";
+    } else {
+      shelfHead.classList.toggle("is-collapsed", next === "collapsed");
+      if (next === "expanded") expandScrollY = window.scrollY;
+    }
+    headState = next;
+    if (headMini) headMini.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
+  }
+  function onShelfScroll() {
+    const y = window.scrollY;
+    document.body.classList.toggle("scrolled", y > 10);
+    if (!$("#shelf").classList.contains("hidden")) {
+      if (y <= EXPAND_AT) setHeadState("flow");
+      else if (headState === "flow" && y > COLLAPSE_AT && y > lastScrollY) setHeadState("collapsed");
+      else if (headState === "expanded" && Math.abs(y - expandScrollY) > 90 &&
+               document.activeElement !== $("#shelf-search")) setHeadState("collapsed");
+    }
+    lastScrollY = y;
+  }
   let scrollRaf = 0;
   window.addEventListener("scroll", () => {
     if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = 0;
-      document.body.classList.toggle("scrolled", window.scrollY > 10);
-    });
+    scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onShelfScroll(); });
   }, {passive: true});
+  if (headMini) {
+    const expandHead = focusSearch => {
+      if (headState !== "collapsed") return;
+      haptic("selection");
+      setHeadState("expanded");
+      if (focusSearch) setTimeout(() => $("#shelf-search").focus(), 380);
+    };
+    headMini.addEventListener("click", e => {
+      if (e.target.closest("#mini-import")) return;
+      expandHead(!!e.target.closest("#mini-search"));
+    });
+    headMini.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === headMini) { e.preventDefault(); expandHead(false); }
+    });
+    $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
+    document.addEventListener("pointerdown", e => {
+      if (headState === "expanded" && !shelfHead.contains(e.target)) setHeadState("collapsed");
+    }, true);
+  }
   const mineBtn = $("#btn-mine"); if (mineBtn) mineBtn.onclick = () => showView("mine");
   $("#mine-edit-name").onclick = async () => {
     const v = await promptModal("修改昵称", "昵称", nickname());
