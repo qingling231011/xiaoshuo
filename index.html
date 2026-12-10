@@ -1503,8 +1503,16 @@ body.night .cal-card .cal-cell{background:linear-gradient(160deg,rgba(58,72,92,.
   border-color:rgba(190,225,255,.20);box-shadow:0 3px 9px rgba(0,0,0,.30),inset 0 1px 0 rgba(200,232,255,.22)}
 .cal-card .cal-cell.empty{background:transparent;border-color:transparent;box-shadow:none}
 .cal-card .cal-cell:active{transform:scale(.93)}
-.cal-card .cal-cell i{bottom:7px;width:6px;height:6px;background:var(--accent);
+/* v1.8.22 圆点与日期数字分开排（泰英：今天下面那个点和数字重叠
+   到一起了）：原先数字居中、圆点 absolute 贴底，小瓦片里圆点顶到
+   数字下沿。改成纵向排版——每格都预留圆点行（没记录的天圆点隐形
+   占位），数字基线全月一致，圆点在数字下方留 4px 间距，各档位/
+   今天/选中都不重叠。 */
+.cal-card .cal-cell{flex-direction:column}
+.cal-card .cal-cell span{display:block;line-height:1.05}
+.cal-card .cal-cell i{position:static;flex:none;margin-top:4px;width:6px;height:6px;background:var(--accent);
   box-shadow:0 1px 4px rgba(var(--accent-rgb),.55)}
+.cal-card .cal-cell.lv0 i{visibility:hidden;box-shadow:none}
 .cal-card .cal-cell.lv1{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.30),rgba(var(--accent2-rgb),.16))}
 .cal-card .cal-cell.lv2{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.52),rgba(var(--accent-rgb),.30))}
 .cal-card .cal-cell.lv3{background:linear-gradient(160deg,rgba(var(--accent2-rgb),.88),rgba(var(--accent-rgb),.78));color:#fff;
@@ -1530,7 +1538,7 @@ body.night .cal-card .cal-detail{background:rgba(var(--accent-rgb),.14)}
   .mine-card.cal-card{padding:24px 28px 22px}
   .cal-card .cal-grid{max-width:680px;margin:0 auto;gap:9px}
   .cal-card .cal-cell{aspect-ratio:auto;height:62px;border-radius:19px;font-size:16px}
-  .cal-card .cal-cell i{bottom:9px}
+  .cal-card .cal-cell i{margin-top:5px}
   .cal-card .cal-head{font-size:13px;padding:7px 0}
   .cal-card .cal-detail{max-width:680px;margin-left:auto;margin-right:auto}
 }
@@ -1614,7 +1622,7 @@ body.night #bookmark-ribbon svg{fill:#eaf6ff;opacity:.95;
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.21 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.22 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1676,12 +1684,12 @@ body.night #bookmark-ribbon svg{fill:#eaf6ff;opacity:.95;
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.21 · 青灵<br>
+      小说阅读器 v1.8.22 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.21</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.22</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1808,7 +1816,7 @@ body.night #bookmark-ribbon svg{fill:#eaf6ff;opacity:.95;
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.21 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.22 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1839,7 +1847,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.21";
+const APP_VERSION = "1.8.22";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5469,7 +5477,7 @@ function renderCalendar(year, month) {
     const sec = s[key] || 0, mins = sec / 60;
     const level = mins <= 0 ? 0 : mins < 10 ? 1 : mins < 30 ? 2 : mins < 60 ? 3 : 4;
     cells += `<button class="cal-cell lv${level} ${key === todayKey ? "today" : ""} ${key === calSelected ? "selected" : ""}" data-day="${key}" aria-pressed="${key === calSelected}" aria-label="${year}年${month + 1}月${d}日${key === todayKey ? "，今天" : ""}">
-      <span>${d}</span>${sec ? `<i></i>` : ""}</button>`;
+      <span>${d}</span><i aria-hidden="true"></i></button>`;
   }
   $("#cal-title").textContent = `${year}年${month + 1}月`;
   $("#cal-grid").innerHTML = cells;
