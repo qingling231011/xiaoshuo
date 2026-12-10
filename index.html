@@ -2304,6 +2304,59 @@ body.fs-rotated.night .shelf-head,body.fs-rotated.night .mine-head{
 body.fs-rotated.night .continue-banner,body.fs-rotated.night .stat-card,
 body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
   background:#222b38!important;border-color:#334154!important}
+
+/* ================= v2.0.7 灵动岛回滚 v1.8.23（泰英） =================
+   泰英：只把灵动岛回滚到之前正常的版本，其余（横滑分页、扁平
+   抗重影等 v2.0.6 内容）保留。岛恢复 v1.8.23 液态玻璃：主题色
+   晕染半透明底 + backdrop 模糊 + 软阴影；形变恢复 440ms
+   cubic-bezier(.32,1.10,.36,1) FLIP，内容随形变交叉淡入（不再
+   形变期隐藏内容）。仅岛，卡片/底导航仍扁平。 */
+@media(max-width:899px){
+  #shelf-head,#mine-head,.shelf-head,.mine-head{
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.34),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.44) 52%,rgba(var(--accent-rgb),.12))!important;
+    border:1px solid var(--glass-border)!important;
+    box-shadow:var(--glass-shadow)!important;
+    -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+    backdrop-filter:blur(16px) saturate(160%)!important}
+  body.night #shelf-head,body.night #mine-head,
+  body.night .shelf-head,body.night .mine-head{
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+      linear-gradient(155deg,rgba(var(--accent-rgb),.20),rgba(30,40,54,.55) 55%,rgba(var(--accent-rgb),.12))!important}
+  #shelf-head.is-collapsed,#mine-head.is-collapsed,
+  .shelf-head.is-collapsed,.mine-head.is-collapsed{
+    background:var(--glass-sheen),
+      radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.14),transparent 58%),
+      rgba(252,253,255,.92)!important}
+  body.night #shelf-head.is-collapsed,body.night #mine-head.is-collapsed,
+  body.night .shelf-head.is-collapsed,body.night .mine-head.is-collapsed{
+    background:var(--glass-sheen),
+      radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.12),transparent 58%),
+      rgba(32,42,56,.92)!important}
+  #shelf-head.is-morphing,#mine-head.is-morphing,
+  .shelf-head.is-morphing,.mine-head.is-morphing{
+    background:var(--glass-sheen),rgba(252,253,255,.94)!important;
+    -webkit-backdrop-filter:blur(4px) saturate(130%)!important;
+    backdrop-filter:blur(4px) saturate(130%)!important}
+  body.night #shelf-head.is-morphing,body.night #mine-head.is-morphing,
+  body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing{
+    background:var(--glass-sheen),rgba(32,42,56,.94)!important}
+  /* 内容随形变交叉淡入（v1.8.23），不隐藏 */
+  .shelf-head.is-morphing .head-full,.shelf-head.is-morphing .shelf-head-mini,
+  .mine-head.is-morphing .mine-head-full,.mine-head.is-morphing .mine-head-mini{
+    opacity:1!important}
+  .shelf-head,.mine-head{transition:box-shadow .3s var(--ease)!important}
+}
+body.fs-rotated #shelf-head,body.fs-rotated #mine-head{
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.34),transparent 58%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.44) 52%,rgba(var(--accent-rgb),.12))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(160%)!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;
+  box-shadow:var(--glass-shadow)!important}
 </style>
 
 </head>
@@ -2352,7 +2405,7 @@ body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.0.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2414,7 +2467,7 @@ body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.6 · 青灵<br>
+      小说阅读器 v2.0.7 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2547,7 +2600,7 @@ body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2578,7 +2631,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.6";
+const APP_VERSION = "2.0.7";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7176,23 +7229,13 @@ function bindEvents() {
           (Math.abs(sx - 1) <= .01 && Math.abs(sy - 1) <= .01 && Math.abs(dx) <= 1 && Math.abs(dy) <= 1)) {
         head.classList.remove("is-morphing"); return;
       }
-      head.classList.add("is-morphing"); pulseAnimating(560);
+      head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px";
-      const rLast = parseFloat(getComputedStyle(head).borderTopLeftRadius) || 28;
-      const rFrom = Math.min(999, (next === "collapsed" ? 30 : 999) / Math.max(sy, .01));
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
-      anim = head.animate([
-        {transform: from, borderRadius: rFrom.toFixed(1) + "px"},
-        {transform: to, borderRadius: rLast.toFixed(1) + "px"}
-      ], {duration: 520, easing: "cubic-bezier(.32,1.22,.36,1)"});
-      // 内容交接：外壳形变过半后目标内容提前淡入，不等完全落定，
-      // 避免空白外壳停留太久（WAAPI opacity 盖过 is-morphing 的隐藏）
-      const dest = next === "collapsed" ? mini
-        : head.querySelector(".head-full,.mine-head-full");
-      if (dest && dest.animate)
-        dest.animate([{opacity: 0}, {opacity: 1}],
-          {duration: 220, delay: 260, easing: "ease-out", fill: "backwards"});
+      // v2.0.7 岛形变回滚 v1.8.23：440ms、过冲 1.10、内容交叉淡入
+      anim = head.animate([{transform: from}, {transform: to}],
+        {duration: 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
       anim.onfinish = () => { if (myToken === token) { anim = null; head.classList.remove("is-morphing"); } };
       anim.oncancel = () => { if (myToken === token) head.classList.remove("is-morphing"); };
     }
