@@ -185,6 +185,10 @@ body.night .stepper button{background:#2a2622}
 #sel-pop .pop-btn{font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.14);color:#fff}
 .modal-wrap{position:fixed;inset:0;z-index:100;background:rgba(30,20,8,.45);display:flex;align-items:center;justify-content:center;padding:22px}
 .modal{background:var(--bar-bg);color:var(--bar-text);border-radius:20px;width:100%;max-width:420px;padding:22px;box-shadow:var(--shadow);max-height:86vh;overflow-y:auto}
+/* 弹窗/抽屉/设置面板滚动不穿透到背景页（泰英反馈：菜单拉到底背景跟着动） */
+.modal-wrap,.modal,.drawer,.drawer-list,.sheet,.scrim,.img-zoom-wrap,#loading{overscroll-behavior:contain}
+.modal,.drawer-list,.sheet{-webkit-overflow-scrolling:touch}
+body.overlay-lock{overflow:hidden}
 .modal h3{margin:0 0 10px;font-size:17px}
 .modal p{font-size:14.5px;line-height:1.75;color:#5c4a36;margin:0 0 14px;white-space:pre-line}
 body.night .modal p{color:#cbbfa9}
@@ -768,7 +772,7 @@ body.night .book-status.finished{color:#63e6c4}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.6.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.7.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -817,7 +821,7 @@ body.night .book-status.finished{color:#63e6c4}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.6.0 · 青灵<br>
+      小说阅读器 v1.7.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -940,7 +944,7 @@ body.night .book-status.finished{color:#63e6c4}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.6.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -968,7 +972,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.7.0";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1189,74 +1193,176 @@ function syncSettingsUI() {
   $$("#haptic-level-row .chip").forEach(c => c.classList.toggle("on", c.dataset.hapticLevel === (settings.hapticLevel || "standard")));
 }
 
-/* ================= IndexedDB ================= */
+/* ================= IndexedDB（v1.7.0 三层拆分） =================
+   bookMeta：书名/作者/封面/分组/状态/回收站/规则等小字段，书架启动只读它；
+   bookState：进度/书签/划线/阅读时长，翻页保存只写这一小条，不再重写整本书；
+   bookContent：章节正文 + 原文件，打开书时才懒加载。
+   旧版单条大记录（books store）在首次打开时同一事务内拆分迁移并清空旧 store，
+   迁移是原子的：中途失败旧数据原样保留，下次打开重试。备份 zip 格式不变。 */
+const STATE_FIELDS = ["progress","bookmarks","highlights","deletedNoteIds","readSeconds","lastReadAt","chapterTitle"];
+function splitBookRecords(book) {
+  const meta = {}, state = {id: book.id};
+  for (const [k, v] of Object.entries(book)) {
+    if (k === "chapters" || k === "originalBlob" || k.startsWith("_")) continue;
+    if (STATE_FIELDS.includes(k)) state[k] = v; else meta[k] = v;
+  }
+  meta.chapterCount = Array.isArray(book.chapters) ? book.chapters.length : (book.chapterCount || 0);
+  if (book.chapters && book.progress)
+    state.chapterTitle = book.chapters[book.progress.chapter || 0]?.title || state.chapterTitle || "";
+  const content = (Array.isArray(book.chapters) || book.originalBlob)
+    ? {id: book.id, chapters: book.chapters || [], originalBlob: book.originalBlob || null} : null;
+  return {meta, state, content};
+}
+function mergeBookRecord(meta, state) {
+  const b = {...meta, ...(state || {})};
+  b.progress = b.progress || {chapter: 0, para: 0, percent: 0};
+  b.bookmarks = b.bookmarks || []; b.highlights = b.highlights || [];
+  b.deletedNoteIds = b.deletedNoteIds || []; b.readSeconds = b.readSeconds || 0;
+  b._contentLoaded = false; // 正文未加载，打开书时 loadBookContent 才读
+  return b;
+}
 let dbPromise = null;
 function db() {
   if (!dbPromise) dbPromise = new Promise((res, rej) => {
-    const req = indexedDB.open("xiaoshuo-reader", 2);
+    const req = indexedDB.open("xiaoshuo-reader", 3);
     req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains("books")) req.result.createObjectStore("books", {keyPath: "id"});
-      if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+      const d = req.result;
+      if (!d.objectStoreNames.contains("books")) d.createObjectStore("books", {keyPath: "id"}); // 旧版单条记录，迁移后清空
+      if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+      if (!d.objectStoreNames.contains("bookMeta")) d.createObjectStore("bookMeta", {keyPath: "id"});
+      if (!d.objectStoreNames.contains("bookContent")) d.createObjectStore("bookContent", {keyPath: "id"});
+      if (!d.objectStoreNames.contains("bookState")) d.createObjectStore("bookState", {keyPath: "id"});
     };
-    req.onsuccess = () => res(req.result);
+    req.onsuccess = async () => {
+      try { await migrateLegacyBooks(req.result); res(req.result); }
+      catch(e) { rej(e); }
+    };
     req.onerror = () => rej(req.error);
   });
   return dbPromise;
 }
-async function idbAll() {
-  const d = await db();
+/* v1.6 及以前：每本书一条大记录。拆成三层后清空旧 store；同一事务完成，
+   失败整体回滚，旧书架不会丢。两边都有时（旧版回退写过）取 lastReadAt 新的一份。 */
+function migrateLegacyBooks(d) {
   return new Promise((res, rej) => {
-    const rq = d.transaction("books").objectStore("books").getAll();
-    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error);
+    const tx = d.transaction(["books", "bookMeta", "bookContent", "bookState"], "readwrite");
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    const legacyReq = tx.objectStore("books").getAll();
+    legacyReq.onsuccess = () => {
+      const legacy = legacyReq.result || [];
+      if (!legacy.length) return;
+      const metaStore = tx.objectStore("bookMeta");
+      const metaReq = metaStore.getAll();
+      metaReq.onsuccess = () => {
+        const existing = new Map((metaReq.result || []).map(m => [m.id, m]));
+        for (const book of legacy) {
+          if (!book || !book.id) continue;
+          const cur = existing.get(book.id);
+          if (cur && (cur._migratedAt || 0) >= (book.lastReadAt || 0) && cur.chapterCount) continue;
+          const {meta, state, content} = splitBookRecords(book);
+          meta._migratedAt = Date.now();
+          metaStore.put(meta);
+          tx.objectStore("bookState").put(state);
+          if (content) tx.objectStore("bookContent").put(content);
+        }
+        tx.objectStore("books").clear();
+      };
+    };
   });
 }
-async function idbPut(book) {
+function idbTx(stores, mode, work) {
+  return db().then(d => new Promise((res, rej) => {
+    const tx = d.transaction(stores, mode);
+    let out;
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    try { out = work(tx); } catch(e) { try { tx.abort(); } catch(_){} rej(e); }
+  }));
+}
+const reqPromise = rq => new Promise((res, rej) => {
+  rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+});
+/* 启动只读元数据 + 状态（都小），正文不进内存 */
+async function idbAll() {
+  const d = await db();
+  const tx = d.transaction(["bookMeta", "bookState"]);
+  const [metas, states] = await Promise.all([
+    reqPromise(tx.objectStore("bookMeta").getAll()),
+    reqPromise(tx.objectStore("bookState").getAll()),
+  ]);
+  const byId = new Map((states || []).map(x => [x.id, x]));
+  return (metas || []).map(m => mergeBookRecord(m, byId.get(m.id)));
+}
+/* 打开书/导出/重分章时才把正文读进内存 */
+async function loadBookContent(book) {
+  if (!book) return false;
+  if (book._contentLoaded && Array.isArray(book.chapters)) return true;
   try {
     const d = await db();
-    await new Promise((res, rej) => {
-      const tx = d.transaction("books", "readwrite");
-      tx.objectStore("books").put(book);
-      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
-    });
+    const rec = await reqPromise(d.transaction("bookContent").objectStore("bookContent").get(book.id));
+    if (!rec || !Array.isArray(rec.chapters)) {
+      if (Array.isArray(book.chapters)) { book._contentLoaded = true; return true; }
+      toast(`《${book.title || "书籍"}》的正文数据不见了，可从备份包重新导入`, 5000);
+      return false;
+    }
+    book.chapters = rec.chapters;
+    book.originalBlob = rec.originalBlob || null;
+    book.chapterCount = rec.chapters.length;
+    book._contentLoaded = true;
+    return true;
+  } catch(e) { reportSaveError(`读取《${book.title || "书籍"}》正文`, e); return false; }
+}
+/* 保存元数据 + 状态；正文只在新书/重分章（_contentDirty 或显式 content:true）时写，
+   阅读中翻页走 idbSaveState，绝不重写整本书。 */
+async function idbPut(book, opts = {}) {
+  try {
+    const {meta, state, content} = splitBookRecords(book);
+    const writeContent = !!content && (opts.content === true || book._contentDirty ||
+      (opts.content !== false && !book._contentLoaded));
+    await idbTx(writeContent ? ["bookMeta", "bookState", "bookContent"] : ["bookMeta", "bookState"],
+      "readwrite", tx => {
+        tx.objectStore("bookMeta").put(meta);
+        tx.objectStore("bookState").put(state);
+        if (writeContent) tx.objectStore("bookContent").put(content);
+      });
+    if (writeContent) { book._contentLoaded = true; book._contentDirty = false; }
+    book.chapterCount = meta.chapterCount;
     return true;
   } catch(e) { reportSaveError(`《${book.title || "书籍"}》`, e); return false; }
 }
+/* 翻页/书签/划线/时长：只写状态小记录 */
+async function idbSaveState(book) {
+  try {
+    const {state} = splitBookRecords(book);
+    await idbTx(["bookState"], "readwrite", tx => tx.objectStore("bookState").put(state));
+    return true;
+  } catch(e) { reportSaveError(`《${book.title || "书籍"}》进度`, e); return false; }
+}
 async function idbDelete(id) {
   try {
-    const d = await db();
-    await new Promise((res, rej) => {
-      const tx = d.transaction("books", "readwrite");
-      tx.objectStore("books").delete(id);
-      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    await idbTx(["books", "bookMeta", "bookContent", "bookState"], "readwrite", tx => {
+      for (const name of ["books", "bookMeta", "bookContent", "bookState"])
+        tx.objectStore(name).delete(id);
     });
     return true;
   } catch(e) { reportSaveError("删除书籍", e); return false; }
 }
 async function idbClear() {
-  const d = await db();
-  return new Promise((res, rej) => {
-    const tx = d.transaction("books", "readwrite");
-    tx.objectStore("books").clear();
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  await idbTx(["books", "bookMeta", "bookContent", "bookState"], "readwrite", tx => {
+    for (const name of ["books", "bookMeta", "bookContent", "bookState"])
+      tx.objectStore(name).clear();
   });
 }
 async function kvGet(key) {
   try {
     const d = await db();
-    return await new Promise((res, rej) => {
-      const rq = d.transaction("kv").objectStore("kv").get(key);
-      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
-    });
+    return await reqPromise(d.transaction("kv").objectStore("kv").get(key));
   } catch(e) { reportSaveError("读取本地数据", e); return undefined; }
 }
 async function kvSet(key, val) {
   try {
-    const d = await db();
-    await new Promise((res, rej) => {
-      const tx = d.transaction("kv", "readwrite");
-      tx.objectStore("kv").put(val, key);
-      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
-    });
+    await idbTx(["kv"], "readwrite", tx => tx.objectStore("kv").put(val, key));
     return true;
   } catch(e) { reportSaveError(key === "avatar" ? "头像" : "本地数据", e); return false; }
 }
@@ -1294,7 +1400,17 @@ async function updateStorageInfo() {
     : persisted === false
       ? "浏览器可能在存储紧张时回收书架，建议定期导出备份"
       : "持久保存状态未知，建议定期导出备份";
-  el.textContent = `存储：${usageTxt} · ${persistTxt}。`;
+  let shelfTxt = "";
+  try {
+    const d = await db();
+    const tx = d.transaction(["bookMeta", "bookContent"]);
+    const [metaN, contentN] = await Promise.all([
+      reqPromise(tx.objectStore("bookMeta").count()),
+      reqPromise(tx.objectStore("bookContent").count()),
+    ]);
+    shelfTxt = `书架 ${metaN} 本（正文 ${contentN} 份，打开书时才加载，启动只读目录与进度） · `;
+  } catch(e) {}
+  el.textContent = `存储：${shelfTxt}${usageTxt} · ${persistTxt}。`;
 }
 async function hashBlob(blob) {
   const buf = await blob.arrayBuffer();
@@ -1521,11 +1637,11 @@ function renderShelf() {
   const recent = [...activeBooks()].filter(b => b.lastReadAt).sort((a, b) => b.lastReadAt - a.lastReadAt)[0];
   const banner = $("#continue-banner");
   if (recent && !q && shelfFilter.type === "all") {
-    const ch = recent.chapters[recent.progress?.chapter || 0];
+    const chTitle = recent.chapterTitle || "";
     banner.innerHTML = `<div class="cb-cover">${coverHTML(recent)}</div>
       <div class="cb-info"><div class="cb-label">继续阅读</div>
       <div class="cb-title">${esc(recent.title)}</div>
-      <div class="cb-meta">${esc(ch ? ch.title : "")} · 已读 ${bookPercent(recent).toFixed(0)}%</div>
+      <div class="cb-meta">${esc(chTitle)}${chTitle ? " · " : ""}已读 ${bookPercent(recent).toFixed(0)}%</div>
       <div class="cb-progress"><i style="width:${bookPercent(recent)}%"></i></div></div>
       <button class="btn primary" aria-label="继续阅读《${esc(recent.title)}》">继续读<span class="ico">${icon("chevron-right")}</span></button>`;
     banner.classList.remove("hidden");
@@ -1545,7 +1661,7 @@ function renderShelf() {
         ${bookPercent(b) > 0 ? `<div class="cover-progress"><i style="width:${bookPercent(b)}%"></i></div>` : ""}
       </div>
       <div class="book-name">${esc(b.title)}</div>
-      <div class="book-meta">${b.author ? esc(b.author) : b.chapters.length + "章"}${bookPercent(b) > 0 ? " · 已读 " + bookPercent(b).toFixed(0) + "%" : " · " + fmtChars(b.totalChars)}${b.group && shelfFilter.type !== "group" ? " · " + esc(b.group) : ""}</div>
+      <div class="book-meta">${b.author ? esc(b.author) : (b.chapterCount || b.chapters?.length || 0) + "章"}${bookPercent(b) > 0 ? " · 已读 " + bookPercent(b).toFixed(0) + "%" : " · " + fmtChars(b.totalChars)}${b.group && shelfFilter.type !== "group" ? " · " + esc(b.group) : ""}</div>
       ${inTrash
         ? `<div class="book-meta">还剩 ${daysLeft} 天自动彻底删除</div>
            <div class="trash-actions">
@@ -1586,6 +1702,58 @@ function renderShelf() {
 async function reloadBooks() { books = await idbAll(); await loadAvatar(); renderShelf(); }
 
 /* ================= 弹窗 ================= */
+/* 背景滚动锁：任一弹窗/抽屉/设置面板/图片放大打开时锁住背景页，
+   滑动只发生在窗口内部；关闭后恢复打开前的滚动位置。
+   body 用 position:fixed 锁（iOS/Via 上 overflow:hidden 锁不住触摸滚动），
+   配合 CSS overscroll-behavior:contain + 触摸/滚轮边界拦截三重防穿透。 */
+let _overlayLockY = null;
+function overlayIsOpen() {
+  return !!document.querySelector("#modal-root .modal-wrap, .img-zoom-wrap")
+    || $("#drawer")?.classList.contains("on")
+    || $("#settings-sheet")?.classList.contains("on");
+}
+function syncOverlayLock() {
+  const open = overlayIsOpen();
+  if (open && _overlayLockY === null) {
+    _overlayLockY = window.scrollY || document.documentElement.scrollTop || 0;
+    const b = document.body;
+    b.classList.add("overlay-lock");
+    b.style.position = "fixed";
+    b.style.top = (-_overlayLockY) + "px";
+    b.style.left = "0"; b.style.right = "0"; b.style.width = "100%";
+  } else if (!open && _overlayLockY !== null) {
+    const y = _overlayLockY; _overlayLockY = null;
+    const b = document.body;
+    b.classList.remove("overlay-lock");
+    b.style.position = ""; b.style.top = ""; b.style.left = ""; b.style.right = ""; b.style.width = "";
+    window.scrollTo(0, y); // 恢复打开弹窗前的位置
+  }
+}
+/* 窗口内可滚动容器；滑到顶/底再继续滑就拦下，不让背景跟着动 */
+function overlayScroller(target) {
+  return target.closest?.(".modal, .drawer-list, .sheet") || null;
+}
+document.addEventListener("touchmove", e => {
+  if (!overlayIsOpen()) return;
+  const sc = overlayScroller(e.target);
+  if (!sc) { e.preventDefault(); return; } // 蒙层/窗口非滚动区：整页不许动
+  const t = e.touches[0];
+  if (sc._lastTouchY == null) { sc._lastTouchY = t.clientY; return; }
+  const dy = t.clientY - sc._lastTouchY;
+  sc._lastTouchY = t.clientY;
+  const atTop = sc.scrollTop <= 0, atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+  if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+}, {passive: false});
+document.addEventListener("touchend", () => {
+  document.querySelectorAll(".modal,.drawer-list,.sheet").forEach(el => el._lastTouchY = null);
+}, {passive: true});
+document.addEventListener("wheel", e => {
+  if (!overlayIsOpen()) return;
+  const sc = overlayScroller(e.target);
+  if (!sc) { e.preventDefault(); return; }
+  const atTop = sc.scrollTop <= 0, atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+  if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) e.preventDefault();
+}, {passive: false});
 let _modalReturnFocus = null;
 function showModal(html) {
   _modalReturnFocus = document.activeElement;
@@ -1595,6 +1763,7 @@ function showModal(html) {
   const title = modal.querySelector("h3");
   if (title) modal.setAttribute("aria-label", title.textContent.trim());
   wrap.addEventListener("click", e => { if (e.target === wrap) closeModal(); });
+  syncOverlayLock();
   // 焦点进弹窗、Tab 在弹窗内循环（键盘/读屏顺序不乱跑）
   wrap.addEventListener("keydown", e => {
     if (e.key === "Escape") { e.stopPropagation(); closeModal(); return; }
@@ -1614,6 +1783,7 @@ function showModal(html) {
 }
 function closeModal() {
   $("#modal-root").innerHTML = "";
+  syncOverlayLock();
   if (_modalReturnFocus && document.contains(_modalReturnFocus)) _modalReturnFocus.focus?.();
   _modalReturnFocus = null;
 }
@@ -1897,9 +2067,10 @@ function notesMarkdown(book) {
   }
   return lines.join("\n");
 }
-function exportNotes(list) {
+async function exportNotes(list) {
   const withNotes = list.filter(b => (b.highlights || []).length || (b.bookmarks || []).length);
   if (!withNotes.length) { toast("还没有划线笔记可导出"); return; }
+  for (const b of withNotes) await loadBookContent(b); // 章节标题在正文层，导出时才加载
   const text = withNotes.length === 1
     ? notesMarkdown(withNotes[0])
     : "# 划线笔记\n\n" + withNotes.map(notesMarkdown).join("\n---\n\n");
@@ -2023,6 +2194,7 @@ async function parseTxtFile(file, ruleId, onProgress) {
   return {title, author, chapters};
 }
 async function applyTxtRule(book, ruleId) {
+  if (!await loadBookContent(book)) return false;
   if (!book.originalBlob) { toast("没有原文件，无法重新识别"); return false; }
   loading(true, "重新识别章节…");
   try {
@@ -2036,7 +2208,8 @@ async function applyTxtRule(book, ruleId) {
     book.progress = progressFromPercent(book, pct);
     const {moved, orphaned} = reanchorNotes(book);
     invalidateChapterCache();
-    const ok = await idbPut(book);
+    book._contentDirty = true; // 章节变了，正文层要重写
+    const ok = await idbPut(book, {content: true});
     loading(false);
     if (ok) toast(`识别完成：共 ${book.chapters.length} 章${moved ? `，${moved} 条划线已按原文重新定位` : ""}${orphaned ? `，${orphaned} 条找不到原文已标失效` : ""}`, 4200);
     renderShelf();
@@ -2047,6 +2220,7 @@ async function applyTxtRule(book, ruleId) {
 async function reparseTxt(book) { return applyTxtRule(book, book.txtRule || "standard"); }
 /* 目录规则选择：先预览每套规则切出多少章，选了才重分章 */
 async function openTxtRulePicker(book) {
+  if (!await loadBookContent(book)) return;
   if (!book.originalBlob) { toast("没有原文件，无法换规则"); return; }
   loading(true, "预览目录规则…"); await tick();
   let counts = {};
@@ -2071,7 +2245,8 @@ async function openTxtRulePicker(book) {
   });
 }
 /* 替换净化管理：预设开关 + 自定义规则（全局/单本书），只改显示 */
-function openReplaceManager(book) {
+async function openReplaceManager(book) {
+  if (book) await loadBookContent(book); // 净化后重锚划线需要正文
   const render = () => {
     const customRows = [
       ...globalReplace.custom.map((r, i) => ({r, scope: "global", i})),
@@ -2410,6 +2585,7 @@ async function exportBackup(list) {
       zip.file("avatar.png", bytes);
     }
     for (const b of list) {
+      await loadBookContent(b); // 原文件在正文层，导出时逐本加载，备份格式不变
       const fname = `books/${b.hash}.${b.format}`;
       if (b.originalBlob) zip.file(fname, b.originalBlob);
       meta.books.push({
@@ -2586,6 +2762,7 @@ async function importBackupFile(file) {
             if (exportedAt >= (existing.trashedAt || 0)) existing.trashedAt = (typeof m.trashedAt === "number" && m.trashedAt > 0) ? m.trashedAt : (exportedAt > (existing.addedAt || 0) ? 0 : existing.trashedAt || 0);
             const ruleIds = new Set((existing.replaceRules || []).map(r => r.id));
             existing.replaceRules = [...(existing.replaceRules || []), ...(m.replaceRules || []).filter(r => !ruleIds.has(r.id))];
+            await loadBookContent(existing); // 合并进来的划线要按正文重锚
             reanchorNotes(existing);
             if (!await idbPut(existing)) throw new Error("保存失败");
             updated++;
@@ -2888,8 +3065,9 @@ function saveProgressThrottled() { clearTimeout(saveTimer); saveTimer = setTimeo
 function saveProgress() {
   if (!R) return;
   R.book.progress = {chapter: R.chapter, para: R.anchorPara, percent: percentAt(R.book, R.chapter, R.anchorPara)};
+  R.book.chapterTitle = R.book.chapters[R.chapter]?.title || "";
   R.book.lastReadAt = Date.now();
-  idbPut(R.book);
+  idbSaveState(R.book);
 }
 function gotoChapter(chIdx, paraIdx) {
   if (!R) return;
@@ -2898,8 +3076,9 @@ function gotoChapter(chIdx, paraIdx) {
   R.chapter = chIdx; R.page = 0; R.anchorPara = paraIdx || 0;
   renderReader(paraIdx || 0);
 }
-function openBook(id) {
+async function openBook(id) {
   const book = bookById(id); if (!book || book.trashedAt) return;
+  if (!await loadBookContent(book)) return; // 正文打开时才从 IndexedDB 读进内存
   current = book;
   R = {book, chapter: book.progress?.chapter || 0, page: 0, totalPages: 1,
        anchorPara: book.progress?.para || 0, animating: false, lastInteract: Date.now()};
@@ -3306,7 +3485,7 @@ function openDrawer(tab) {
   $("#drawer-meta").textContent = `${R.book.author ? R.book.author + " · " : ""}共${R.book.chapters.length}章 · ${fmtChars(R.book.totalChars)} · 已读${percentAt(R.book, R.chapter, R.anchorPara).toFixed(1)}% · 阅读${fmtDuration(R.book.readSeconds || 0)}`;
   $$("#drawer .tab").forEach(t => t.classList.toggle("on", t.dataset.tab === drawerTab));
   renderDrawerList();
-  $("#scrim").classList.add("on"); $("#drawer").classList.add("on");
+  $("#scrim").classList.add("on"); $("#drawer").classList.add("on"); syncOverlayLock();
   if (drawerTab === "toc") {
     const list = $("#drawer-list");
     const rowH = 50;
@@ -3376,7 +3555,7 @@ function renderDrawerList() {
     list.querySelectorAll("[data-del-bm]").forEach(b => b.onclick = async () => {
       recordDeletedNote(R.book, b.dataset.delBm);
       R.book.bookmarks = R.book.bookmarks.filter(x => x.id !== b.dataset.delBm);
-      await idbPut(R.book); renderDrawerList(); updateReaderChrome(); haptic("danger"); toast("书签已删除");
+      await idbSaveState(R.book); renderDrawerList(); updateReaderChrome(); haptic("danger"); toast("书签已删除");
     });
   } else {
     const items = [...R.book.highlights].sort((a, b) => a.chapter - b.chapter || a.para - b.para || a.start - b.start);
@@ -3397,15 +3576,21 @@ function renderDrawerList() {
     list.querySelectorAll("[data-del-hl]").forEach(b => b.onclick = async () => {
       recordDeletedNote(R.book, b.dataset.delHl);
       R.book.highlights = R.book.highlights.filter(x => x.id !== b.dataset.delHl);
-      await idbPut(R.book); renderDrawerList(); renderReader(R.anchorPara); haptic("danger"); toast("划线已删除");
+      await idbSaveState(R.book); renderDrawerList(); renderReader(R.anchorPara); haptic("danger"); toast("划线已删除");
     });
   }
+}
+function openSettings() {
+  $("#scrim").classList.add("on");
+  $("#settings-sheet").classList.add("on");
+  syncSettingsUI(); syncOverlayLock();
 }
 function closePanels() {
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
   hideSelPop();
+  syncOverlayLock();
 }
 async function toggleBookmark(quick) {
   if (!R) return;
@@ -3413,10 +3598,10 @@ async function toggleBookmark(quick) {
   if (idx >= 0) {
     const [removed] = R.book.bookmarks.splice(idx, 1);
     recordDeletedNote(R.book, removed.id);
-    await idbPut(R.book); updateReaderChrome(); haptic("bookmarkOff");
+    await idbSaveState(R.book); updateReaderChrome(); haptic("bookmarkOff");
     toastUndo("书签已取消", async () => {
       R.book.deletedNoteIds = (R.book.deletedNoteIds || []).filter(x => x !== removed.id);
-      R.book.bookmarks.push(removed); await idbPut(R.book); updateReaderChrome(); toast("书签已恢复");
+      R.book.bookmarks.push(removed); await idbSaveState(R.book); updateReaderChrome(); toast("书签已恢复");
     });
     return;
   }
@@ -3429,11 +3614,11 @@ async function toggleBookmark(quick) {
   }
   const bm = {id: uid(), chapter: R.chapter, para: R.anchorPara, quote, note, createdAt: Date.now()};
   R.book.bookmarks.push(bm);
-  await idbPut(R.book); updateReaderChrome();
+  await idbSaveState(R.book); updateReaderChrome();
   haptic("bookmark");
   toastUndo("书签已添加", async () => {
     R.book.bookmarks = R.book.bookmarks.filter(b => b.id !== bm.id);
-    await idbPut(R.book); updateReaderChrome(); toast("书签已取消");
+    await idbSaveState(R.book); updateReaderChrome(); toast("书签已取消");
   });
 }
 
@@ -3456,7 +3641,7 @@ function openHighlightPop(hlId, x, y) {
   pop.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px";
   pop.style.top = Math.max(84, y - 14) + "px";
   $$("[data-hl-recolor]").forEach(b => b.onclick = async () => {
-    h.color = b.dataset.hlRecolor; await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara); toast("划线颜色已换");
+    h.color = b.dataset.hlRecolor; await idbSaveState(R.book); hideSelPop(); renderReader(R.anchorPara); toast("划线颜色已换");
   });
   $("#hl-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(h.quote); toast("已复制"); } catch(e) { toast("复制失败"); }
@@ -3466,15 +3651,15 @@ function openHighlightPop(hlId, x, y) {
     hideSelPop();
     const note = await promptModal("写想法", h.quote.slice(0, 120), h.note || "", "写下你的想法…");
     if (note === null) return;
-    h.note = note; await idbPut(R.book); renderReader(R.anchorPara); toast("想法已保存");
+    h.note = note; await idbSaveState(R.book); renderReader(R.anchorPara); toast("想法已保存");
   };
   $("#hl-delete").onclick = async () => {
     recordDeletedNote(R.book, h.id);
     R.book.highlights = R.book.highlights.filter(v => v.id !== h.id);
-    await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara); haptic("danger");
+    await idbSaveState(R.book); hideSelPop(); renderReader(R.anchorPara); haptic("danger");
     toastUndo("划线已删除", async () => {
       R.book.deletedNoteIds = (R.book.deletedNoteIds || []).filter(x => x !== h.id);
-      R.book.highlights.push(h); await idbPut(R.book); renderReader(R.anchorPara); toast("划线已恢复");
+      R.book.highlights.push(h); await idbSaveState(R.book); renderReader(R.anchorPara); toast("划线已恢复");
     });
   };
 }
@@ -3506,7 +3691,7 @@ async function addHighlight(color, note) {
   if (!pendingSelection || !R) return;
   const h = {id: uid(), ...pendingSelection, color, note: note || "", createdAt: Date.now()};
   R.book.highlights.push(h);
-  await idbPut(R.book);
+  await idbSaveState(R.book);
   window.getSelection()?.removeAllRanges();
   hideSelPop(); pendingSelection = null;
   renderReader(R.anchorPara);
@@ -3659,7 +3844,7 @@ function startReadTimer() {
     if (now - (R.lastInteract || 0) > 5 * 60 * 1000 && !autoRead.on) return; // 长时间无操作不计
     R.book.readSeconds = (R.book.readSeconds || 0) + delta;
     addReadSeconds(delta);
-    if (Math.round(now / 1000) % 15 === 0) { idbPut(R.book); updateStatusLine(); }
+    if (Math.round(now / 1000) % 15 === 0) { idbSaveState(R.book); updateStatusLine(); }
   }, 5000);
 }
 function stopReadTimer() { clearInterval(readTimer); readTimer = null; }
@@ -3984,7 +4169,7 @@ function bindEvents() {
   $("#mine-import-backup").onclick = () => $("#file-backup").click();
   const mineNotes = $("#mine-export-notes");
   if (mineNotes) mineNotes.onclick = () => exportNotes(activeBooks());
-  $("#mine-settings").onclick = () => { $("#scrim").classList.add("on"); $("#settings-sheet").classList.add("on"); syncSettingsUI(); };
+  $("#mine-settings").onclick = openSettings;
   const installBtn = $("#btn-install-app");
   if (installBtn) installBtn.onclick = async () => {
     if (!deferredInstallPrompt) { updateInstallInfo(); return; }
@@ -4034,7 +4219,7 @@ function bindEvents() {
   });
   $("#btn-toc").onclick = () => openDrawer("toc");
   $("#btn-night").onclick = toggleNight;
-  $("#btn-settings").onclick = () => { $("#scrim").classList.add("on"); $("#settings-sheet").classList.add("on"); syncSettingsUI(); };
+  $("#btn-settings").onclick = openSettings;
   const side = { "side-toc": () => openDrawer("toc"), "side-bookmark": () => toggleBookmark(false),
     "side-settings": () => $("#btn-settings").click(), "side-night": toggleNight,
     "side-search": searchInBook, "side-full": toggleFullscreen };
@@ -4077,8 +4262,9 @@ function bindEvents() {
       const wrap = document.createElement("div");
       wrap.className = "img-zoom-wrap";
       wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}">`;
-      wrap.onclick = () => wrap.remove();
+      wrap.onclick = () => { wrap.remove(); syncOverlayLock(); };
       document.body.appendChild(wrap);
+      syncOverlayLock();
       haptic("light");
     }
   });
