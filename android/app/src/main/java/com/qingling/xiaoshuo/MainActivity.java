@@ -1,0 +1,393 @@
+package com.qingling.xiaoshuo;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Thin WebView shell for the xiaoshuo reader.
+ * Web content hot-updates from GitHub Pages on every launch;
+ * the shell itself self-updates from GitHub Releases (tag app-vX.Y.Z).
+ */
+public class MainActivity extends Activity {
+    private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
+    private static final String RELEASE_API =
+            "https://api.github.com/repos/qingling231011/xiaoshuo/releases/latest";
+    private static final int REQ_FILE = 1001;
+    private static final long UPDATE_THROTTLE_MS = 24L * 60 * 60 * 1000;
+
+    private WebView webView;
+    private ValueCallback<Uri[]> fileCallback;
+    private boolean fallbackShown = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        applyImmersive();
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#0a84ff"));
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.0");
+        WebView.setWebContentsDebuggingEnabled(false);
+
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "选择书籍文件"), REQ_FILE);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (url.startsWith("https://qingling231011.github.io/")) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) { }
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                injectDownloadHook();
+                applyImmersive();
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                                        WebResourceError error) {
+                if (request.isForMainFrame() && !fallbackShown) {
+                    fallbackShown = true;
+                    String html = "<!doctype html><html lang=zh><meta charset=utf-8>"
+                            + "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                            + "<body style='font-family:sans-serif;background:#f4f8fc;color:#123;"
+                            + "display:flex;flex-direction:column;align-items:center;justify-content:center;"
+                            + "height:100vh;margin:0;text-align:center'>"
+                            + "<h2>小说阅读器</h2><p>网络没连上，书架暂时打不开。<br>连上网后点重试。</p>"
+                            + "<button style='font-size:18px;padding:12px 36px;border:0;border-radius:999px;"
+                            + "background:#0a84ff;color:#fff' onclick=\"location.href='" + HOME_URL + "'\">重试</button>"
+                            + "</body></html>";
+                    view.loadDataWithBaseURL(HOME_URL, html, "text/html", "utf-8", null);
+                }
+            }
+        });
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                        String mimeType, long contentLength) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    toast("无法下载：" + url);
+                }
+            }
+        });
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl(HOME_URL);
+        }
+        maybeCheckUpdate(false);
+    }
+
+    private void applyImmersive() {
+        Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            w.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersive();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    result = new Uri[n];
+                    for (int i = 0; i < n; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) webView.saveState(outState);
+    }
+
+    private void toast(String msg) {
+        runOnUiThread(() -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
+    }
+
+    /** Intercept blob: anchor downloads (backup zip / notes export) -> native save. */
+    private void injectDownloadHook() {
+        String js = "(function(){if(window.__xsHook)return;window.__xsHook=1;"
+                + "document.addEventListener('click',function(e){"
+                + "var a=e.target.closest&&e.target.closest('a[download]');"
+                + "if(!a||!a.href||a.href.indexOf('blob:')!==0)return;"
+                + "e.preventDefault();e.stopPropagation();"
+                + "var name=a.getAttribute('download')||'download';"
+                + "fetch(a.href).then(function(r){return r.blob()}).then(function(b){"
+                + "var fr=new FileReader();fr.onload=function(){"
+                + "var s=String(fr.result);var i=s.indexOf(',');"
+                + "AndroidBridge.saveBase64(name,b.type||'application/octet-stream',s.slice(i+1));};"
+                + "fr.readAsDataURL(b);}).catch(function(err){AndroidBridge.toast('导出失败：'+err)});"
+                + "},true);})();";
+        webView.evaluateJavascript(js, null);
+    }
+
+    public class Bridge {
+        @JavascriptInterface
+        public void toast(String msg) { MainActivity.this.toast(msg); }
+
+        @JavascriptInterface
+        public String appVersion() { return "1.0.0"; }
+
+        @JavascriptInterface
+        public void checkUpdate() { maybeCheckUpdate(true); }
+
+        @JavascriptInterface
+        public void saveBase64(String name, String mime, String base64) {
+            new Thread(() -> {
+                try {
+                    byte[] data = Base64.decode(base64, Base64.DEFAULT);
+                    String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        ContentValues v = new ContentValues();
+                        v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                        v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        if (uri == null) throw new Exception("MediaStore insert failed");
+                        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                            out.write(data);
+                        }
+                    } else {
+                        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
+                            toast("请先允许存储权限，再重新导出");
+                            return;
+                        }
+                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        try (OutputStream out = new FileOutputStream(new File(dir, safe))) {
+                            out.write(data);
+                        }
+                    }
+                    toast("已保存到下载文件夹：" + safe);
+                } catch (Exception e) {
+                    toast("保存失败：" + e.getMessage());
+                }
+            }).start();
+        }
+    }
+
+    // ---------- shell self-update via GitHub Releases ----------
+    private void maybeCheckUpdate(boolean manual) {
+        SharedPreferences prefs = getSharedPreferences("shell", MODE_PRIVATE);
+        long last = prefs.getLong("lastUpdateCheck", 0);
+        if (!manual && System.currentTimeMillis() - last < UPDATE_THROTTLE_MS) return;
+        prefs.edit().putLong("lastUpdateCheck", System.currentTimeMillis()).apply();
+        new Thread(() -> {
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.0");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                if (conn.getResponseCode() != 200) {
+                    if (manual) toast("检测更新失败（" + conn.getResponseCode() + "）");
+                    return;
+                }
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader r = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = r.readLine()) != null) sb.append(line);
+                }
+                JSONObject rel = new JSONObject(sb.toString());
+                String tag = rel.optString("tag_name", "");
+                String remote = tag.startsWith("app-v") ? tag.substring(5) : null;
+                if (remote == null) {
+                    if (manual) toast("已是最新版本");
+                    return;
+                }
+                String apkUrl = null;
+                JSONArray assets = rel.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.getJSONObject(i);
+                        if (a.optString("name", "").endsWith(".apk")) {
+                            apkUrl = a.optString("browser_download_url", null);
+                            break;
+                        }
+                    }
+                }
+                if (apkUrl != null && compareVersions(remote, "1.0.0") > 0) {
+                    final String url = apkUrl;
+                    runOnUiThread(() -> new AlertDialog.Builder(this)
+                            .setTitle("发现新版应用 v" + remote)
+                            .setMessage("下载后会拉起安装，书架数据不会丢。")
+                            .setPositiveButton("下载安装", (d, w) -> downloadAndInstall(url))
+                            .setNegativeButton("以后再说", null)
+                            .show());
+                } else if (manual) {
+                    toast("已是最新版本");
+                }
+            } catch (Exception e) {
+                if (manual) toast("检测更新失败：" + e.getMessage());
+            }
+        }).start();
+    }
+
+    private int compareVersions(String a, String b) {
+        String[] pa = a.split("\\."), pb = b.split("\\.");
+        for (int i = 0; i < Math.max(pa.length, pb.length); i++) {
+            int va = i < pa.length ? parseInt(pa[i]) : 0;
+            int vb = i < pb.length ? parseInt(pb[i]) : 0;
+            if (va != vb) return Integer.compare(va, vb);
+        }
+        return 0;
+    }
+
+    private int parseInt(String s) {
+        try { return Integer.parseInt(s.replaceAll("[^0-9].*$", "")); }
+        catch (Exception e) { return 0; }
+    }
+
+    private void downloadAndInstall(String url) {
+        toast("正在下载新版…");
+        new Thread(() -> {
+            try {
+                File dir = new File(getCacheDir(), "updates");
+                if (!dir.exists()) dir.mkdirs();
+                File apk = new File(dir, "xiaoshuo-update.apk");
+                HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.0");
+                conn.setInstanceFollowRedirects(true);
+                try (InputStream in = conn.getInputStream();
+                     OutputStream out = new FileOutputStream(apk)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+                runOnUiThread(() -> installApk(apk));
+            } catch (Exception e) {
+                toast("下载失败：" + e.getMessage());
+            }
+        }).start();
+    }
+
+    private void installApk(File apk) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            toast("请先允许本应用安装未知应用，然后重新检测更新");
+            Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(settings);
+            return;
+        }
+        Uri uri = Uri.parse("content://com.qingling.xiaoshuo.apkprovider/" + apk.getName());
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+    }
+}

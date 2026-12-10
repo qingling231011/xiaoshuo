@@ -1,0 +1,28 @@
+# 小说阅读器 · 安卓壳（青灵）
+
+薄 WebView 壳，解决 Via / vivo 浏览器全屏强制横屏、无法装 PWA 的问题。
+
+- 包名 `com.qingling.xiaoshuo`，应用名「小说阅读器」，竖屏锁定 + 沉浸式全屏（状态栏/导航栏隐藏，边缘滑动临时唤出）。
+- 打开即加载 https://qingling231011.github.io/xiaoshuo/ ，**网页内容每次启动从 GitHub Pages 热更新**，推新版网页不用重装 App。
+- 书架数据（IndexedDB）存在 App 自己的空间，与浏览器分开；首次使用用整库备份 zip 导入。
+- 导入书籍：系统文件选择器（多选）；导出备份/笔记：拦截 blob 下载，经 `AndroidBridge.saveBase64` 保存到「下载」文件夹。
+- 震动、文件导入、本地存储均已开权限。
+
+## 壳自更新
+
+启动时每天最多检测一次 GitHub Releases 最新版（tag 形如 `app-v1.0.1`），有新版弹窗 → App 内下载 APK → 拉起系统安装（需用户确认，安卓规定不能静默安装）。网页也可调用 `AndroidBridge.checkUpdate()` 手动检测，`AndroidBridge.appVersion()` 返回壳版本。
+
+发新版壳：改 `build.sh` 的 `VERSION_NAME/VERSION_CODE`（或环境变量传入）重新打包，把 APK 传到仓库 Releases，tag 用 `app-v<版本号>`。签名必须用同一把钥匙才能覆盖安装且不丢数据。
+
+## 构建
+
+无 Gradle，手动流水线（aapt2 → javac → d8 → zipalign → apksigner）：
+
+```bash
+./build.sh            # 产物 dist/xiaoshuo-app-v1.0.0.apk
+VERSION_NAME=1.0.1 VERSION_CODE=2 ./build.sh
+```
+
+工具链在 `~/workspace/android-toolchain/`（JDK 17 Temurin + Android build-tools 34.0.0 + platform android-34，用户空间安装，无 sudo）。sdkmanager 因代理鉴权不可用，SDK 包为 dl.google.com 官方 zip 直下解压。
+
+签名钥匙 `signing/xiaoshuo.keystore` 与密码 `signing/signing.properties` **不进 git**（已在 .gitignore），务必单独备份——丢了就无法覆盖升级已装的 App。
