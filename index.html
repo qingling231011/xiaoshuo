@@ -2606,6 +2606,112 @@ body.night .sheet-grip{background:rgba(200,232,255,.65)}
 .sheet h3.sheet-title{margin:0 44px 10px 4px;font-size:17px}
 #more-sheet .menu-list{display:flex;flex-direction:column;gap:6px}
 @media(min-width:900px){.sheet{max-height:min(72dvh,640px)}}
+
+/* ================= v2.1.3 交互收敛（泰英批准审计 1-6） =================
+   手机端设置/更多 sheet 去掉 ×（抓杠下拉/点遮罩/返回键关闭已够，
+   × 与抓杠重复），桌面端保留 ×（鼠标拖抓杠不顺手）；全屏转正同手机。
+   从「我的」打开阅读设置隐藏只在阅读中才有意义的项（亮度/阅读
+   宽度/自动阅读速度/页脚说明），字体/背景/翻页/震动等通用项保留。 */
+@media(max-width:899px){
+  #settings-close,#more-close{display:none!important}
+  .sheet h3.sheet-title{margin-right:4px}
+}
+body.fs-rotated #settings-close,body.fs-rotated #more-close{display:none!important}
+#settings-sheet.from-mine .reading-only-row{display:none!important}
+
+/* v2.1.3 追加（泰英）：阅读菜单唤出时控制按钮依次轻微弹出落位
+   （spring pop + stagger），按下液态玻璃按压反馈、松开回弹；
+   设置/目录/更多 sheet 与抽屉顺滑弹出衔接。克制苹果式：只
+   transform/opacity，不新增 backdrop blur、不换玻璃材质，按钮
+   动画期间照常可点，不拖慢打开；fill 用 backwards（落位后不
+   占 transform，按压缩放照常生效）。 */
+@keyframes reader-btn-pop{
+  0%{opacity:0;transform:translateY(12px) scale(.80)}
+  55%{opacity:1;transform:translateY(-2px) scale(1.07)}
+  78%{transform:translateY(1px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes reader-fade-up{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}}
+#reader.bars-on .bar-btn,#reader.bars-on .ch-btn{
+  animation:reader-btn-pop .42s cubic-bezier(.34,1.42,.64,1) backwards!important}
+#reader.bars-on #btn-back{animation-delay:0ms!important}
+#reader.bars-on #btn-bookmark{animation-delay:55ms!important}
+#reader.bars-on #btn-prev-ch{animation-delay:70ms!important}
+#reader.bars-on #btn-next-ch{animation-delay:120ms!important}
+#reader.bars-on .bar-bottom-in .bar-btn:nth-child(1){animation-delay:90ms!important}
+#reader.bars-on .bar-bottom-in .bar-btn:nth-child(2){animation-delay:140ms!important}
+#reader.bars-on .bar-bottom-in .bar-btn:nth-child(3){animation-delay:190ms!important}
+#reader.bars-on .bar-bottom-in .bar-btn:nth-child(4){animation-delay:240ms!important}
+#reader.bars-on .bar-title,#reader.bars-on .progress-row{
+  animation:reader-fade-up .36s cubic-bezier(.22,1,.36,1) backwards!important}
+#reader.bars-on .progress-row{animation-delay:45ms!important}
+/* 桌面侧工具/返回/切章：进阅读页依次弹出（display 切换自动重播） */
+#reader:not(.hidden) .side-tools button{
+  animation:reader-btn-pop .42s cubic-bezier(.34,1.42,.64,1) backwards!important}
+#reader:not(.hidden) .side-tools button:nth-child(1){animation-delay:60ms!important}
+#reader:not(.hidden) .side-tools button:nth-child(2){animation-delay:110ms!important}
+#reader:not(.hidden) .side-tools button:nth-child(3){animation-delay:160ms!important}
+#reader:not(.hidden) .side-tools button:nth-child(4){animation-delay:210ms!important}
+#reader:not(.hidden) .side-tools button:nth-child(5){animation-delay:260ms!important}
+#reader:not(.hidden) .side-tools button:nth-child(6){animation-delay:310ms!important}
+#reader:not(.hidden) .reader-back,#reader:not(.hidden) .ch-nav-top{
+  animation:reader-fade-up .36s cubic-bezier(.22,1,.36,1) backwards!important}
+/* 按压反馈：轻微缩放下沉 + 主题色高亮 + 内高光，松开弹簧回弹 */
+#reader .bar-btn,#reader .ch-btn,.side-tools button,.reader-back,.ch-nav-top{
+  transition:transform .20s cubic-bezier(.34,1.56,.64,1),background-color .16s ease,color .16s ease!important}
+#reader .bar-btn:active,#reader .ch-btn:active,.side-tools button:active,
+.reader-back:active,.ch-nav-top:active,
+#reader .bar-btn.is-pressed,#reader .ch-btn.is-pressed,.side-tools button.is-pressed,
+.reader-back.is-pressed,.ch-nav-top.is-pressed{
+  transform:scale(.90) translateY(1px);
+  background-color:rgba(var(--accent-rgb),.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(var(--accent-rgb),.35)!important}
+body.night #reader .bar-btn:active,body.night #reader .ch-btn:active,
+body.night .side-tools button:active,body.night .reader-back:active,
+body.night .ch-nav-top:active,body.night #reader .bar-btn.is-pressed,
+body.night #reader .ch-btn.is-pressed,body.night .side-tools button.is-pressed,
+body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
+  background-color:rgba(var(--accent2-rgb),.30)!important}
+/* 桌面 hover：轻微放大抬起，不夸张 */
+@media(hover:hover) and (pointer:fine){
+  #reader .bar-btn:hover,#reader .ch-btn:hover,.side-tools button:hover,
+  .reader-back:hover,.ch-nav-top:hover{
+    transform:scale(1.06) translateY(-1px);
+    background-color:rgba(var(--accent-rgb),.14)}
+  #reader .bar-btn:active,#reader .ch-btn:active,.side-tools button:active,
+  .reader-back:active,.ch-nav-top:active,#reader .bar-btn.is-pressed,
+  #reader .ch-btn.is-pressed,.side-tools button.is-pressed,
+  .reader-back.is-pressed,.ch-nav-top.is-pressed{transform:scale(.92) translateY(1px)}
+}
+/* sheet/抽屉/菜单条弹出衔接：原弹簧位移 + 极轻微缩放落位，原点
+   贴各自边缘。手机端 v2.0.6 抗重影把 transition 全关了（sheet/
+   抽屉/菜单条其实瞬时开），这里只给这三类 transform 过渡开
+   白名单（泰英本次明确要顺滑弹出），玻璃材质恒定不变、只走
+   合成层 transform；拖拽中 .sheet.dragging 仍无过渡跟手。 */
+.read-bar{transition:transform .42s var(--spring),visibility 0s 0s!important}
+#reader:not(.bars-on) .read-bar{transition:transform .42s var(--spring),visibility 0s .42s!important}
+.sheet{transition:transform .46s var(--spring)!important}
+.drawer{transition:transform .44s var(--spring)!important}
+.sheet.dragging{transition:none!important}
+.sheet{transform:translateY(115%) scale(.985);transform-origin:50% 100%}
+.sheet.on{transform:translateY(0) scale(1)}
+.drawer{transform:translateX(-108%) scale(.99);transform-origin:0 50%}
+.drawer.on{transform:translateX(0) scale(1)}
+@media (prefers-reduced-motion:reduce){
+  #reader.bars-on .bar-btn,#reader.bars-on .ch-btn,
+  #reader.bars-on .bar-title,#reader.bars-on .progress-row,
+  #reader:not(.hidden) .side-tools button,
+  #reader:not(.hidden) .reader-back,#reader:not(.hidden) .ch-nav-top{animation:none!important}
+  #reader .bar-btn,#reader .ch-btn,.side-tools button,.reader-back,.ch-nav-top{transition:none!important}
+  #reader .bar-btn:active,#reader .ch-btn:active,.side-tools button:active,
+  .reader-back:active,.ch-nav-top:active,#reader .bar-btn.is-pressed,
+  #reader .ch-btn.is-pressed,.side-tools button.is-pressed,
+  .reader-back.is-pressed,.ch-nav-top.is-pressed{transform:none}
+  .read-bar,#reader:not(.bars-on) .read-bar,.sheet,.drawer{transition:none!important}
+  .sheet{transform:translateY(115%)}.sheet.on{transform:translateY(0)}
+  .drawer{transform:translateX(-108%)}.drawer.on{transform:translateX(0)}
+}
 </style>
 
 </head>
@@ -2654,7 +2760,7 @@ body.night .sheet-grip{background:rgba(200,232,255,.65)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.2 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.3 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2716,7 +2822,7 @@ body.night .sheet-grip{background:rgba(200,232,255,.65)}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.2 · 青灵<br>
+      小说阅读器 v2.1.3 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2839,18 +2945,18 @@ body.night .sheet-grip{background:rgba(200,232,255,.65)}
       <button class="chip hidden" id="font-ui-toggle">界面也用</button>
     </div>
   </div></div>
-  <div class="set-row"><div class="set-label">亮度</div><div class="set-ctrl">
+  <div class="set-row reading-only-row"><div class="set-label">亮度</div><div class="set-ctrl">
     <span class="ico dim-ico" data-icon="sun"></span><input type="range" class="set-range" id="brightness" aria-label="亮度" min="25" max="100" value="100"><span class="ico bright-ico" data-icon="sun"></span>
   </div></div>
-  <div class="set-row desktop-only"><div class="set-label">阅读宽度</div><div class="set-ctrl chip-row" id="width-row"></div></div>
-  <div class="set-row"><div class="set-label">自动阅读</div><div class="set-ctrl">
+  <div class="set-row desktop-only reading-only-row"><div class="set-label">阅读宽度</div><div class="set-ctrl chip-row" id="width-row"></div></div>
+  <div class="set-row reading-only-row"><div class="set-label">自动阅读速度</div><div class="set-ctrl">
     <select class="set-select" id="auto-speed">
       <option value="6">慢速</option><option value="4">较慢</option>
       <option value="3" selected>适中</option><option value="2">较快</option><option value="1.2">快速</option>
     </select>
-    <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
+    <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -2890,7 +2996,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.2";
+const APP_VERSION = "2.1.3";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3246,6 +3352,10 @@ function syncSettingsUI() {
     uiT.textContent = settings.fontForUI ? "界面也用：开" : "界面也用：关"; }
   const fpsT = $("#fps-toggle");
   if (fpsT) { fpsT.classList.toggle("on", !!settings.fpsMeter); fpsT.textContent = settings.fpsMeter ? "帧率显示：开" : "帧率显示"; }
+  const brightEl = $("#brightness");
+  if (brightEl && document.activeElement !== brightEl) brightEl.value = settings.brightness ?? 100;
+  const autoSp = $("#auto-speed");
+  if (autoSp) { try { autoSp.value = String(autoRead.speed); } catch(e) {} }
   const ht = $("#haptics-toggle");
   if (ht) { ht.textContent = settings.haptics === false ? "关" : "开"; ht.classList.toggle("on", settings.haptics !== false); }
   $$("#haptic-level-row .chip").forEach(c => c.classList.toggle("on", c.dataset.hapticLevel === (settings.hapticLevel || "standard")));
@@ -6186,7 +6296,13 @@ function readerPointerCancel() {
 let drawerTab = "toc";
 function openDrawer(tab) {
   pulseAnimating(520); haptic("light");
-  drawerTab = tab || drawerTab;
+  // v2.1.3 目录重开统一（审计4）：每次新打开默认回「目录」页并
+  // 定位当前章，与设置重开回顶部一致，不再保留上次页签/搜索词；
+  // 「更多」里书签列表/划线入口是明确指定页签，仍直达对应页；
+  // 抽屉已打开时点页签切换不受影响。
+  const freshOpen = !$("#drawer").classList.contains("on");
+  drawerTab = tab || "toc";
+  if (freshOpen && drawerTab === "toc") tocQuery = "";
   $("#drawer-book").textContent = R.book.title;
   $("#drawer-meta").textContent = `${R.book.author ? R.book.author + " · " : ""}共${R.book.chapters.length}章 · ${fmtChars(R.book.totalChars)} · 已读${percentAt(R.book, R.chapter, R.anchorPara).toFixed(1)}% · 阅读${fmtDuration(R.book.readSeconds || 0)}`;
   $$("#drawer .tab").forEach(t => t.classList.toggle("on", t.dataset.tab === drawerTab));
@@ -6286,14 +6402,19 @@ function renderDrawerList() {
     });
   }
 }
-function openSettings() {
+function openSettings(source) {
   pulseAnimating(520); haptic("light");
+  // v2.1.3 打开前先同步数值（泰英审计1）：旧版延后 700ms 同步，
+  // 快速打开会闪一下旧值；同步只是几十个文本/类名写入，打开前
+  // 一次做完，不再和滑入动画中途抢帧，也不会闪旧值。
+  syncSettingsUI();
+  const sheet = $("#settings-sheet");
+  // v2.1.3 从「我的」打开隐藏阅读上下文项（审计6），阅读页正常显示
+  sheet.classList.toggle("from-mine", source === "mine");
   const sc = $("#settings-scroll"); if (sc) sc.scrollTop = 0; // 重开回顶部（泰英）
   $("#scrim").classList.add("on");
-  $("#settings-sheet").classList.add("on");
+  sheet.classList.add("on");
   syncOverlayLock();
-  // 设置项同步延后到滑入动画基本结束，不和动画抢主线程（v1.8.9 实测打开 p95 66ms 的主因之一）
-  setTimeout(() => syncSettingsUI(), 700);
 }
 function closePanels() {
   pulseAnimating(480);
@@ -7123,7 +7244,9 @@ async function seedSampleIfNeeded() {
 
 /* ================= 事件绑定 ================= */
 function buildSettingsUI() {
-  $("#theme-row").innerHTML = Object.entries(THEMES).map(([k, t]) =>
+  // v2.1.3 背景区去掉「夜间」色块（审计5）：夜间只保留阅读底栏
+  // 入口，背景只选日间底色；已在夜间时底栏可切回，prevTheme 不受影响
+  $("#theme-row").innerHTML = Object.entries(THEMES).filter(([k]) => k !== "night").map(([k, t]) =>
     `<button class="theme-chip" data-theme="${k}" style="background:${t.chip};color:${t.chipText}">${t.name}</button>`).join("");
   $("#mode-row").innerHTML = Object.entries(MODES).map(([k, name]) =>
     `<button class="chip" data-mode="${k}">${name}</button>`).join("");
@@ -7257,35 +7380,76 @@ function readerMoreMenu() {
   $("#more-sheet").classList.add("on");
   syncOverlayLock();
 }
-/* v2.1.2 sheet 下拉关闭：按住拖拽区跟手下拉，过阈值/快甩关闭，短拉弹回 */
+/* v2.1.2 sheet 下拉关闭：按住拖拽区跟手下拉，过阈值/快甩关闭，短拉弹回。
+   v2.1.3（审计2）：正文区滚到顶部时下拉也能拖关（iOS 式）；内容
+   未到顶时下拉是正常内部滚动，不抢手势；从按钮上起拖过阈值后
+   抑制随后的 click，免得拖关时误触按钮。滑杆/下拉框不参与拖拽。 */
 function attachSheetDrag(sheet) {
   if (!sheet || sheet._dragBound) return; sheet._dragBound = true;
   const zone = sheet.querySelector(".sheet-grip-zone"); if (!zone) return;
+  const scrollEl = sheet.querySelector(".sheet-scroll");
   let startY = 0, dy = 0, lastY = 0, lastT = 0, vel = 0, dragging = false;
-  zone.addEventListener("pointerdown", e => {
-    if (!sheet.classList.contains("on")) return;
+  const begin = y => {
     dragging = true; dy = 0; vel = 0;
-    startY = lastY = localPoint(e).y; lastT = performance.now();
+    startY = lastY = y; lastT = performance.now();
     sheet.classList.add("dragging");
-    try { zone.setPointerCapture(e.pointerId); } catch(err) {}
-  });
-  zone.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    const y = localPoint(e).y, now = performance.now();
+  };
+  const move = y => {
+    const now = performance.now();
     if (now > lastT) vel = (y - lastY) / (now - lastT);
     lastY = y; lastT = now;
     dy = Math.max(0, y - startY);
     sheet.style.transform = `translateY(${dy}px)`;
-  });
+  };
   const end = () => {
     if (!dragging) return; dragging = false;
     sheet.classList.remove("dragging");
     sheet.style.transform = "";
     if (dy > 90 || (dy > 40 && vel > 0.55)) closePanels();
+    if (dy > 12) sheet._suppressClickUntil = Date.now() + 350;
     dy = 0;
   };
+  zone.addEventListener("pointerdown", e => {
+    if (!sheet.classList.contains("on")) return;
+    begin(localPoint(e).y);
+    try { zone.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+  zone.addEventListener("pointermove", e => { if (dragging) move(localPoint(e).y); });
   zone.addEventListener("pointerup", end);
   zone.addEventListener("pointercancel", end);
+  // 正文区拖拽（触摸）：起手时内容已在顶部、向下拉才接管；
+  // 未到顶或向上滑一律放行原生内部滚动，不冲突。
+  if (scrollEl) {
+    let body = null; // {startY,startX,active}
+    scrollEl.addEventListener("touchstart", e => {
+      if (!sheet.classList.contains("on") || e.touches.length !== 1) { body = null; return; }
+      if (e.target.closest("input,select,textarea")) { body = null; return; }
+      const pt = localPoint(e.touches[0]);
+      body = {startY: pt.y, startX: pt.x, atTop: scrollEl.scrollTop <= 0, active: false};
+    }, {passive: true});
+    scrollEl.addEventListener("touchmove", e => {
+      if (!body || e.touches.length !== 1) return;
+      const pt = localPoint(e.touches[0]);
+      const ddy = pt.y - body.startY, ddx = pt.x - body.startX;
+      if (!body.active) {
+        if (!body.atTop || scrollEl.scrollTop > 0) { body = null; return; } // 内部滚动中，放行
+        if (ddy < -6 || Math.abs(ddx) > Math.abs(ddy) + 6) { body = null; return; } // 上滑/横滑，放行
+        if (ddy <= 8) return; // 还没到接管阈值，先观察（点按不受影响）
+        body.active = true;
+        begin(body.startY);
+      }
+      e.preventDefault(); // 接管后阻止原生滚动/橡皮筋，sheet 跟手
+      move(pt.y);
+    }, {passive: false});
+    const bodyEnd = () => { if (body && body.active) end(); body = null; };
+    scrollEl.addEventListener("touchend", bodyEnd);
+    scrollEl.addEventListener("touchcancel", bodyEnd);
+  }
+  sheet.addEventListener("click", e => {
+    if (sheet._suppressClickUntil && Date.now() < sheet._suppressClickUntil) {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
 }
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -7497,6 +7661,17 @@ function bindEvents() {
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
     function setState(next, instant) {
       if (next === state || !head) return;
+      // v2.1.3 滑到最底点岛收起页面回弹（泰英真机）：收起时岛先变矮、
+      // spacer 随后才补高，中间一瞬文档总高变小，浏览器在强制布局
+      // 时把已贴底的 scrollTop 按临时最大値钳掉一截（实测书架
+      // 2110→1959，正好差岛高差 151px；「我的」1788→1732 差 56px；
+      // 滑到一半不贴底、不触发钳制，所以只有最底下回弹）。展开时
+      // 总高先变大不钳制。修法：形变前记下本页 scrollTop，spacer
+      // 补齐总高后若被钳动就同步恢复——全程同一帧内、无中间绘制，
+      // 内容锚点纹丝不动；没被钳动时不写 scrollTop，不打断惯性滚动。
+      const scroller = pagerMode() ? pageEl(view) : null;
+      const scrollBefore = scroller ? scroller.scrollTop
+        : (view === currentView ? appScrollY(view) : null);
       const firstRect = head.getBoundingClientRect();
       if (anim) { anim.cancel(); anim = null; }
       head.style.transition = ""; head.style.transform = "";
@@ -7525,6 +7700,14 @@ function bindEvents() {
         // v2.0.2 sticky 岛仍在页内文档流：占位 = 原总高 - 岛新高，
         // 内容总高不变不跳位，岛随本页横移（不再 fixed 跨页悬停）
         spacer.style.height = Math.max(0, spacerOld + firstRect.height - lastRect.height) + "px";
+      }
+      // v2.1.3 总高补齐后恢复被临时钳掉的 scrollTop（见上）
+      if (scrollBefore != null) {
+        const scrollAfter = scroller ? scroller.scrollTop : appScrollY(view);
+        if (Math.abs(scrollAfter - scrollBefore) > 0.5) {
+          if (scroller) scroller.scrollTop = scrollBefore;
+          else scrollAppTo(scrollBefore, view);
+        }
       }
       const floating = head.classList.contains("is-floating");
       // 钳制 FLIP 起点偏移：快滑/跳滚时起点不许在屏幕外，避免药丸
@@ -7666,7 +7849,7 @@ function bindEvents() {
   $("#mine-import-backup").onclick = () => $("#file-backup").click();
   const mineNotes = $("#mine-export-notes");
   if (mineNotes) mineNotes.onclick = () => exportNotes(activeBooks());
-  $("#mine-settings").onclick = openSettings;
+  $("#mine-settings").onclick = () => openSettings("mine");
   const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
   const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
   const onFsChange = () => {
@@ -7731,11 +7914,20 @@ function bindEvents() {
   $("#settings-close").onclick = closePanels;
   const mc = $("#more-close"); if (mc) mc.onclick = closePanels;
   attachSheetDrag($("#settings-sheet")); attachSheetDrag($("#more-sheet"));
+  // v2.1.3 阅读控制按钮按压反馈：部分安卓 WebView 触摸不触发
+  // :active，用 pointerdown/up 给按钮加 is-pressed 类兜底，
+  // 样式与 :active 完全一致，松开/取消即撤、弹簧回弹。
+  const PRESS_SEL = "#reader .bar-btn,#reader .ch-btn,.side-tools button,.reader-back,.ch-nav-top";
+  document.addEventListener("pointerdown", e => {
+    const btn = e.target.closest && e.target.closest(PRESS_SEL);
+    if (btn) btn.classList.add("is-pressed");
+  }, true);
+  const clearPressed = () => $$(".is-pressed").forEach(el => el.classList.remove("is-pressed"));
+  document.addEventListener("pointerup", clearPressed, true);
+  document.addEventListener("pointercancel", clearPressed, true);
   $("#btn-bookmark").onclick = () => toggleBookmark(false);
   // v1.9.4 阅读顶栏去掉 ⋯（与底部「更多」重复，泰英），保留返回/书名/书签
   const more2 = $("#btn-more2"); if (more2) more2.onclick = () => { haptic("light"); readerMoreMenu(); };
-  const autoBtn = $("#btn-auto-read");
-  if (autoBtn) autoBtn.onclick = () => { closePanels(); if (!R) { toast("先打开一本书再自动阅读"); return; } startAutoRead(); };
   $("#mine-avatar").onclick = () => $("#file-avatar").click();
   $("#mine-name").onclick = () => $("#mine-edit-name").click();
   const editSignature = async () => {
@@ -7772,7 +7964,7 @@ function bindEvents() {
   });
   $("#btn-toc").onclick = () => openDrawer("toc");
   $("#btn-night").onclick = toggleNight;
-  $("#btn-settings").onclick = openSettings;
+  $("#btn-settings").onclick = () => openSettings("reader");
   const side = { "side-toc": () => openDrawer("toc"), "side-bookmark": () => toggleBookmark(false),
     "side-settings": () => $("#btn-settings").click(), "side-night": toggleNight,
     "side-search": searchInBook, "side-full": toggleFullscreen };
