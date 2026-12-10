@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0a84ff">
+<meta name="theme-color" content="#eaf2fb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小说阅读器">
@@ -1181,7 +1181,7 @@ body.fs-rotated .read-status{bottom:calc(6px + env(safe-area-inset-right))}
 body.fs-rotated #fps-meter{top:calc(10px + env(safe-area-inset-left))}
 body.fs-rotated .img-zoom-close{top:calc(14px + env(safe-area-inset-left))}
 
-/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.7 按泰英要求挪回右上角。
+/* v1.8.6 挖孔屏安全区：顶栏贴顶但避开摄像头挖孔；帧率牌 v1.8.8 按泰英要求挪回右上角。
    --sat/--sab 统一安全区变量（全屏旋转时轴向互换），真机 env() 自动取值 */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px)}
@@ -1191,10 +1191,40 @@ body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-ri
 #bar-top{top:calc(10px + var(--sat))}
 #fps-meter{top:calc(10px + var(--sat));bottom:auto;right:12px}
 @media(max-width:899px){.shelf-head{margin-top:calc(6px + var(--sat))}}
+
+/* v1.8.8 首屏骨架：与书架同色同布局，加载期不再空白/蓝闪；微光只走 transform */
+html{background:linear-gradient(180deg,#eaf2fb,#f2f7fc 42%,#f6f1e7)}
+#boot-skeleton{position:fixed;inset:0;z-index:400;overflow:hidden;pointer-events:none;
+  background:radial-gradient(110% 46% at 88% -6%,rgba(100,181,255,.30),transparent 62%),
+    linear-gradient(180deg,#eaf2fb 0%,#f2f7fc 42%,#f6f1e7 100%);
+  transition:opacity .3s ease}
+#boot-skeleton.done{opacity:0}
+.sk-head{margin:calc(6px + var(--sat,0px)) 12px 0;border-radius:28px;padding:20px;
+  background:rgba(252,253,255,.72);box-shadow:0 10px 28px rgba(40,80,140,.12)}
+.sk-line{border-radius:8px;background:rgba(120,150,190,.20);overflow:hidden;position:relative}
+.sk-line::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  animation:sk-shimmer 1.3s ease-in-out infinite}
+@keyframes sk-shimmer{to{transform:translateX(100%)}}
+.sk-title{width:42%;height:30px}.sk-sub{width:64%;height:14px;margin-top:12px}
+.sk-search{height:46px;border-radius:999px;margin-top:18px}
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px;padding:22px 18px}
+.sk-cover{aspect-ratio:3/4.1;border-radius:8px 14px 14px 8px}
+@media(min-width:900px){.sk-grid{grid-template-columns:repeat(6,1fr);max-width:1080px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.sk-line::after{animation:none}#boot-skeleton{transition:none}}
+/* v1.8.8 动画合成层收敛：抽屉/设置不再常驻 will-change（常驻大图层占显存、
+   动画时还要维护），只在打开期间提升；动画期玻璃模糊 6→4px */
+.drawer,.sheet{will-change:auto}
+.drawer.on,.sheet.on{will-change:transform}
+body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animating .drawer,
+body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
+  -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
 </style>
 </head>
 <body>
 <div id="app-root">
+<div id="boot-skeleton" aria-hidden="true"><div class="sk-head"><div class="sk-line sk-title"></div><div class="sk-line sk-sub"></div><div class="sk-line sk-search"></div></div><div class="sk-grid"><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div></div></div>
+
 
 <!-- 书架 -->
 <div id="shelf">
@@ -1234,7 +1264,7 @@ body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-ri
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.7 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.8 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1284,12 +1314,12 @@ body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-ri
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.7 · 青灵<br>
+      小说阅读器 v1.8.8 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.7</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.8</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1415,7 +1445,7 @@ body.fs-rotated{--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-ri
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1446,7 +1476,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.7";
+const APP_VERSION = "1.8.8";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4502,8 +4532,8 @@ function openSettings() {
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
   syncOverlayLock();
-  // 设置项同步延后一帧，先让面板滑起来，不和动画抢主线程
-  requestAnimationFrame(() => syncSettingsUI());
+  // 设置项同步延后到滑入动画基本结束，不和动画抢主线程（v1.8.8 实测打开 p95 66ms 的主因之一）
+  setTimeout(() => syncSettingsUI(), 700);
 }
 function closePanels() {
   pulseAnimating(480);
@@ -4856,9 +4886,8 @@ function renderMine() {
     [st.reading + " 本", "正在读"],
     [fmtChars(Math.round(st.wordsRead)), "累计读过"],
   ].map(([v, l]) => `<div class="stat-card"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join("");
-  renderCalendar(calYear, calMonth);
-  updateStorageInfo();
-  updateInstallInfo();
+  // 日历/存储/安装信息延后到切页淡入之后，不堵动画首帧
+  setTimeout(() => { renderCalendar(calYear, calMonth); updateStorageInfo(); updateInstallInfo(); }, 450);
 }
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 function renderCalendar(year, month) {
@@ -4922,7 +4951,7 @@ function showView(view, fromPop) {
   $("#shelf").classList.toggle("hidden", view !== "shelf");
   $("#mine").classList.toggle("hidden", view !== "mine");
   const shown = view === "mine" ? $("#mine") : $("#shelf");
-  shown.classList.remove("view-enter"); void shown.offsetWidth; shown.classList.add("view-enter");
+  try { shown.animate([{opacity:0},{opacity:1}], {duration:200, easing:"ease-out"}); } catch(e) {}
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
   scrollAppTo(0);
@@ -5756,6 +5785,10 @@ function registerServiceWorker() {
   }
   renderShelf();
   renderStats();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const sk = document.getElementById("boot-skeleton");
+    if (sk) { sk.classList.add("done"); setTimeout(() => sk.remove(), 380); }
+  }));
   loadCustomFont(); // 自定义字体异步加载，不挡书架先出来
   syncFpsMeter();
   updateInstallInfo();

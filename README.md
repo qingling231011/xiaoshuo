@@ -3,7 +3,7 @@
 一个给泰英自己用的本地小说阅读器，界面和操作习惯按番茄小说的阅读体验来做：书架、滑动翻页、目录、书签、划线、夜间模式……但书全部来自自己导入的本地文件，没有在线书城、没有账号、没有广告。
 
 - **在线地址**：https://qingling231011.github.io/xiaoshuo/
-- **当前版本**：v1.8.7（更新记录见 [CHANGELOG.md](CHANGELOG.md)）
+- **当前版本**：v1.8.8（更新记录见 [CHANGELOG.md](CHANGELOG.md)）
 - **安卓版 APK**：见 [Releases](https://github.com/qingling231011/xiaoshuo/releases) 下载最新 `xiaoshuo-app-*.apk`（说明见下方「安卓版」）
 
 ## 安卓版（APK）

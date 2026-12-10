@@ -30,6 +30,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.view.Gravity;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 import android.os.Handler;
 import android.os.Looper;
@@ -64,6 +69,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private boolean fallbackShown = false;
+    private View splashView;
+    private boolean splashDismissed = false;
 
     // ---- crash log + breadcrumbs (vivo crash-on-launch diagnosis) ----
     private void crumb(String stage) {
@@ -152,6 +159,57 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
+
+    // v1.0.4 启动屏：与网页氛围同色的浅蓝灰渐变 + 居中图标，页面就绪后淡出。
+    // 旧版 windowBackground/WebView 背景是纯蓝 #0a84ff，加载期间整屏蓝闪（泰英反馈）。
+    private GradientDrawable ambientGradient() {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#eaf2fb"), Color.parseColor("#f2f7fc"),
+                        Color.parseColor("#f7f4ec"), Color.parseColor("#f6f1e7")});
+        return g;
+    }
+    private View buildSplash() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackground(ambientGradient());
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        ImageView icon = new ImageView(this);
+        try { icon.setImageResource(getResources().getIdentifier("ic_launcher", "mipmap", getPackageName())); }
+        catch (Throwable ignored) { }
+        int iconPx = Math.round(96 * getResources().getDisplayMetrics().density);
+        col.addView(icon, new LinearLayout.LayoutParams(iconPx, iconPx));
+        TextView title = new TextView(this);
+        title.setText("小说阅读器");
+        title.setTextSize(20);
+        title.setTextColor(Color.parseColor("#2b2118"));
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tp.topMargin = Math.round(16 * getResources().getDisplayMetrics().density);
+        col.addView(title, tp);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        root.addView(col, cp);
+        return root;
+    }
+    private void dismissSplash() {
+        if (splashDismissed || splashView == null) return;
+        splashDismissed = true;
+        final View v = splashView;
+        try {
+            v.animate().alpha(0f).setDuration(280).withEndAction(() -> {
+                try { ((android.view.ViewGroup) v.getParent()).removeView(v); } catch (Throwable ignored) { }
+            }).start();
+        } catch (Throwable e) {
+            try { v.setVisibility(View.GONE); } catch (Throwable ignored) { }
+        }
+        // 兜底：动画被系统打断也绝不挡住书架
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try { v.setVisibility(View.GONE); } catch (Throwable ignored) { }
+        }, 600);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -174,14 +232,21 @@ public class MainActivity extends Activity {
             setContentView(tv);
             return;
         }
-        try { webView.setBackgroundColor(Color.parseColor("#0a84ff")); } catch (Throwable ignored) { }
+        try { webView.setBackgroundColor(Color.parseColor("#eaf2fb")); } catch (Throwable ignored) { }
         try {
             webView.setFitsSystemWindows(false);
             webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT));
         } catch (Throwable ignored) { }
-        setContentView(webView);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(ambientGradient());
+        frame.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        try { splashView = buildSplash(); frame.addView(splashView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)); }
+        catch (Throwable e) { crumb("splash failed: " + e); splashView = null; }
+        setContentView(frame);
         applyImmersive();
         crumb("content view set");
 
@@ -195,7 +260,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.3");
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.4");
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
@@ -235,6 +300,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 injectDownloadHook();
                 applyImmersive();
+                dismissSplash();
             }
 
             @Override
@@ -252,6 +318,7 @@ public class MainActivity extends Activity {
                             + "background:#0a84ff;color:#fff' onclick=\"location.href='" + HOME_URL + "'\">重试</button>"
                             + "</body></html>";
                     view.loadDataWithBaseURL(HOME_URL, html, "text/html", "utf-8", null);
+                    dismissSplash();
                 }
             }
         });
@@ -278,6 +345,7 @@ public class MainActivity extends Activity {
             crumb("loadUrl failed: " + e);
             try { webView.loadUrl(HOME_URL); } catch (Throwable ignored) { }
         }
+        new Handler(Looper.getMainLooper()).postDelayed(this::dismissSplash, 6000);
         showPreviousCrashIfAny();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { maybeCheckUpdate(false); } catch (Throwable ignored) { }
@@ -398,7 +466,7 @@ public class MainActivity extends Activity {
         public void toast(String msg) { MainActivity.this.toast(msg); }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.3"; }
+        public String appVersion() { return "1.0.4"; }
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
@@ -449,7 +517,7 @@ public class MainActivity extends Activity {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.3");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.4");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
                 if (conn.getResponseCode() != 200) {
@@ -480,7 +548,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 }
-                if (apkUrl != null && compareVersions(remote, "1.0.3") > 0) {
+                if (apkUrl != null && compareVersions(remote, "1.0.4") > 0) {
                     final String url = apkUrl;
                     runOnUiThread(() -> new AlertDialog.Builder(this)
                             .setTitle("发现新版应用 v" + remote)
@@ -520,7 +588,7 @@ public class MainActivity extends Activity {
                 if (!dir.exists()) dir.mkdirs();
                 File apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.3");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.4");
                 conn.setInstanceFollowRedirects(true);
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {

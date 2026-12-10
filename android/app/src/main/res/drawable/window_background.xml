@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.0.4 启动背景：与网页氛围同色渐变，替代旧纯蓝 #0a84ff 整屏蓝闪 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="270"
+        android:startColor="#eaf2fb" android:centerColor="#f2f7fc" android:endColor="#f6f1e7" />
+</shape>
