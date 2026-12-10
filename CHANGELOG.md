@@ -6,6 +6,21 @@
 
 ---
 
+## v2.0.3 · 2026-12-10 · 青灵
+
+泰英反馈：书架和「我的」滑到差不多最底下时，上面的灵动岛就没有了；岛要常驻，哪怕滑到最底下也一直都在。
+
+### 根因与修法
+- 根因：`#shelf`/`#mine` 是 flex 纵列，`.page-inner` 作为 flex 子项被 flex-shrink 压到一屏高（实测 innerH=844、内容溢出到 scrollHeight 之外），sticky 灵动岛的活动范围被父盒底边截断，滚过一屏后被父盒底部顶出屏幕。复现：两页内容撑高后滚到最底，岛 top 分别为 -1089px / -2555px（整颗消失）。
+- 修法：分页轨道内 `.page-inner{flex:none;height:max-content;min-height:100%}`（手机媒体查询 + 全屏旋转兜底同步），父盒按内容全高，sticky 范围 = 整页，岛滚到最底仍贴 top:3px。仍是页内 sticky、随页横移，不改 fixed，不回横滑重影；内容不足一屏时 min-height 保底、页脚仍贴底。
+
+### 验证
+headless Chrome 手机 390×844 真实触摸（`~/workspace/.xs-test/v203.js`）8 项断言全过、零页面报错：版本 v2.0.3；书架/「我的」自然撑高内容滚到最底（atBottom），岛收起 sticky top=3px、page-inner 高 = scrollHeight；「我的」在最底点岛展开 top=3px、点外面收回 top=3px；最底横滑中途接缝偏差 0、两岛 top 均 3px；桌面 1440×900 轨道退化块容器正常。截图：screenshots/v203-phone-bottom-island.png。
+
+已知限制：headless≠真机，岛常驻手感待泰英真机确认。
+
+---
+
 ## v2.0.2 · 2026-12-10 · 青灵
 
 泰英录屏：v2.0.0 左右滑仍整页半透明双影重叠、闪烁；另检测更新会弹两个提示重叠。
