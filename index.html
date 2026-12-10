@@ -2800,6 +2800,54 @@ body.night .mine-card::after,body.night .stat-card::after{
   body.night .mine-card,body.night .mine-card.cal-card,body.night .stat-card{background-color:rgb(30,40,54)!important}
   .mine-card::before,.stat-card::before,.mine-card::after,.stat-card::after{display:none}
 }
+
+/* ================= v2.1.5 设置/更多 sheet 弹出专项优化（泰英真机反馈） =================
+   泰英：其他动画都不错，唯独阅读时设置/更多两张卡片弹出掉帧多。
+   先量后改（headless 390×844、CPU 4x、反复开 7 次取中位）：
+   基线设置 p95 50-66.7ms、每轮约 5 帧 >25ms；更多 p95 16.8ms。
+   逐个 A/B：去模糊/模糊 6px/去 scale/预提升层/遮罩不动画/内容
+   扁平/contain/content-visibility 均只小幅改善；去外阴影 p95→33.4。
+   真正根因：backdrop-filter 与内容+阴影在同一元素上，sheet 移动时
+   浏览器逐帧把整张卡片（几十个控件+大阴影+渐变）重新光栅化。
+   修法：玻璃底+backdrop 模糊拆到 ::before 独立层，内容+阴影留在
+   sheet 本体层可缓存、弹出只平移合成；模糊半径仍 12px、底色
+   .84、阴影/圆角/弹簧时长全不变，观感与 v2.1.4 一致，材质恒定
+   不开关不闪。实测拆层后设置/更多 p95 均 16.7-16.8ms、零超帧。
+   附带：sheet 去掉 .985 scale（缩放会逼图层逐帧重采样，肉眼几乎
+   看不出那 1.5%）；pointerdown 预热合成层（.sheet-warm，JS 控制，
+   动画结束撤）；遮罩同预热。拖拽关闭 transform 由 JS 写内联，
+   与本块 translateY 不冲突。 */
+.sheet{
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transform:translateY(115%)}
+.sheet.on{transform:translateY(0)}
+.sheet::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+  pointer-events:none;
+  background:var(--glass-sheen),
+    radial-gradient(80% 120% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    radial-gradient(70% 110% at -8% 112%,rgba(var(--accent-rgb),.13),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgba(252,253,255,.84) 52%,rgba(var(--accent-rgb),.10))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(160%)!important;
+  backdrop-filter:blur(12px) saturate(160%)!important}
+body.night .sheet::before{
+  background:var(--glass-sheen),
+    radial-gradient(80% 120% at 92% -30%,rgba(var(--accent2-rgb),.24),transparent 58%),
+    radial-gradient(70% 110% at -8% 112%,rgba(var(--accent-rgb),.11),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgba(30,40,54,.84) 55%,rgba(var(--accent-rgb),.10))!important}
+/* 预热：手指按下按钮时先建合成层/光栅，点击后第一帧不建层 */
+.sheet.sheet-warm{will-change:transform}
+.scrim.sheet-warm{will-change:opacity}
+@media(prefers-reduced-transparency:reduce){
+  .sheet::before{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    background:rgb(252,253,255)!important}
+  body.night .sheet::before{background:rgb(30,40,54)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .sheet{transform:translateY(115%)}.sheet.on{transform:translateY(0)}
+}
 </style>
 
 </head>
@@ -2848,7 +2896,7 @@ body.night .mine-card::after,body.night .stat-card::after{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.4 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.5 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2910,7 +2958,7 @@ body.night .mine-card::after,body.night .stat-card::after{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.4 · 青灵<br>
+      小说阅读器 v2.1.5 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3044,7 +3092,7 @@ body.night .mine-card::after,body.night .stat-card::after{
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3084,7 +3132,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.4";
+const APP_VERSION = "2.1.5";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3411,7 +3459,16 @@ function applySettings() {
   const sn = $("#side-night"); if (sn) sn.innerHTML = `<span class="ico">${icon(night ? "sun" : "moon")}</span><small>${night ? "日间" : "夜间"}</small>`;
   syncSettingsUI();
 }
+let _syncSettingsSig = "";
 function syncSettingsUI() {
+  // v2.1.5 数值没变就跳过几十个 DOM 写入（重复打开设置不逼样式
+  // 重算/重光栅抢弹出帧）；签名覆盖全部被同步的输入，变了必同步，
+  // 不闪旧值（审计1）不受影响。
+  let autoSpd = ""; try { autoSpd = autoRead.speed; } catch (e) { /* autoRead 尚未初始化 */ }
+  const sig = JSON.stringify(settings) + "|" + (customFontMeta ? customFontMeta.name + customFontMeta.size : "")
+    + "|" + autoSpd + "|" + isDesktop();
+  if (sig === _syncSettingsSig) return;
+  _syncSettingsSig = sig;
   $("#val-font").textContent = settings.fontSize;
   $("#val-line").textContent = Number(settings.lineHeight).toFixed(1);
   $("#val-margin").textContent = settings.margin;
@@ -6490,8 +6547,27 @@ function renderDrawerList() {
     });
   }
 }
+/* v2.1.5 sheet 预热：手指按下设置/更多按钮（pointerdown，早于 click）
+   就给两张 sheet+遮罩加 will-change 先建合成层/光栅，弹出第一帧
+   不建层；关闭动画结束或迟迟没打开就撤，不常驻占显存。 */
+let _sheetWarmTimer = 0;
+function warmSheets() {
+  ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.add("sheet-warm"));
+  clearTimeout(_sheetWarmTimer);
+  _sheetWarmTimer = setTimeout(() => {
+    if (!overlayIsOpen())
+      ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+  }, 1600);
+}
+function unwarmSheetsLater() {
+  clearTimeout(_sheetWarmTimer);
+  _sheetWarmTimer = setTimeout(() => {
+    if (!overlayIsOpen())
+      ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+  }, 560);
+}
 function openSettings(source) {
-  pulseAnimating(520); haptic("light");
+  pulseAnimating(520); haptic("light"); warmSheets();
   // v2.1.3 打开前先同步数值（泰英审计1）：旧版延后 700ms 同步，
   // 快速打开会闪一下旧值；同步只是几十个文本/类名写入，打开前
   // 一次做完，不再和滑入动画中途抢帧，也不会闪旧值。
@@ -6499,7 +6575,7 @@ function openSettings(source) {
   const sheet = $("#settings-sheet");
   // v2.1.3 从「我的」打开隐藏阅读上下文项（审计6），阅读页正常显示
   sheet.classList.toggle("from-mine", source === "mine");
-  const sc = $("#settings-scroll"); if (sc) sc.scrollTop = 0; // 重开回顶部（泰英）
+  const sc = $("#settings-scroll"); if (sc && sc.scrollTop) sc.scrollTop = 0; // 重开回顶部（泰英）
   $("#scrim").classList.add("on");
   sheet.classList.add("on");
   syncOverlayLock();
@@ -6513,6 +6589,7 @@ function closePanels() {
   const ms = $("#more-sheet"); if (ms) ms.classList.remove("on");
   hideSelPop();
   syncOverlayLock();
+  unwarmSheetsLater(); // v2.1.5 关闭动画结束撤预热合成层
 }
 async function toggleBookmark(quick) {
   if (!R) return;
@@ -7473,14 +7550,21 @@ function readerMoreMenu() {
         <div class="modal-btns"><button class="btn primary" onclick="closeModal()">知道了</button></div>`);
     }},
   ];
-  haptic("light");
+  haptic("light"); warmSheets();
   $("#more-title").textContent = `《${R.book.title}》`;
-  $("#more-list").innerHTML = items.map((it, i) =>
-    `<button data-i="${i}"><span class="menu-ico ico">${icon(it.icon || "book")}</span>${esc(it.label)}</button>`).join("");
-  $("#more-list").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+  // v2.1.5 同一本书重复打开不重建菜单 DOM（重建会逼弹出首帧重光栅）；
+  // 闭包引用 R.book，换书时 key 变化自动重建。fn 每次刷新绑定。
+  const moreKey = R.book.id + "|" + R.book.format;
+  const moreList = $("#more-list");
+  if (moreList._key !== moreKey || !moreList.children.length) {
+    moreList._key = moreKey;
+    moreList.innerHTML = items.map((it, i) =>
+      `<button data-i="${i}"><span class="menu-ico ico">${icon(it.icon || "book")}</span>${esc(it.label)}</button>`).join("");
+  }
+  moreList.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
     haptic("selection"); closePanels(); items[+b.dataset.i].fn();
   });
-  const sc = $("#more-scroll"); if (sc) sc.scrollTop = 0;
+  const sc = $("#more-scroll"); if (sc && sc.scrollTop) sc.scrollTop = 0;
   $("#scrim").classList.add("on");
   $("#more-sheet").classList.add("on");
   syncOverlayLock();
@@ -8028,6 +8112,8 @@ function bindEvents() {
   document.addEventListener("pointerdown", e => {
     const btn = e.target.closest && e.target.closest(PRESS_SEL);
     if (btn) btn.classList.add("is-pressed");
+    // v2.1.5 按下设置/更多先预热 sheet 合成层，弹出第一帧不建层
+    if (e.target.closest && e.target.closest("#btn-settings,#btn-more2,#mine-settings,#side-settings")) warmSheets();
   }, true);
   const clearPressed = () => $$(".is-pressed").forEach(el => el.classList.remove("is-pressed"));
   document.addEventListener("pointerup", clearPressed, true);
