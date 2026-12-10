@@ -2096,6 +2096,78 @@ body.fs-rotated #update-banner{bottom:calc(88px + env(safe-area-inset-right))}
   #tab-pager .page-inner{flex:none;height:max-content;min-height:100%}
 }
 body.fs-rotated #tab-pager .page-inner{flex:none;height:max-content;min-height:100%}
+
+/* ================= v2.0.4 手机纵滑双影专项（泰英录屏） =================
+   录屏：书架/「我的」纵向快滑时整页内容上下错位叠两层、灵动岛
+   展开/收起中途半透明重影。叠加源：①手机 .book-card 仍开
+   content-visibility:auto，屏外卡片跳过渲染、进屏时分块光栅化，
+   安卓 WebView 旧图块残留；②岛 FLIP scale 拉伸（钳制后仍 1.25x1.5）
+   把整卡文字拉糊、与下方内容叠影；③顶栏/卡片底色 .90-.94 半透明，
+   旧帧透过新帧可见；④is-morphing/nav-pill 等 will-change 常驻/形变
+   期图层提升失效重建。
+   修法（手机专属，桌面不动）：关 content-visibility；顶栏三态与
+   继续阅读/统计/我的/日历/筛选/搜索/底导航底色全不透明（晕染保留
+   在实底之上）；岛形变手机端瞬时切换尺寸（JS 侧不做 scale 拉伸、
+   不加 is-morphing）；will-change 手机一律 auto。 */
+@media(max-width:899px){
+  .book-card,.cl-entry{content-visibility:visible;contain-intrinsic-size:none}
+  #shelf-head,#mine-head,#shelf-head.is-collapsed,#mine-head.is-collapsed,
+  #shelf-head.is-floating:not(.is-collapsed),#mine-head.is-floating:not(.is-collapsed),
+  #shelf-head.is-morphing,#mine-head.is-morphing{
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgb(252,253,255) 52%,rgba(var(--accent-rgb),.11)),
+      rgb(252,253,255)}
+  body.night #shelf-head,body.night #mine-head,
+  body.night #shelf-head.is-collapsed,body.night #mine-head.is-collapsed,
+  body.night #shelf-head.is-floating:not(.is-collapsed),
+  body.night #mine-head.is-floating:not(.is-collapsed),
+  body.night #shelf-head.is-morphing,body.night #mine-head.is-morphing{
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.12),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgb(30,40,54) 55%,rgba(var(--accent-rgb),.12)),
+      rgb(30,40,54)}
+  .continue-banner,.stat-card,.mine-card,.mine-card.cal-card,.trash-bar{
+    background:var(--glass-sheen),
+      radial-gradient(80% 90% at 96% -18%,rgba(var(--accent2-rgb),.20),transparent 60%),
+      linear-gradient(160deg,rgba(var(--accent2-rgb),.10),rgb(252,253,255) 48%,rgba(var(--accent-rgb),.07)),
+      rgb(252,253,255)}
+  body.night .continue-banner,body.night .stat-card,body.night .mine-card,
+  body.night .mine-card.cal-card,body.night .trash-bar{
+    background:var(--glass-sheen),
+      radial-gradient(80% 90% at 96% -18%,rgba(var(--accent2-rgb),.16),transparent 60%),
+      linear-gradient(160deg,rgba(var(--accent-rgb),.12),rgb(30,40,54) 48%,rgba(var(--accent-rgb),.08)),
+      rgb(30,40,54)}
+  .filter-chip:not(.on),.chip,.stepper,.search-row input,.btn:not(.primary),.mini-btn:not(.primary){
+    background:var(--glass-sheen),rgb(252,253,255)}
+  body.night .filter-chip:not(.on),body.night .chip,body.night .stepper,
+  body.night .search-row input,body.night .btn:not(.primary),body.night .mini-btn:not(.primary){
+    background:var(--glass-sheen),rgb(32,42,56)}
+  .bottom-nav{background:var(--glass-sheen),rgb(252,253,255)}
+  body.night .bottom-nav{background:var(--glass-sheen),rgb(30,40,54)}
+  .sheet,.drawer,.modal{background:var(--glass-sheen),rgb(252,253,255)}
+  body.night .sheet,body.night .drawer,body.night .modal{background:var(--glass-sheen),rgb(30,40,54)}
+  .shelf-head,.mine-head,.shelf-head.is-morphing,.mine-head.is-morphing,
+  .nav-pill,.modal,.modal-wrap .modal,.drawer,.sheet,.drawer.on,.sheet.on,
+  #bookmark-ribbon,.page-layer,#read-stage.turning .page-layer{will-change:auto}
+  .shelf-head,.mine-head,.head-full,.head-full>.shelf-head-in,.shelf-head-mini,
+  .mine-head-full,.mine-head-full>.mine-head-full-in,.mine-head-mini{transition:none}
+  .shelf-head.is-collapsed .head-full>.shelf-head-in{transform:none}
+  .shelf-head-mini,.mine-head-mini{transform:none}
+}
+body.fs-rotated .book-card,body.fs-rotated .cl-entry{content-visibility:visible;contain-intrinsic-size:none}
+body.fs-rotated .shelf-head,body.fs-rotated .mine-head,
+body.fs-rotated .continue-banner,body.fs-rotated .stat-card,body.fs-rotated .mine-card,
+body.fs-rotated .bottom-nav{background:var(--glass-sheen),rgb(252,253,255)}
+body.fs-rotated.night .shelf-head,body.fs-rotated.night .mine-head,
+body.fs-rotated.night .continue-banner,body.fs-rotated.night .stat-card,
+body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
+  background:var(--glass-sheen),rgb(30,40,54)}
+body.fs-rotated .shelf-head,body.fs-rotated .mine-head,body.fs-rotated .nav-pill,
+body.fs-rotated .modal,body.fs-rotated .drawer,body.fs-rotated .sheet,
+body.fs-rotated #bookmark-ribbon{will-change:auto}
 </style>
 
 </head>
@@ -2144,7 +2216,7 @@ body.fs-rotated #tab-pager .page-inner{flex:none;height:max-content;min-height:1
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.3 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.0.4 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2206,12 +2278,12 @@ body.fs-rotated #tab-pager .page-inner{flex:none;height:max-content;min-height:1
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.3 · 青灵<br>
+      小说阅读器 v2.0.4 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.3</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.4</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2339,7 +2411,7 @@ body.fs-rotated #tab-pager .page-inner{flex:none;height:max-content;min-height:1
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2370,7 +2442,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.3";
+const APP_VERSION = "2.0.4";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6957,7 +7029,11 @@ function bindEvents() {
       const sx = Math.max(.8, Math.min(1.25, lastRect.width ? firstRect.width / lastRect.width : 1));
       const sy = Math.max(.67, Math.min(1.5, lastRect.height ? firstRect.height / lastRect.height : 1));
       const myToken = ++token;
-      if (instant) { head.classList.remove("is-morphing"); return; } // v2.0.0 切页预对齐：无重入形变
+      // v2.0.4 手机岛形变瞬时切换：FLIP scale 拉伸把整卡文字拉糊成
+      // 半透明重影（泰英录屏），手机不做拉伸动画、不加 is-morphing
+      // 图层提升，尺寸一帧到位；桌面保留 FLIP。
+      const mobileIsland = (typeof localWidth === "function" && localWidth() < 900) || isFsRotated();
+      if (instant || mobileIsland) { head.classList.remove("is-morphing"); return; }
       head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px"; // 分页内 sticky 岛靠 margin auto 居中
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;

@@ -6,6 +6,21 @@
 
 ---
 
+## v2.0.4 · 2026-12-10 · 青灵
+
+泰英录屏：书架/「我的」纵向快滑时整页内容上下错位叠两层、灵动岛展开/收起中途半透明重影（帧率 46-120 波动）。
+
+### 根因与修法
+- 叠加源：①手机 `.book-card` 仍开 `content-visibility:auto`，屏外卡片跳过渲染、进屏时分块光栅化，安卓 WebView 旧图块残留；②岛 FLIP scale 拉伸（钳制后仍约 1.25×1.5）把整卡文字拉糊、与下方内容叠影；③顶栏/卡片底色 .90-.94 半透明，旧帧透过新帧可见；④`is-morphing`/底导航胶囊等 `will-change` 图层提升失效重建。
+- 修法（手机专属，桌面不动）：关 `content-visibility`（书卡/更新日志条目，含全屏旋转兜底）；顶栏三态与继续阅读/统计/我的/日历/筛选/搜索/按钮/底导航/面板底色全不透明（主题晕染保留在实底之上，夜间同步）；岛形变手机端瞬时切换尺寸，不做 scale 拉伸、不加 `is-morphing`；`will-change` 手机一律 auto；顶栏内层过渡/缩放清零。
+
+### 验证
+headless Chrome 手机 390×844（`~/workspace/.xs-test/v204.js`）15 项断言全过、零页面报错：版本 v2.0.4；书卡 content-visibility=visible；顶栏/底导航/统计卡底色 rgb(252,253,255) 全不透明；顶栏/胶囊 will-change=auto；书架多档滚动位（200/600/1200/2000/400/0）岛无 is-morphing、无动画、无 scale transform，收起常驻 top=3px；「我的」滚动收起无形变、点岛瞬时展开无动画；桌面 content-visibility=auto 保留。截图：screenshots/v204-phone-shelf-scroll.png、v204-phone-mine-scroll.png、v204-phone-mine-expanded.png，已目视核对无双影、底色实。
+
+已知限制：headless≠真机 GPU，纵滑双影是否彻底消除、岛瞬时切换手感待泰英真机录屏确认；关 content-visibility 后超大书架首屏渲染略重。
+
+---
+
 ## v2.0.3 · 2026-12-10 · 青灵
 
 泰英反馈：书架和「我的」滑到差不多最底下时，上面的灵动岛就没有了；岛要常驻，哪怕滑到最底下也一直都在。
