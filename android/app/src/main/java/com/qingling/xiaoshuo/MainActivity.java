@@ -70,7 +70,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.8";
+    private static final String APP_VERSION = "1.0.9";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
