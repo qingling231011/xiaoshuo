@@ -2985,7 +2985,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.10 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3047,7 +3047,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.9 · 青灵<br>
+      小说阅读器 v2.1.10 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3181,7 +3181,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.10 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3221,7 +3221,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.9";
+const APP_VERSION = "2.1.10";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -8105,6 +8105,14 @@ function bindEvents() {
     head.addEventListener("click", e => {
       if (state === "collapsed") return; // 收起态交给 mini 的展开逻辑
       if (headDownPos && Math.hypot(e.clientX - headDownPos.x, e.clientY - headDownPos.y) > 10) return;
+      // v2.1.10 日夜钮误触收起（泰英真机）：按钮 onclick 里
+      // syncAppearanceBtn 重写 innerHTML，被点的图标/文字 span 当场
+      // 脱离文档，事件冒泡到这里时 e.target.closest("button") 为
+      // null，被误判成点岛空白区而收起。改用 composedPath（派发
+      // 时的原始路径，节点被摘掉也不变）判定可交互元素。
+      const path = e.composedPath ? e.composedPath() : [];
+      if (path.some(el => el instanceof Element &&
+          el.matches("button,a,input,select,textarea,[role='button']"))) return;
       if (e.target.closest("button,a,input,select,textarea,[role='button']")) return;
       haptic("selection");
       setState("collapsed");
@@ -8115,7 +8123,9 @@ function bindEvents() {
         if ((e.key === "Enter" || e.key === " ") && e.target === mini) { e.preventDefault(); expand(); }
       });
       document.addEventListener("pointerdown", e => {
-        if (state === "expanded" && !head.contains(e.target)) setState("collapsed");
+        const path = e.composedPath ? e.composedPath() : [];
+        if (state === "expanded" && !head.contains(e.target) && !path.includes(head))
+          setState("collapsed");
       }, true);
     }
     return {
@@ -8208,7 +8218,8 @@ function bindEvents() {
   /* v2.1.7 兜底：bridge 若注入较晚，初始化时再标记一次 */
   try{const b=window.AndroidBridge;if(b&&(b.appVersion||b.checkUpdate))document.body.classList.add("in-app")}catch(e){}
   const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
-  const apBtn = $("#btn-appearance"); if (apBtn) apBtn.onclick = cycleAppearance;
+  const apBtn = $("#btn-appearance");
+  if (apBtn) apBtn.onclick = e => { e.stopPropagation(); cycleAppearance(); };
   if (systemDarkMQ && systemDarkMQ.addEventListener)
     systemDarkMQ.addEventListener("change", () => {
       if ((settings.appearance || "auto") !== "auto") return;
