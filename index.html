@@ -1671,7 +1671,114 @@ button.cal-title:active{transform:scale(.96)}
   pointer-events:none;background:rgba(var(--accent2-rgb),.16);
   border:1px solid rgba(var(--accent-rgb),.28);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+
+/* ================= v1.9.2 手机端 120 帧专项 + 去闪烁（泰英真机反馈：
+   这一版手机掉帧特别明显、闪烁频率高，电脑已稳） =================
+   诊断（对照 v1.9.1 只优化了桌面）：手机端仍留着 blur(16px) 大玻璃
+   （顶栏/底导航/统计卡/我的卡/日历/继续阅读/抽屉/设置/弹窗/阅读
+   菜单），且滚动/动画/形变时把 backdrop-filter 在 blur(16px) 与
+   none 之间来回开关、底色透明度 .44↔.94 跳变——每次开关都要整块
+   背景重模糊 + 图层重提升，肉眼就是闪一下，120Hz 下每帧预算只有
+   8.3ms，blur(16px) 压在滚动内容上逐帧重算根本跑不满。
+   修法（手机专属，桌面不动）：
+   ①真玻璃只留顶栏/我的顶卡/底导航/阅读菜单四处小面积控件，
+     blur 16→8px 且全程恒定，滚动/动画/形变期不再开关、不再改
+     底色透明度（闪烁根源）；底色加实到 .80 补偿，观感仍是浅蓝
+     液态玻璃（高光边/晕染/阴影都在）。
+   ②统计卡/我的卡/日历卡/继续阅读/抽屉/设置/弹窗/toast/划线菜单
+     一律去 backdrop 模糊，底色 .94 高不透明冒充玻璃（同桌面
+     v1.9.1 的 CSS fallback 档，quickLiquid 的 quality 分档思路）。
+   ③书签带去 backdrop blur(10px)+drop-shadow filter（下拉跟手时
+     filter 逐帧重绘整条带），渐变加实补偿。
+   ④横滑页大阴影 44→16px；日历格/统计卡 contain 隔离；切页整页
+     淡入去掉（JS 侧），pulseAnimating/is-scrolling 类切换手机端
+     不再触发（JS 侧），动画全程只走 transform/opacity。 */
+@media(max-width:899px){
+  .stat-card,.mine-card,.mine-card.cal-card,.continue-banner,#toast,#update-banner,
+  .sheet,.drawer,.modal,.glass,.side-tools,#sel-pop{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet,.drawer,.modal{background:var(--glass-sheen),rgba(252,253,255,.95)}
+  body.night .sheet,body.night .drawer,body.night .modal{background:var(--glass-sheen),rgba(30,40,54,.96)}
+  #sel-pop{background:rgba(38,29,20,.92)}
+  /* 四处真玻璃：blur 恒定 8px，任何状态都不开关、不跳底色 */
+  /* v1.9.2 横滑闪烁专项（泰英：书架↔我的左右滑一直闪）：顶栏/底导航
+     在横滑/滚动时压在移动内容上，backdrop-filter 逐帧重采样背景，
+     图层反复提升/失效就是闪。手机端顶栏/底导航彻底不用 backdrop，
+     改高不透明液态玻璃底（晕染+高光边+阴影保留观感），全程零开关、
+     零重采样；阅读菜单压静态正文、面积小，保留恒定 blur(8px)。 */
+  .shelf-head,.mine-head,.bottom-nav,
+  body.animating .shelf-head,body.animating .mine-head,body.animating .bottom-nav,
+  body.is-scrolling .shelf-head,body.is-scrolling .mine-head,body.is-scrolling .bottom-nav,
+  .shelf-head.is-morphing,.mine-head.is-morphing{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .read-bar{-webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
+  .shelf-head{background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.12),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgba(252,253,255,.90) 52%,rgba(var(--accent-rgb),.10))}
+  body.night .shelf-head{background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.24),transparent 58%),
+      linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgba(30,40,54,.92) 55%,rgba(var(--accent-rgb),.12))}
+  .mine-head{background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.32),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.90) 52%,rgba(var(--accent-rgb),.11))}
+  body.night .mine-head{background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+      linear-gradient(155deg,rgba(var(--accent-rgb),.20),rgba(30,40,54,.92) 55%,rgba(var(--accent-rgb),.12))}
+  /* 形变期底色与收起药丸同底（.92），展开形变与展开态同底，不跳变 */
+  .shelf-head.is-morphing.is-collapsed,.mine-head.is-morphing.is-collapsed{
+    background:var(--glass-sheen),
+      radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.12),transparent 58%),
+      rgba(252,253,255,.92)}
+  body.night .shelf-head.is-morphing.is-collapsed,body.night .mine-head.is-morphing.is-collapsed{
+    background:var(--glass-sheen),
+      radial-gradient(90% 160% at 92% -40%,rgba(var(--accent2-rgb),.10),transparent 58%),
+      rgba(32,42,56,.92)}
+  .bottom-nav{background:var(--glass-sheen),rgba(252,253,255,.94)}
+  body.night .bottom-nav{background:var(--glass-sheen),rgba(30,40,54,.95)}
+  .read-bar{background:var(--glass-sheen),rgba(252,253,255,.84)}
+  body.night .read-bar{background:var(--glass-sheen),rgba(30,40,54,.86)}
+  /* 书签带：去 backdrop+filter，渐变加实 */
+  #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.90) 0 1.5px,rgba(255,255,255,.28) 1.5px 5px,transparent 5px calc(100% - 5px),rgba(255,255,255,.55) calc(100% - 5px) calc(100% - 1.5px),rgba(var(--accent-rgb),.45) calc(100% - 1.5px)),
+      linear-gradient(112deg,rgba(255,255,255,.52),rgba(255,255,255,0) 36%,rgba(255,255,255,.20) 54%,rgba(255,255,255,0) 72%),
+      linear-gradient(180deg,rgba(var(--accent2-rgb),.82),rgba(var(--accent-rgb),.72) 55%,rgba(var(--accent-rgb),.86))}
+  body.night #bookmark-ribbon{filter:none;
+    background:
+      linear-gradient(90deg,rgba(210,238,255,.80) 0 1.5px,rgba(210,238,255,.22) 1.5px 5px,transparent 5px calc(100% - 5px),rgba(210,238,255,.42) calc(100% - 5px) calc(100% - 1.5px),rgba(var(--accent-rgb),.55) calc(100% - 1.5px)),
+      linear-gradient(112deg,rgba(210,238,255,.34),rgba(210,238,255,0) 36%,rgba(210,238,255,.14) 54%,rgba(210,238,255,0) 72%),
+      linear-gradient(180deg,rgba(var(--accent2-rgb),.76),rgba(var(--accent-rgb),.68) 55%,rgba(var(--accent-rgb),.82))}
+  /* 横滑页纯色底：整屏径向渐变在巨型图层上逐帧重绘是闪烁/掉帧源；
+     纯色与页面氛围底色一致，边缘露出时无跳变 */
+  .tab-swipe-page{box-shadow:0 0 16px rgba(30,60,110,.16);background:#f4f6f2}
+  body.night .tab-swipe-page{background:#1d1915}
+  /* 手指按下（候选横滑）就预提升当前页图层，锁定横滑那一帧不再
+     现场建图层闪一下；纵滑/松手即撤，不常驻占显存 */
+  .tab-swipe-armed{will-change:transform;backface-visibility:hidden}
+  .cal-card .cal-cell{contain:layout style}
+  .book-card{content-visibility:auto}
+}
+/* 全屏横屏转正同为手机布局（视口宽 >899 命中不了上面的媒体查询） */
+body.fs-rotated .stat-card,body.fs-rotated .mine-card,body.fs-rotated .mine-card.cal-card,
+body.fs-rotated .continue-banner,body.fs-rotated #toast,body.fs-rotated #update-banner,
+body.fs-rotated .sheet,body.fs-rotated .drawer,body.fs-rotated .modal,
+body.fs-rotated .glass,body.fs-rotated #sel-pop{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.fs-rotated .sheet,body.fs-rotated .drawer,body.fs-rotated .modal{
+  background:var(--glass-sheen),rgba(252,253,255,.95)}
+body.fs-rotated .shelf-head,body.fs-rotated .mine-head,body.fs-rotated .bottom-nav,
+body.fs-rotated.animating .shelf-head,body.fs-rotated.animating .mine-head,
+body.fs-rotated.is-scrolling .shelf-head,body.fs-rotated.is-scrolling .mine-head,
+body.fs-rotated .shelf-head.is-morphing,body.fs-rotated .mine-head.is-morphing{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.fs-rotated .read-bar{-webkit-backdrop-filter:blur(8px) saturate(145%);backdrop-filter:blur(8px) saturate(145%)}
+body.fs-rotated .tab-swipe-page{background:#f4f6f2;box-shadow:0 0 16px rgba(30,60,110,.16)}
+body.fs-rotated.night .tab-swipe-page{background:#1d1915}
+body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none}
 </style>
+
 </head>
 <body>
 <div id="app-root">
@@ -1716,7 +1823,7 @@ button.cal-title:active{transform:scale(.96)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.1 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.2 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1778,12 +1885,12 @@ button.cal-title:active{transform:scale(.96)}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.1 · 青灵<br>
+      小说阅读器 v1.9.2 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.1</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.2</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1911,7 +2018,7 @@ button.cal-title:active{transform:scale(.96)}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1942,7 +2049,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.1";
+const APP_VERSION = "1.9.2";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2034,23 +2141,108 @@ const THEMES = {
 };
 const MODES = {slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"}; // v1.3.0 起删仿真，滑动为默认
 const WIDTHS = {narrow:{name:"窄", px:640}, standard:{name:"标准", px:760}, wide:{name:"宽", px:900}};
-const defaultSettings = () => ({
-  fontSize: innerWidth >= 900 ? 20 : 19, lineHeight: 1.9, margin: innerWidth >= 900 ? 44 : 22,
+/* v1.9.2 设置按设备分开存（泰英：字体/颜色/阅读设置手机和电脑
+   各一份，互不影响）：xs-settings-phone / xs-settings-desktop 两份
+   独立档案，当前设备只用自己那份；窗口跨过 900px（或全屏横屏转正）
+   时自动切换到对应档案。旧版单份 xs-settings 迁移为当前设备档案，
+   并继续镜像写入（回退旧版不丢设置）。备份 zip 分别记录两份档案
+   （settingsProfiles，只记录本机确实存过的档案，避免手机导出的
+   默认电脑档案覆盖电脑上真实设置），导入时各归其类、当前设备
+   立即应用自己那份。 */
+function deviceClass() {
+  const w = (typeof localWidth === "function") ? localWidth() : innerWidth;
+  return w < 900 ? "phone" : "desktop";
+}
+let settingsClass = deviceClass();
+const defaultSettingsFor = cls => ({
+  fontSize: cls === "desktop" ? 20 : 19, lineHeight: 1.9, margin: cls === "desktop" ? 44 : 22,
   theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
   paraGap: 0.72, letterSpacing: 0, indent: true, align: "justify", fontFamily: "serif", fontForUI: false, fpsMeter: false,
 });
-let settings = (() => {
-  try { return Object.assign(defaultSettings(), JSON.parse(localStorage.getItem("xs-settings") || "{}")); }
-  catch(e) { return defaultSettings(); }
-})();
-function saveSettings() { lsSet("xs-settings", JSON.stringify(settings), "阅读设置"); }
+const defaultSettings = () => defaultSettingsFor(settingsClass);
+function storedSettingsProfile(cls) {
+  try {
+    const raw = localStorage.getItem("xs-settings-" + cls);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+function loadSettingsProfile(cls, allowLegacy) {
+  const stored = storedSettingsProfile(cls);
+  if (stored && typeof stored === "object")
+    return Object.assign(defaultSettingsFor(cls), stored);
+  // 本类档案还没有：旧版单份设置迁移过来（只迁当前设备类，
+  // 另一类等真正在那类设备上打开时再按自己的默认值建）
+  if (allowLegacy && !storedSettingsProfile("phone") && !storedSettingsProfile("desktop")) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem("xs-settings") || "null");
+      if (legacy && typeof legacy === "object")
+        return Object.assign(defaultSettingsFor(cls), legacy);
+    } catch(e) {}
+  }
+  return defaultSettingsFor(cls);
+}
+let settings = loadSettingsProfile(settingsClass, true);
+function saveSettings() {
+  lsSet("xs-settings-" + settingsClass, JSON.stringify(settings), "阅读设置");
+  lsSet("xs-settings", JSON.stringify(settings), "阅读设置"); // 旧版镜像
+}
+/* 备份用：两份档案分别记录（本机存过哪份记哪份，当前份必记） */
+function settingsProfilesForBackup() {
+  const profiles = {};
+  for (const cls of ["phone", "desktop"]) {
+    if (cls === settingsClass) profiles[cls] = {...settings};
+    else {
+      const stored = storedSettingsProfile(cls);
+      if (stored && typeof stored === "object")
+        profiles[cls] = Object.assign(defaultSettingsFor(cls), stored);
+    }
+  }
+  return profiles;
+}
+/* 导入用：档案各归其类落盘；当前设备类立即应用。
+   overwrite=true 两份都恢复；合并导入只恢复另一类（本机当前设置优先，
+   与昵称/头像合并规则一致）。旧备份只有单份 settings：按导出设备类
+   （旧包没有标记则算当前类）归档。 */
+function applyImportedSettings(meta, overwrite) {
+  const profiles = (meta.settingsProfiles && typeof meta.settingsProfiles === "object")
+    ? meta.settingsProfiles : null;
+  let appliedCurrent = false;
+  for (const cls of ["phone", "desktop"]) {
+    let prof = profiles && profiles[cls];
+    if (!prof && meta.settings && typeof meta.settings === "object" &&
+        (meta.settingsDeviceClass || settingsClass) === cls)
+      prof = meta.settings;
+    if (!prof || typeof prof !== "object") continue;
+    if (cls === settingsClass && !overwrite) continue; // 合并：本机当前优先
+    const clean = Object.assign(defaultSettingsFor(cls), prof);
+    lsSet("xs-settings-" + cls, JSON.stringify(clean), "阅读设置");
+    if (cls === settingsClass) {
+      settings = clean; appliedCurrent = true;
+      normalizeMode(); saveSettings(); applySettings(); applyBrightness();
+      if (typeof syncFpsMeter === "function") syncFpsMeter();
+    }
+  }
+  return appliedCurrent;
+}
+/* 窗口跨设备类（拉窄/拉宽/全屏横屏转正）：存好当前份，换上另一份 */
+function checkSettingsClass() {
+  const cls = deviceClass();
+  if (cls === settingsClass) return;
+  saveSettings();
+  settingsClass = cls;
+  settings = loadSettingsProfile(cls);
+  normalizeMode();
+  applySettings(); applyBrightness();
+  if (typeof syncFpsMeter === "function") syncFpsMeter();
+  if (typeof R !== "undefined" && R) renderReader(R.anchorPara);
+}
 /* 旧版本存的仿真（curl）或未知模式一律迁移到滑动；用户自己选的模式照常保留 */
 function normalizeMode() {
   if (!MODES[settings.mode]) { settings.mode = "slide"; saveSettings(); }
 }
 normalizeMode();
 const reducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-if (reducedMotion() && !localStorage.getItem("xs-settings")) settings.mode = "none"; // 系统开减少动态效果的新用户默认无动画翻页
+if (reducedMotion() && !localStorage.getItem("xs-settings") && !storedSettingsProfile(settingsClass)) settings.mode = "none"; // 系统开减少动态效果的新用户默认无动画翻页
 /* 震动反馈（按 Apple HIG 的触感分级映射，泰英定：全部单次一下，不连震）：
    selection 选择刻度 = 页签/模式/主题切换、滑杆刻度；
    light 轻触 = 开关、字号行距步进；
@@ -2369,6 +2561,26 @@ async function idbClear() {
       tx.objectStore(name).clear();
   });
 }
+/* 覆盖导入清旧库：删掉四个书 store 里所有不属于 keepIds 的记录
+   （含孤儿残留），一个事务完成；返回删除条数，失败返回 -1。
+   注意 IndexedDB 删记录后文件体积由浏览器后台回收，不会立刻变小，
+   但逻辑数据已彻底清除、不会再被读到或继续累积。 */
+async function idbPurgeExcept(keepIds) {
+  try {
+    let removed = 0;
+    await idbTx(["books", "bookMeta", "bookContent", "bookState"], "readwrite", tx => {
+      for (const name of ["books", "bookMeta", "bookContent", "bookState"]) {
+        const store = tx.objectStore(name);
+        const req = store.getAllKeys();
+        req.onsuccess = () => {
+          for (const key of req.result || [])
+            if (!keepIds.has(key)) { store.delete(key); removed++; }
+        };
+      }
+    });
+    return removed;
+  } catch(e) { reportSaveError("清理旧书架", e); return -1; }
+}
 async function kvGet(key) {
   try {
     const d = await db();
@@ -2475,6 +2687,9 @@ function syncFpsMeter() {
    大控件 backdrop blur 16→6px，帧预算让给动画本身；结束自动恢复。 */
 let animatingTimer = 0;
 function pulseAnimating(ms) {
+  // v1.9.2 手机端玻璃恒定不开关，.animating 类切换只会触发整页样式
+  // 重算+闪烁，手机直接跳过；桌面保持原降档逻辑
+  if (typeof localWidth === "function" && localWidth() < 900) return;
   document.body.classList.add("animating");
   clearTimeout(animatingTimer);
   animatingTimer = setTimeout(() => document.body.classList.remove("animating"), ms || 450);
@@ -3970,7 +4185,8 @@ async function exportBackup(list) {
     const zip = new JSZip();
     const meta = {
       app: "xiaoshuo-reader", version: APP_VERSION, exportedAt: new Date().toISOString(),
-      settings, nickname: nickname(), signature: signature(), readStats: readStats(),
+      settings, settingsProfiles: settingsProfilesForBackup(), settingsDeviceClass: settingsClass,
+      nickname: nickname(), signature: signature(), readStats: readStats(),
       replaceRules: globalReplace, tombstones: loadTombstones(), groups: allGroups(),
       avatar: avatarDataUrl ? "avatar.png" : null, books: [],
       customFont: null, // 下面填：自定义字体随备份走（默认包含，大小写在 meta 里）
@@ -4112,11 +4328,15 @@ async function importBackupFile(file) {
       }
       const oldIds = books.map(b => b.id);
       books = staged; added = staged.length;
-      for (const id of oldIds) await idbDelete(id);
-      if (meta.settings && typeof meta.settings === "object") {
-        settings = Object.assign(defaultSettings(), meta.settings);
-        normalizeMode(); saveSettings(); applySettings(); applyBrightness();
-      }
+      // v1.9.2 覆盖导入彻底清旧库（泰英：防存储越积越大）：新书全部
+      // 写好之后才动手（回滚安全不变），四个 store 里凡是不属于新书
+      // 的记录一律删掉——不只内存里记得的旧书，历史残留的孤儿记录
+      // （旧版大记录/失败导入残片）也一并清掉；内存章节缓存同步清。
+      const purged = await idbPurgeExcept(new Set(staged.map(b => b.id)));
+      if (purged < 0) for (const id of oldIds) await idbDelete(id); // 清理事务失败兜底逐本删
+      invalidateChapterCache();
+      if (typeof current !== "undefined") current = null;
+      applyImportedSettings(meta, true); // 手机/电脑档案各归其类，当前设备用自己那份
       if (meta.nickname) lsSet("xs-nickname", meta.nickname, "昵称");
       // 签名：新备份带字段（含主动清空的 ""/没设置过的 null）；旧备份没有此字段，恢复默认签名
       if ("signature" in meta) {
@@ -4206,6 +4426,7 @@ async function importBackupFile(file) {
           books.push(book); added++;
         } catch(e) { fails.push(`${m.title}：${e.message}`); }
       }
+      applyImportedSettings(meta, false); // 合并：另一类设备档案恢复，本机当前设置保留
       // 合并导入字体：本机没有才用备份的（和昵称/头像一样保留本机优先）
       if (!customFontMeta && meta.customFont && meta.customFont.file && zip.file(meta.customFont.file)) {
         try {
@@ -5661,9 +5882,8 @@ function showView(view, fromPop, opts) {
   $("#mine").classList.toggle("hidden", view !== "mine");
   currentView = view;
   const shown = view === "mine" ? $("#mine") : $("#shelf");
-  if (!opts.noFade && innerWidth < 900) { // 桌面整页淡入逐帧重绘玻璃，跳过（v1.9.1）
-    try { shown.animate([{opacity:0},{opacity:1}], {duration:160, easing:"ease-out"}); } catch(e) {}
-  }
+  // v1.9.2 整页淡入去掉：整页 opacity 动画逐帧重绘玻璃卡，是切页
+  // 闪烁/掉帧来源之一；底导航弹簧胶囊已提供切页动感
   if (!opts.noFade) navPillSpring(view);
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
@@ -5786,6 +6006,8 @@ function tabSwipeStart(e) {
   if (p.x < 18 || p.x > localWidth() - 18) return; // 边缘留给系统返回手势
   tabSwipeCandidate = {id: e.pointerId, x0: p.x, y0: p.y,
     samples: [{x: p.x, t: performance.now()}]};
+  // 预提升当前页图层：横滑锁定那帧不再现场建图层（闪烁源之一）
+  $("#" + currentView)?.classList.add("tab-swipe-armed");
 }
 function tabSwipeLock(c, p) {
   const from = currentView, to = from === "shelf" ? "mine" : "shelf";
@@ -5845,7 +6067,7 @@ function tabSwipeFinish(commit) {
       try { el.getAnimations().forEach(a => { a.onfinish = null; a.oncancel = null; a.cancel(); }); } catch(err) {}
     });
     [s.fromEl, s.toEl].forEach(el => {
-      el.classList.remove("tab-swipe-page");
+      el.classList.remove("tab-swipe-page", "tab-swipe-armed");
       el.style.transform = ""; el.style.height = ""; el.style.zIndex = "";
     });
     s.heads.forEach(h => { h.style.transform = ""; });
@@ -5895,11 +6117,14 @@ function initTabSwipe() {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
     if (Math.abs(dx) > Math.abs(dy) * 1.15) tabSwipeLock(c, p); else if (Math.abs(dy) > 18) {
       tabSwipeCandidate = null; // 纵滑：交给原生滚动
+      $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
     }
   }, {passive: true});
   const end = (e, cancelled) => {
-    if (tabSwipeCandidate && e.pointerId === tabSwipeCandidate.id)
+    if (tabSwipeCandidate && e.pointerId === tabSwipeCandidate.id) {
       tabSwipeCandidate = null;
+      $$(".tab-swipe-armed").forEach(el => el.classList.remove("tab-swipe-armed"));
+    }
     const s = tabSwipe;
     if (!s || e.pointerId !== s.id) return;
     if (cancelled) { tabSwipeFinish(false); return; }
@@ -6397,11 +6622,14 @@ function bindEvents() {
   let scrollRaf = 0, scrollIdleTimer = 0;
   const onAnyScroll = () => {
     if (document.body.classList.contains("overlay-lock")) return; // 锁定期不切玻璃档，防闪
-    if (!document.body.classList.contains("is-scrolling"))
-      document.body.classList.add("is-scrolling"); // 滚动期玻璃模糊降档保帧率
-    clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = setTimeout(() =>
-      document.body.classList.remove("is-scrolling"), 160);
+    // v1.9.2 手机端不再切 is-scrolling（玻璃恒定，切换=闪烁+重算）
+    if (localWidth() >= 900) {
+      if (!document.body.classList.contains("is-scrolling"))
+        document.body.classList.add("is-scrolling"); // 滚动期玻璃模糊降档保帧率
+      clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = setTimeout(() =>
+        document.body.classList.remove("is-scrolling"), 160);
+    }
     if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onShelfScroll(); });
   };
@@ -6627,6 +6855,7 @@ function bindEvents() {
   let resizeTimer = null, lastWinW = innerWidth;
   window.addEventListener("resize", () => {
     syncFsRotation(); // 全屏被转横屏/转回竖屏都在这里兜住
+    checkSettingsClass(); // v1.9.2 跨手机/电脑类时切换设置档案
     // 只在宽度变化时重排：手机地址栏伸缩只有高度变化，不重排、不跳位置
     if (innerWidth === lastWinW) return;
     lastWinW = innerWidth;
