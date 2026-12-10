@@ -70,7 +70,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.7";
+    private static final String APP_VERSION = "1.0.8";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -615,14 +615,35 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // v1.0.8 WebView 生命周期：后台回来显式恢复 WebView 渲染/
+        // 定时器，再重申沉浸式+最高刷新率，避免回前台头几帧停在
+        // 旧档位或 rAF 节奏未恢复就滑动。
+        try { if (webView != null) { webView.onResume(); webView.resumeTimers(); } }
+        catch (Throwable ignored) { }
         applyImmersive();
         try { getWindow().getDecorView().post(this::applyImmersive); } catch (Throwable ignored) { }
     }
 
     @Override
+    protected void onPause() {
+        // v1.0.8 进后台暂停 WebView 渲染与 JS 定时器：后台不空转
+        // 耗电抢帧，回前台由 onResume 恢复；书架数据在 IndexedDB，
+        // 暂停不丢数据。
+        try { if (webView != null) { webView.onPause(); webView.pauseTimers(); } }
+        catch (Throwable ignored) { }
+        super.onPause();
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) applyImmersive();
+        if (hasFocus) {
+            applyImmersive();
+            // 获焦后下一帧再重申一次：系统栏唤出/切回应用时刷新率
+            // 档位可能在获焦瞬间被系统重置（与 onResume 同做法）。
+            try { getWindow().getDecorView().post(this::applyImmersive); }
+            catch (Throwable ignored) { }
+        }
     }
 
     @Override

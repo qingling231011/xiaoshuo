@@ -8,8 +8,8 @@ export JAVA_HOME="$TC/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="$TC/sdk/build-tools/34.0.0"
 ANDROID_JAR="$TC/sdk/platforms/android-34/android.jar"
-VERSION_NAME="${VERSION_NAME:-1.0.7}"
-VERSION_CODE="${VERSION_CODE:-8}"
+VERSION_NAME="${VERSION_NAME:-1.0.8}"
+VERSION_CODE="${VERSION_CODE:-9}"
 OUT="dist/xiaoshuo-app-v${VERSION_NAME}.apk"
 rm -rf build && mkdir -p build/compiled build/classes build/dex dist
 
