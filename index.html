@@ -1784,6 +1784,52 @@ body.fs-rotated .read-bar{-webkit-backdrop-filter:blur(8px) saturate(145%);backd
 body.fs-rotated .tab-swipe-page{background:#f4f6f2;box-shadow:0 0 16px rgba(30,60,110,.16)}
 body.fs-rotated.night .tab-swipe-page{background:#1d1915}
 body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none}
+
+/* ================= v1.9.4 手机顿挫/重影专项（泰英实机录屏） =================
+   录屏帧：横滑/滚动时整页半透明双影、帧率 70-102。根因叠加：
+   ①横滑把两页做成 height=视口+滚动位 的巨型 fixed 图层平移，
+     安卓 WebView 对超高合成层分块光栅化跟不上，旧块残留成双影；
+   ②顶栏展开/收起内容 opacity 交叉淡入 + FLIP 纵向拉伸 3 倍多，
+     形变中途两套文字叠着就是重影；
+   ③书卡上每本两个小 backdrop（⋯钮/格式徽标）+筛选 chip/搜索框
+     等残余 backdrop 压在滚动内容上逐帧重采样；
+   ④renderMine 在横滑锁定帧重建统计、日历 450ms 后在吸附动画
+     中途重渲染，主线程长帧=一顿一顿。
+   修法：横滑页改视口大小裁剪层、内层平移（图层面积=一屏）；
+   指针移动 rAF 合并；renderMine 签名去重+日历空闲渲染；手机残余
+   backdrop 全清、阴影降档；顶栏内容瞬时切换、FLIP 拉伸钳制。 */
+.page-inner{display:flex;flex-direction:column;min-height:100dvh}
+.tab-swipe-page{contain:layout paint style}
+.tab-swipe-page>.page-inner{will-change:transform;backface-visibility:hidden}
+.tab-swipe-armed>.page-inner{will-change:transform;backface-visibility:hidden}
+@media(max-width:899px){
+  /* 残余小 backdrop 全清（每本书两个，滚动时逐帧重采样背景） */
+  .book-menu-btn,.cover-fmt,.chip,.stepper,.search-row input,.btn,.mini-btn,
+  .filter-chip,.mine-back,.panel-close,.empty-shelf .big,.cal-nav button,
+  .bar-btn,.side-tools button,.toc-item,.menu-list button{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .book-menu-btn,.cover-fmt{background:rgba(20,30,45,.52)}
+  /* 阴影降档：大模糊阴影是滚动重绘大头，观感保留层次即可 */
+  :root{--glass-shadow:0 6px 18px rgba(40,80,140,.14),0 1px 5px rgba(40,80,140,.08),
+    inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(var(--accent-rgb),.10)}
+  body.night{--glass-shadow:0 6px 18px rgba(0,0,0,.40),0 1px 5px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(200,232,255,.28),inset 0 -1px 0 rgba(0,0,0,.30)}
+  .cover{box-shadow:0 4px 12px rgba(50,80,130,.16),0 1px 3px rgba(50,80,130,.10),
+    inset 4px 0 10px rgba(0,0,0,.14)}
+  .tab-swipe-page{box-shadow:none}
+  /* 顶栏形变：内容瞬时切换，不交叉淡入（双影源）；scrolled 不再
+     触发背景/阴影/transform 过渡逐帧重绘 */
+  .head-full,.head-full>.shelf-head-in,.shelf-head-mini,
+  .mine-head-full,.mine-head-full>.mine-head-full-in,.mine-head-mini{transition:none}
+  .shelf-head,.mine-head{transition:none}
+  body.scrolled .shelf-head{transform:none}
+}
+body.fs-rotated .book-menu-btn,body.fs-rotated .cover-fmt,body.fs-rotated .chip,
+body.fs-rotated .search-row input,body.fs-rotated .btn,body.fs-rotated .mini-btn,
+body.fs-rotated .filter-chip,body.fs-rotated .mine-back,body.fs-rotated .panel-close{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.fs-rotated .head-full,body.fs-rotated .shelf-head-mini,
+body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
 </style>
 
 </head>
@@ -1793,7 +1839,7 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
 
 
 <!-- 书架 -->
-<div id="shelf">
+<div id="shelf"><div class="page-inner">
   <div id="shelf-head-spacer" aria-hidden="true"></div>
   <header class="shelf-head" id="shelf-head"><div class="head-full"><div class="shelf-head-in">
     <div class="shelf-title-row">
@@ -1830,12 +1876,12 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.3 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
-</div>
+  <footer class="shelf-foot">小说阅读器 v1.9.4 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+</div></div>
 
 
 <!-- 我的 -->
-<div id="mine" class="hidden">
+<div id="mine" class="hidden"><div class="page-inner">
   <div id="mine-head-spacer" aria-hidden="true"></div>
   <header class="mine-head" id="mine-head"><div class="mine-head-full"><div class="mine-head-full-in">
     <div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div>
@@ -1892,17 +1938,17 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.3 · 青灵<br>
+      小说阅读器 v1.9.4 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.3</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.4</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
-</div>
+</div></div>
 <nav class="bottom-nav"><span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
   <button data-view="shelf" class="on" aria-label="书架"><span class="ico" data-icon="books"></span><small>书架</small></button>
   <button data-view="mine" aria-label="我的"><span class="ico" data-icon="user"></span><small>我的</small></button>
@@ -1931,7 +1977,6 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     <button class="bar-btn" id="btn-back" title="返回书架" aria-label="返回书架"><span class="ico" data-icon="chevron-left"></span></button>
     <div class="bar-title"><div class="bt" id="bar-book-title"></div><div class="bc" id="bar-chapter-title"></div></div>
     <button class="bar-btn" id="btn-bookmark" title="书签" aria-label="书签"><span class="ico" data-icon="bookmark"></span></button>
-    <button class="bar-btn" id="btn-more" title="更多" aria-label="更多"><span class="ico" data-icon="ellipsis"></span></button>
   </div></div>
   <div class="read-bar" id="bar-bottom">
     <div class="progress-row">
@@ -2025,7 +2070,7 @@ body.fs-rotated #bookmark-ribbon{-webkit-backdrop-filter:none;backdrop-filter:no
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2056,7 +2101,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.3";
+const APP_VERSION = "1.9.4";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5771,8 +5816,16 @@ function renderAvatar() {
   const mini = $("#mine-mini-avatar");
   if (mini) { if (html) mini.innerHTML = html; else mini.textContent = nickname().slice(0, 1); }
 }
+let _mineSig = "", _mineCalTimer = 0;
 function renderMine() {
   const st = statsSummary();
+  // v1.9.4 签名去重：横滑锁定/切页都会调 renderMine，数据没变就
+  // 不重建统计 DOM、不重排日历，避免动画中途主线程长帧（一顿一顿）
+  const sig = [st.today, st.month, st.total, st.finished, st.reading, st.wordsRead,
+    activeBooks().length, nickname(), signature(), avatarDataUrl ? 1 : 0,
+    calYear, calMonth].join("|");
+  if (sig === _mineSig) return;
+  _mineSig = sig;
   const name = nickname();
   $("#mine-name").textContent = name;
   const miniName = $("#mine-mini-name"); if (miniName) miniName.textContent = name;
@@ -5786,8 +5839,15 @@ function renderMine() {
     [st.reading + " 本", "正在读"],
     [fmtChars(Math.round(st.wordsRead)), "累计读过"],
   ].map(([v, l]) => `<div class="stat-card"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join("");
-  // 日历/存储/安装信息延后到切页淡入之后，不堵动画首帧
-  setTimeout(() => { renderCalendar(calYear, calMonth); updateStorageInfo(); updateInstallInfo(); }, 450);
+  // 日历/存储/安装信息延后到空闲时渲染：原 450ms 定时正落在横滑
+  // 吸附动画中途重排整月日历，是顿挫来源之一（v1.9.4）
+  clearTimeout(_mineCalTimer);
+  const later = () => { renderCalendar(calYear, calMonth); updateStorageInfo(); updateInstallInfo(); };
+  if (!$("#cal-grid").children.length) { later(); return; } // 首次没日历可看，同步渲染免标题空白
+  _mineCalTimer = setTimeout(() => {
+    if (window.requestIdleCallback) requestIdleCallback(later, {timeout: 1500});
+    else later();
+  }, 700);
 }
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 let calSelected = null; // v1.8.19 选中的日期 key，翻月保留、翻回该月恢复高亮与详情
@@ -5929,15 +5989,15 @@ window.addEventListener("popstate", () => {
 
 /* 底导航弹簧胶囊（v1.9.1，泰英）：指示胶囊在书架/我的之间弹簧滑动，
    点按带弹性过冲，左右滑时跟随手指进度，只改 transform。 */
-let navPillFrac = 0, navPillAnim = null; // 0=书架 1=我的
+let navPillFrac = 0, navPillAnim = null, _navPillEl = null; // 0=书架 1=我的
 function navPillSet(frac, stretch) {
-  const pill = $("#nav-pill"); if (!pill) return;
+  const pill = _navPillEl || (_navPillEl = $("#nav-pill")); if (!pill) return;
   if (navPillAnim) { try { navPillAnim.cancel(); } catch(e) {} navPillAnim = null; } // fill 终点会压住跟手 transform
   navPillFrac = frac;
   pill.style.transform = `translate3d(${(frac * 100).toFixed(2)}%,0,0) scaleX(${stretch || 1})`;
 }
 function navPillSpring(view) {
-  const pill = $("#nav-pill"); if (!pill) return;
+  const pill = _navPillEl || (_navPillEl = $("#nav-pill")); if (!pill) return;
   const target = view === "mine" ? 1 : 0, from = navPillFrac;
   if (navPillAnim) { try { navPillAnim.cancel(); } catch(e) {} navPillAnim = null; }
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -6034,11 +6094,15 @@ function tabSwipeLock(c, p) {
   document.body.classList.add("tab-swiping");
   pulseAnimating(700); // 滑动期间玻璃模糊降档保帧率
   const baseY = v => isFsRotated() ? viewScroll[from] - viewScroll[v] : -viewScroll[v];
-  const heads = [];
+  const heads = [], inners = {};
   [[fromEl, from], [toEl, to]].forEach(([el, v]) => {
     el.classList.add("tab-swipe-page");
-    el.style.height = (H + viewScroll[v]) + "px"; // 整屏纸面，内容按各自滚动位显示
+    // v1.9.4 视口裁剪层：页框只占一屏（旧版 height=视口+滚动位
+    // 的巨型图层分块光栅化跟不上，旧块残留成半透明双影），
+    // 内容由内层平移显示各自滚动位
+    el.style.height = H + "px";
     el.style.zIndex = v === to ? "31" : "30";
+    inners[v] = el.querySelector(".page-inner");
     const head = el.querySelector(".shelf-head,.mine-head");
     if (head && head.classList.contains("is-floating")) {
       // 悬浮灵动岛在平移的页面里会跟着卷走，反向补偿钉回顶部原位
@@ -6047,8 +6111,9 @@ function tabSwipeLock(c, p) {
       heads.push(head);
     }
   });
-  tabSwipe = {id: c.id, from, to, dir, W, fromEl, toEl, heads,
-    fromBaseY: baseY(from), toBaseY: baseY(to), dx: 0, x0: c.x0, samples: c.samples};
+  tabSwipe = {id: c.id, from, to, dir, W, fromEl, toEl, heads, inners,
+    fromBaseY: baseY(from), toBaseY: baseY(to), dx: 0, rawDx: 0, raf: 0,
+    x0: c.x0, samples: c.samples};
   tabSwipeCandidate = null;
   tabSwipeApply(p.x - c.x0);
 }
@@ -6062,11 +6127,12 @@ function tabSwipeApply(rawDx) {
   const baseFrac = s.from === "mine" ? 1 : 0;
   const prog = Math.max(-.12, Math.min(1, -s.dir * dx / s.W));
   navPillSet(baseFrac + (s.to === "mine" ? prog : -prog), 1 + Math.min(.14, Math.abs(dx) / s.W * .18));
-  s.fromEl.style.transform = `translate3d(${dx.toFixed(1)}px,${s.fromBaseY}px,0)`;
-  s.toEl.style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,${s.toBaseY}px,0)`;
+  s.inners[s.from].style.transform = `translate3d(${dx.toFixed(1)}px,${s.fromBaseY}px,0)`;
+  s.inners[s.to].style.transform = `translate3d(${(dx + s.dir * s.W).toFixed(1)}px,${s.toBaseY}px,0)`;
 }
 function tabSwipeFinish(commit) {
   const s = tabSwipe; if (!s) return;
+  if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; tabSwipeApply(s.rawDx); }
   tabSwipe = null;
   tabSwipeSuppressClickUntil = Date.now() + 450;
   const targetDx = commit ? -s.dir * s.W : 0;
@@ -6077,8 +6143,10 @@ function tabSwipeFinish(commit) {
     if (cleaned) return; cleaned = true;
     // fill:forwards 的吸附动画必须取消，否则目标页之后再显示时
     // 还被动画的终点 transform 压在屏幕外（实测短滑弹回后点导航中招）
-    [s.fromEl, s.toEl].forEach(el => {
+    if (s.raf) cancelAnimationFrame(s.raf);
+    [s.inners[s.from], s.inners[s.to]].forEach(el => {
       try { el.getAnimations().forEach(a => { a.onfinish = null; a.oncancel = null; a.cancel(); }); } catch(err) {}
+      el.style.transform = "";
     });
     [s.fromEl, s.toEl].forEach(el => {
       el.classList.remove("tab-swipe-page", "tab-swipe-armed");
@@ -6096,15 +6164,15 @@ function tabSwipeFinish(commit) {
     }
   };
   navPillSpring(commit ? s.to : s.from);
-  if (reduced || dist < 2 || !s.fromEl.animate) { cleanup(); return; }
+  if (reduced || dist < 2 || !s.inners[s.from].animate) { cleanup(); return; }
   pulseAnimating(420);
   const dur = Math.max(180, Math.min(340, dist / s.W * 420));
   const ease = "cubic-bezier(.22,1,.36,1)";
-  const a1 = s.fromEl.animate(
+  const a1 = s.inners[s.from].animate(
     [{transform: `translate3d(${s.dx}px,${s.fromBaseY}px,0)`},
      {transform: `translate3d(${targetDx}px,${s.fromBaseY}px,0)`}],
     {duration: dur, easing: ease, fill: "forwards"});
-  s.toEl.animate(
+  s.inners[s.to].animate(
     [{transform: `translate3d(${s.dx + s.dir * s.W}px,${s.toBaseY}px,0)`},
      {transform: `translate3d(${targetDx + s.dir * s.W}px,${s.toBaseY}px,0)`}],
     {duration: dur, easing: ease, fill: "forwards"});
@@ -6122,7 +6190,12 @@ function initTabSwipe() {
       const p = localPoint(e), now = performance.now();
       s.samples.push({x: p.x, t: now});
       while (s.samples.length > 2 && now - s.samples[0].t > 120) s.samples.shift();
-      tabSwipeApply(p.x - s.x0);
+      // v1.9.4 指针事件可比刷新率更密，合并到每帧一次写 transform，
+      // 避免一帧内多次样式写入/胶囊重算挤占 8.3ms 帧预算
+      s.rawDx = p.x - s.x0;
+      if (!s.raf) s.raf = requestAnimationFrame(() => {
+        if (tabSwipe === s) { s.raf = 0; tabSwipeApply(s.rawDx); }
+      });
       return;
     }
     if (!c || e.pointerId !== c.id) return;
@@ -6538,7 +6611,7 @@ function bindEvents() {
      dx 从旧中心差插值到 0，第一帧起中心对齐，不先往右收再弹回。 */
   function createIsland(head, spacer, mini, onMiniClick, collapseAt) {
     let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
-    let expandScrollY = 0, anim = null, token = 0;
+    let expandScrollY = 0, anim = null, token = 0, marginCache = null;
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
     function setState(next) {
       if (next === state || !head) return;
@@ -6547,9 +6620,13 @@ function bindEvents() {
       head.style.transition = ""; head.style.transform = "";
       head.style.transformOrigin = ""; head.style.left = "";
       if (next !== "flow" && state === "flow") {
-        const cs = getComputedStyle(head);
-        spacer.style.height = (head.offsetHeight +
-          parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)) + "px";
+        // 边距只测一次并缓存：滚动中途 getComputedStyle+offsetHeight
+        // 会强制同步布局，是收起那一帧顿挫的来源之一（v1.9.4）
+        if (marginCache == null) {
+          const cs = getComputedStyle(head);
+          marginCache = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+        }
+        spacer.style.height = (firstRect.height + marginCache) + "px";
         head.classList.add("is-floating");
       }
       if (next === "flow") {
@@ -6567,8 +6644,11 @@ function bindEvents() {
       const clamp = (v, m) => Math.max(-m, Math.min(m, v));
       const dx = clamp((firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2), 60);
       const dy = clamp(firstRect.top - lastRect.top, 90);
-      const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
-      const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
+      // 拉伸钳制：展开卡高约 190、药丸 54，sy 原样约 3.5 倍纵向
+      // 拉伸，文字被拉成半透明重影（录屏帧可见）；钳到 1.5 以内，
+      // 形变仍连贯但不再糊成双影（v1.9.4）
+      const sx = Math.max(.8, Math.min(1.25, lastRect.width ? firstRect.width / lastRect.width : 1));
+      const sy = Math.max(.67, Math.min(1.5, lastRect.height ? firstRect.height / lastRect.height : 1));
       const myToken = ++token;
       head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = floating ? "-50%" : "0px";
@@ -6577,7 +6657,7 @@ function bindEvents() {
       const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!isFsRotated() && head.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
         anim = head.animate([{transform: from}, {transform: to}],
-          {duration: reduced ? 1 : 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
+          {duration: reduced ? 1 : 360, easing: "cubic-bezier(.32,1.10,.36,1)"});
         anim.onfinish = () => { if (myToken === token) { anim = null; head.classList.remove("is-morphing"); } };
         anim.oncancel = () => { if (myToken === token) head.classList.remove("is-morphing"); };
       } else {
@@ -6628,7 +6708,9 @@ function bindEvents() {
     if (document.body.classList.contains("tab-swiping")) return; // 左右滑期间文档位被钳 0，别误判回顶部展开
     if (document.body.classList.contains("overlay-lock")) return; // v1.9.1 弹窗锁滚动位被钳 0，灵动岛别误展开（⋯菜单整屏闪根因）
     const y = appScrollY();
-    document.body.classList.toggle("scrolled", y > 10);
+    const sc = y > 10;
+    if (sc !== onShelfScroll._sc) { onShelfScroll._sc = sc;
+      document.body.classList.toggle("scrolled", sc); }
     shelfIsland.onScroll(y, lastScrollY, !shelfEl.classList.contains("hidden"));
     mineIsland.onScroll(y, lastScrollY, !mineEl.classList.contains("hidden"));
     lastScrollY = y;
@@ -6724,7 +6806,7 @@ function bindEvents() {
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
   $("#btn-bookmark").onclick = () => toggleBookmark(false);
-  $("#btn-more").onclick = () => { haptic("light"); readerMoreMenu(); };
+  // v1.9.4 阅读顶栏去掉 ⋯（与底部「更多」重复，泰英），保留返回/书名/书签
   const more2 = $("#btn-more2"); if (more2) more2.onclick = () => { haptic("light"); readerMoreMenu(); };
   const autoBtn = $("#btn-auto-read");
   if (autoBtn) autoBtn.onclick = () => { closePanels(); if (!R) { toast("先打开一本书再自动阅读"); return; } startAutoRead(); };
