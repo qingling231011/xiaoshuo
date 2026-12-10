@@ -1625,7 +1625,8 @@ body.animating .shelf-head,body.animating .mine-head,
 body.is-scrolling .shelf-head,body.is-scrolling .mine-head{
   background:var(--glass-sheen),rgba(252,253,255,.94)}
 body.night.animating .shelf-head,body.night.animating .mine-head,
-body.night.is-scrolling .shelf-head,body.night.is-scrolling .mine-head{
+body.night.is-scrolling .shelf-head,body.night.is-scrolling .mine-head,
+body.night.scrolled .shelf-head.is-collapsed,body.night.scrolled .mine-head.is-collapsed{
   background:var(--glass-sheen),rgba(32,42,56,.94)}
 @media(min-width:900px){
   /* 桌面玻璃面积大：高不透明卡片一律不做背景模糊（quickLiquid 的
@@ -1929,6 +1930,120 @@ body.night .search-row input:focus,body.night .search-row input:focus-visible{
     0 6px 24px rgba(var(--accent-rgb),.28),
     0 2px 8px rgba(0,0,0,.30),
     inset 0 1px 0 rgba(200,232,255,.35)}
+
+/* v1.9.9 灵动岛主题色三态一致（泰英：书架/「我的」灵动岛展开长在
+   最顶部时有淡淡的主题色，收起来成胶囊就没有主题色效果了，要保持
+   一贯一致）。根因：展开大卡晕染 accent2 .30-.38 + accent .12-.16
+   + 155deg 渐变，收起药丸历次为防蓝块/透底被改弱到只剩 accent2
+   .10-.14 一层，形变/滚动/动画期更是纯白 .94 无晕染，书架还有 body.scrolled
+   纯白 .78 以更高特异性盖掉收起态，于是收起就
+   像换了个白色胶囊。修法：收起药丸、悬浮展开、形变/滚动/动画期
+   统一同一套主题色层（与展开大卡同强度：右上 accent2 光晕 .30、
+   左下 accent 微光 .14、155deg 主题渐变），只底色不透明度分档
+   （收起 .94 / 悬浮展开 .98 厚实，v1.9.8 不变），换主题色三态
+   一起跟随；边框也改主题色描边（原悬浮展开边框写死浅蓝，换主题
+   色不跟随）。高不透明底保留，压内容不透、不染蓝块。 */
+.shelf-head.is-collapsed,.mine-head.is-collapsed,
+.shelf-head.is-morphing,.mine-head.is-morphing,
+.shelf-head.is-morphing.is-collapsed,.mine-head.is-morphing.is-collapsed,
+body.animating .shelf-head,body.animating .mine-head,
+body.is-scrolling .shelf-head,body.is-scrolling .mine-head,
+body.scrolled .shelf-head.is-collapsed,body.scrolled .mine-head.is-collapsed{
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgba(252,253,255,.30) 52%,rgba(var(--accent-rgb),.11)),
+    rgba(252,253,255,.94);
+  border-color:rgba(var(--accent2-rgb),.45)}
+.shelf-head.is-floating:not(.is-collapsed),.mine-head.is-floating:not(.is-collapsed){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.16),rgba(252,253,255,.30) 52%,rgba(var(--accent-rgb),.11)),
+    rgba(252,253,255,.98);
+  border-color:rgba(var(--accent2-rgb),.50)}
+body.night .shelf-head.is-collapsed,body.night .mine-head.is-collapsed,
+body.night .shelf-head.is-morphing,body.night .mine-head.is-morphing,
+body.night .shelf-head.is-morphing.is-collapsed,body.night .mine-head.is-morphing.is-collapsed,
+body.night.animating .shelf-head,body.night.animating .mine-head,
+body.night.is-scrolling .shelf-head,body.night.is-scrolling .mine-head,
+body.night.scrolled .shelf-head.is-collapsed,body.night.scrolled .mine-head.is-collapsed{
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.12),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgba(30,40,54,.30) 55%,rgba(var(--accent-rgb),.12)),
+    rgba(30,40,54,.94);
+  border-color:rgba(var(--accent2-rgb),.40)}
+body.night .shelf-head.is-floating:not(.is-collapsed),
+body.night .mine-head.is-floating:not(.is-collapsed){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.12),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.18),rgba(30,40,54,.30) 55%,rgba(var(--accent-rgb),.12)),
+    rgba(30,40,54,.98);
+  border-color:rgba(var(--accent2-rgb),.42)}
+
+/* v1.9.9 追加（泰英：我的透明度是对的，书架还在变，书架各状态与
+   「我的」完全一致）：书架独有跳变点是 body.scrolled（滚过 10px 就
+   触发）在展开未收起时整块换成纯白 .78 底，「我的」scrolled 只加
+   阴影不换底，所以书架一滑透明度就变、「我的」不变。修法：展开
+   贴顶书架/「我的」共用同一套底（以「我的」原值为准，含手机/
+   桌面/夜间），scrolled 不再换底（只阴影，两页一致）；收起/悬浮
+   展开/形变/动画期上块已同栈同不透明度；桌面背景模糊书架原
+   blur(6px)、「我的」blur(10px) 也统一为「我的」的 10px，透感
+   一致（动画/滚动/形变期两页同为无模糊）。 */
+.shelf-head:not(.is-collapsed):not(.is-floating),
+.mine-head:not(.is-collapsed):not(.is-floating){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.38),transparent 58%),
+    radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.16),transparent 60%),
+    linear-gradient(155deg,rgba(var(--accent2-rgb),.20),rgba(252,253,255,.42) 52%,rgba(var(--accent-rgb),.13))}
+body.night .shelf-head:not(.is-collapsed):not(.is-floating),
+body.night .mine-head:not(.is-collapsed):not(.is-floating){
+  background:var(--glass-sheen),
+    radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.30),transparent 58%),
+    linear-gradient(155deg,rgba(var(--accent-rgb),.22),rgba(30,40,54,.55) 55%,rgba(var(--accent-rgb),.14))}
+@media(max-width:899px){
+  .shelf-head:not(.is-collapsed):not(.is-floating),
+  .mine-head:not(.is-collapsed):not(.is-floating){
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.32),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.14),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent2-rgb),.18),rgba(252,253,255,.90) 52%,rgba(var(--accent-rgb),.11))}
+  body.night .shelf-head:not(.is-collapsed):not(.is-floating),
+  body.night .mine-head:not(.is-collapsed):not(.is-floating){
+    background:var(--glass-sheen),
+      radial-gradient(90% 140% at 92% -30%,rgba(var(--accent2-rgb),.26),transparent 58%),
+      radial-gradient(70% 120% at -8% 110%,rgba(var(--accent-rgb),.12),transparent 60%),
+      linear-gradient(155deg,rgba(var(--accent-rgb),.20),rgba(30,40,54,.92) 55%,rgba(var(--accent-rgb),.12))}
+}
+@media(min-width:900px){
+  .shelf-head,.mine-head{-webkit-backdrop-filter:blur(10px) saturate(145%);
+    backdrop-filter:blur(10px) saturate(145%)}
+  body.animating .shelf-head,body.animating .mine-head,
+  body.is-scrolling .shelf-head,body.is-scrolling .mine-head,
+  .shelf-head.is-morphing,.mine-head.is-morphing{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* v1.9.9 搜索聚焦再收细（泰英真机截图：v1.9.8 光晕还是粗蓝圈、
+   且光晕成方块不贴胶囊圆角）：去掉 3px 淡圈 + 24px 大发光
+   （大模糊阴影在圆角外扩散成方块感），改细主题色边框 +
+   1px 贴边描圈（box-shadow spread 沿 999px 胶囊圆角走，严丝
+   合缝贴形）+ 极淡小阴影，聚焦可辨但不抢眼、不成块。 */
+.search-row input:focus,.search-row input:focus-visible{outline:none;
+  border-radius:999px;
+  border-color:rgba(var(--accent2-rgb),.45);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 0 0 1px rgba(var(--accent2-rgb),.18),
+    0 2px 8px rgba(var(--accent-rgb),.06),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+body.night .search-row input:focus,body.night .search-row input:focus-visible{
+  border-radius:999px;
+  border-color:rgba(var(--accent2-rgb),.40);
+  background:rgba(24,34,48,.92);
+  box-shadow:0 0 0 1px rgba(var(--accent2-rgb),.20),
+    0 2px 8px rgba(0,0,0,.20),
+    inset 0 1px 0 rgba(200,232,255,.30)}
 </style>
 
 </head>
@@ -1975,7 +2090,7 @@ body.night .search-row input:focus,body.night .search-row input:focus-visible{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.8 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.9 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2037,12 +2152,12 @@ body.night .search-row input:focus,body.night .search-row input:focus-visible{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.8 · 青灵<br>
+      小说阅读器 v1.9.9 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.8</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.9</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2169,7 +2284,7 @@ body.night .search-row input:focus,body.night .search-row input:focus-visible{
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.9 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2200,7 +2315,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.8";
+const APP_VERSION = "1.9.9";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
