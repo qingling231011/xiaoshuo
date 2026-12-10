@@ -2874,10 +2874,21 @@ body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
   background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
 .shelf-actions .btn{color:var(--ink)}
 .shelf-actions .btn.primary{color:var(--on-accent)}
+/* ================= v2.1.7 App 壳内删全屏入口（泰英） =================
+   安卓壳已是沉浸全屏，三个全屏入口在壳内都没用，隐藏：书架顶栏
+   「全屏」钮、「我的」里「网页全屏」、阅读页全屏（桌面侧工具钮
+   #side-full 在此隐藏；「更多」菜单里的「全屏阅读」项在
+   readerMoreMenu 里按 in-app 不生成）。浏览器版（Via/vivo/Chrome/
+   桌面）三处全部保留。body.in-app 由壳 bridge 检测加上（见 body 后
+   内联脚本与初始化兜底）。display:none 不留空洞：shelf-actions 是
+   flex+gap、mine-menu 是 flex column，隐藏后自动收拢。 */
+body.in-app #btn-fullscreen,body.in-app #mine-fullscreen,body.in-app #side-full{display:none!important}
 </style>
 
 </head>
 <body>
+<script>/* v2.1.7：安卓壳内标记 in-app，隐藏三个全屏入口（渲染前执行，不闪现） */
+try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBridge.checkUpdate))document.body.classList.add("in-app")}catch(e){}</script>
 <div id="app-root">
 <div id="boot-skeleton" aria-hidden="true"><div class="sk-head"><div class="sk-line sk-title"></div><div class="sk-line sk-sub"></div><div class="sk-line sk-search"></div></div><div class="sk-grid"><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div></div></div>
 
@@ -2922,7 +2933,7 @@ body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2984,7 +2995,7 @@ body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.6 · 青灵<br>
+      小说阅读器 v2.1.7 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3118,7 +3129,7 @@ body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3158,7 +3169,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.6";
+const APP_VERSION = "2.1.7";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7566,7 +7577,8 @@ function readerMoreMenu() {
     {icon: "note", label: "导出划线笔记", fn: () => exportNotes([R.book])},
     {icon: "sliders", label: "替换净化", fn: () => openReplaceManager(R.book)},
     ...(R.book.format === "txt" ? [{icon: "list", label: "目录规则", fn: () => openTxtRulePicker(R.book)}] : []),
-    {icon: "expand", label: "全屏阅读", fn: toggleFullscreen},
+    /* v2.1.7：App 壳内已沉浸全屏，不生成全屏入口（浏览器版保留） */
+    ...(document.body.classList.contains("in-app") ? [] : [{icon: "expand", label: "全屏阅读", fn: toggleFullscreen}]),
     {icon: "info", label: "本书信息", fn: () => {
       const b = R.book;
       showModal(`<h3>《${esc(b.title)}》</h3><p>作者：${esc(b.author || "佚名")}
@@ -7580,7 +7592,7 @@ function readerMoreMenu() {
   $("#more-title").textContent = `《${R.book.title}》`;
   // v2.1.5 同一本书重复打开不重建菜单 DOM（重建会逼弹出首帧重光栅）；
   // 闭包引用 R.book，换书时 key 变化自动重建。fn 每次刷新绑定。
-  const moreKey = R.book.id + "|" + R.book.format;
+  const moreKey = R.book.id + "|" + R.book.format + "|" + (document.body.classList.contains("in-app") ? "app" : "web");
   const moreList = $("#more-list");
   if (moreList._key !== moreKey || !moreList.children.length) {
     moreList._key = moreKey;
@@ -8067,6 +8079,8 @@ function bindEvents() {
   const mineNotes = $("#mine-export-notes");
   if (mineNotes) mineNotes.onclick = () => exportNotes(activeBooks());
   $("#mine-settings").onclick = () => openSettings("mine");
+  /* v2.1.7 兜底：bridge 若注入较晚，初始化时再标记一次 */
+  try{const b=window.AndroidBridge;if(b&&(b.appVersion||b.checkUpdate))document.body.classList.add("in-app")}catch(e){}
   const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
   const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
   const onFsChange = () => {
