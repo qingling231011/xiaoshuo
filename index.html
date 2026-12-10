@@ -1849,6 +1849,22 @@ body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{transition:none}
 body.fs-rotated .tab-swipe-page{box-shadow:none}
 @media(max-width:899px){.bottom-nav{touch-action:none}}
 body.fs-rotated .bottom-nav{touch-action:none}
+
+/* ================= v1.9.6 toast 加实 + 快速连滑防空白（泰英） =================
+   toast 根因：#toast 跟大玻璃共用 --glass-bg（浅色 .46 透明度），
+   手机端 v1.9.2 又去掉了 backdrop 模糊却没给它单独加实底色，
+   于是提示框半透明压在正文上、字看不清（截图「已是最新版本」）。
+   修法：toast 独立高不透明实玻璃底（.97），深浅主题都保证对比，
+   不依赖 backdrop；撤销按钮用深主题色。 */
+#toast{background:var(--glass-sheen),rgba(252,253,255,.97);color:var(--ink);
+  border:1px solid rgba(120,170,230,.45);font-weight:650;
+  box-shadow:0 10px 30px rgba(40,80,140,.22),0 2px 8px rgba(40,80,140,.14),
+    inset 0 1px 0 rgba(255,255,255,.95)}
+body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb;
+  border-color:rgba(140,190,255,.38);
+  box-shadow:0 10px 30px rgba(0,0,0,.50),0 2px 8px rgba(0,0,0,.36),
+    inset 0 1px 0 rgba(200,232,255,.30)}
+#toast .undo-btn{color:var(--accent-deep);font-weight:800}
 </style>
 
 </head>
@@ -1895,7 +1911,7 @@ body.fs-rotated .bottom-nav{touch-action:none}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.5 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -1957,12 +1973,12 @@ body.fs-rotated .bottom-nav{touch-action:none}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.5 · 青灵<br>
+      小说阅读器 v1.9.6 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.5</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.6</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2089,7 +2105,7 @@ body.fs-rotated .bottom-nav{touch-action:none}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2120,7 +2136,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.5";
+const APP_VERSION = "1.9.6";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5958,6 +5974,7 @@ function dispatchAppScroll() {
 }
 function showView(view, fromPop, opts) {
   opts = opts || {};
+  if (typeof tabSwipeFlushSettle === "function") tabSwipeFlushSettle();
   if (view === currentView && !opts.force) {
     // 点当前页签回顶部（原有习惯）；返回键落到同页则原地不动
     if (!fromPop) { viewScroll[view] = 0; scrollAppTo(0); dispatchAppScroll(); }
@@ -6031,8 +6048,9 @@ function navPillSpring(view) {
     {transform: `translate3d(${target * 100}%,0,0) scaleX(1)`}
   ];
   navPillFrac = target;
-  navPillAnim = pill.animate(kf, {duration: 460, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"});
-  navPillAnim.onfinish = () => { navPillSet(target); navPillAnim = null; };
+  const anim = pill.animate(kf, {duration: 460, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"});
+  navPillAnim = anim;
+  anim.onfinish = () => { if (navPillAnim === anim) { navPillSet(target); navPillAnim = null; } };
 }
 /* 日历年/月滚轮（v1.9.1 年份、v1.9.3 月份，泰英：点「2026年」
    换年份、点「12月」换月份）：iOS 风格滚轮，上下滚 scroll-snap
@@ -6086,11 +6104,17 @@ function openMonthPicker() { openCalWheel("month"); }
    保持点按导航。切页走 showView 同一条路：底部导航同步、返回
    逻辑不变（我的→返回→书架→返回→离开），每页滚动位各自恢复。 */
 let tabSwipe = null, tabSwipeCandidate = null, tabSwipeSuppressClickUntil = 0;
+let tabSwipeSettle = null; // v1.9.6 吸附动画未落定时的清理句柄（防快速连滑空白）
 window.addEventListener("click", e => {
-  if (Date.now() < tabSwipeSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+  // v1.9.6 底导航点按不吞：快速连点切页要跟手，误开书防护只管页面内容
+  if (Date.now() < tabSwipeSuppressClickUntil && !e.target.closest(".bottom-nav")) {
+    e.preventDefault(); e.stopPropagation();
+  }
 }, true); // 横滑松手后的 click 不能误开书/误点按钮（window 捕获先于中央震动）
 function tabSwipeStart(e) {
-  if (tabSwipe || tabSwipeCandidate || e.pointerType === "mouse") return;
+  if (e.pointerType === "mouse") return;
+  tabSwipeFlushSettle(); // v1.9.6 上一滑吸附未落定就连滑：先同步落定再接手
+  if (tabSwipe || tabSwipeCandidate) return;
   if (!isFsRotated() && innerWidth >= 900) return; // 电脑端保持点按
   if (R || overlayIsOpen()) return;
   if (!$("#reader").classList.contains("hidden")) return;
@@ -6127,13 +6151,28 @@ function tabSwipeLock(c, p) {
   tabSwipeCandidate = null;
   tabSwipeApply(p.x - c.x0);
 }
+function tabSwipeFlushSettle() {
+  // v1.9.6 快速连滑空白根因：finish 后 tabSwipe 立刻置空、吸附动画
+  // 还在跑（fill:forwards 压住 transform），新一滑复用同一批元素，
+  // 旧动画终点把页面压在屏幕外，旧 cleanup 迟到又摘类/藏页/切视图，
+  // 于是整屏空白。修法：任何新切页动作开始前，先把未落定的吸附
+  // 同步清理完（等价于动画瞬间完成），状态机永远单线。
+  if (tabSwipeSettle) tabSwipeSettle.cleanup();
+}
 function tabSwipeBegin(from, to, meta) {
+  tabSwipeFlushSettle();
   const dir = to === "mine" ? 1 : -1; // 目标页停在 dir*屏宽 处
   rememberViewScroll();
   const W = localWidth(), H = localHeight();
   const fromEl = $("#" + from), toEl = $("#" + to);
   if (to === "mine") renderMine();
+  fromEl.classList.remove("hidden");
   toEl.classList.remove("hidden");
+  // 防御：清掉两页/内层/顶栏上任何残留动画，fill 终点不许压新位移
+  [fromEl, toEl].forEach(el => {
+    [el, el.querySelector(".page-inner"), el.querySelector(".shelf-head,.mine-head")]
+      .forEach(n => { if (n) try { n.getAnimations().forEach(a => a.cancel()); } catch(err) {} });
+  });
   document.body.classList.add("tab-swiping");
   pulseAnimating(700); // 滑动期间玻璃模糊降档保帧率
   const baseY = v => isFsRotated() ? viewScroll[from] - viewScroll[v] : -viewScroll[v];
@@ -6185,9 +6224,11 @@ function tabSwipeFinish(commit) {
   const targetDx = commit ? -s.dir * s.W : 0;
   const dist = Math.abs(targetDx - s.dx);
   const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cleaned = false;
+  let cleaned = false, watchdog = 0;
   const cleanup = () => {
     if (cleaned) return; cleaned = true;
+    if (watchdog) clearTimeout(watchdog);
+    if (tabSwipeSettle && tabSwipeSettle.s === s) tabSwipeSettle = null;
     // fill:forwards 的吸附动画必须取消，否则目标页之后再显示时
     // 还被动画的终点 transform 压在屏幕外（实测短滑弹回后点导航中招）
     if (s.raf) cancelAnimationFrame(s.raf);
@@ -6210,6 +6251,7 @@ function tabSwipeFinish(commit) {
       requestAnimationFrame(dispatchAppScroll);
     }
   };
+  tabSwipeSettle = {s, cleanup};
   navPillSpring(commit ? s.to : s.from);
   if (reduced || dist < 2 || !s.fromEl.animate) { cleanup(); return; }
   pulseAnimating(420);
@@ -6225,6 +6267,7 @@ function tabSwipeFinish(commit) {
     {duration: dur, easing: ease, fill: "forwards"});
   a1.onfinish = cleanup;
   a1.oncancel = cleanup;
+  watchdog = setTimeout(cleanup, dur + 160); // 动画事件丢失也必须落定，防卡空白
 }
 function initTabSwipe() {
   [$("#shelf"), $("#mine")].forEach(el => {
@@ -6663,7 +6706,9 @@ function bindEvents() {
   const bottomNav = $(".bottom-nav");
   if (bottomNav) {
     bottomNav.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse" || tabSwipe || tabSwipeCandidate || navDrag) return;
+      if (e.pointerType === "mouse") return;
+      tabSwipeFlushSettle(); // 连拖/连点：上一吸附先落定
+      if (tabSwipe || tabSwipeCandidate || navDrag) return;
       if (!isFsRotated() && innerWidth >= 900) return;
       if (R || overlayIsOpen() || !$("#reader").classList.contains("hidden")) return;
       const pt = localPoint(e);
