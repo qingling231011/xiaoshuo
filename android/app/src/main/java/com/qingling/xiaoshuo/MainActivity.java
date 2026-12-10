@@ -48,6 +48,11 @@ import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.content.Context;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
@@ -71,7 +76,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.10";
+    private static final String APP_VERSION = "1.0.11";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -445,6 +450,7 @@ public class MainActivity extends Activity {
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
 
+        try { webView.setHapticFeedbackEnabled(true); } catch (Throwable ignored) { }
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -739,6 +745,30 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript(js, null);
     }
 
+    // 原生单次震动脉冲：USAGE_TOUCH 触感用途（跟随系统触感强度），
+    // API 31+ 走 VibratorManager + VibrationAttributes，旧版走 Vibrator。
+    private void nativeVibrate(int ms) {
+        try {
+            int dur = Math.max(1, Math.min(200, ms));
+            Vibrator vib;
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                vib = vm != null ? vm.getDefaultVibrator() : null;
+            } else {
+                vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vib == null || !vib.hasVibrator()) return;
+            VibrationEffect effect = VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE);
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibrationAttributes attrs = new VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_TOUCH).build();
+                vib.vibrate(effect, attrs);
+            } else {
+                vib.vibrate(effect);
+            }
+        } catch (Throwable ignored) { }
+    }
+
     public class Bridge {
         @JavascriptInterface
         public void toast(String msg) { MainActivity.this.toast(msg); }
@@ -748,6 +778,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
+
+        // v1.0.11 原生震动桥（泰英真机：设置开+标准、手机震动正常，
+        // App 内却没震感）：Android WebView 的 navigator.vibrate 即使
+        // 声明了 VIBRATE 权限也常静默无-op，网页在壳内改走这里。
+        // 单次脉冲、时长由网页分级决定（6–65ms），绝不连震。
+        @JavascriptInterface
+        public void vibrate(int ms) { nativeVibrate(ms); }
 
         @JavascriptInterface
         public void saveBase64(String name, String mime, String base64) {

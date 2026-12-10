@@ -3147,7 +3147,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <button class="chip" data-haptic-level="standard">标准</button>
       <button class="chip" data-haptic-level="strong">强</button>
     </div>
-    <span style="font-size:12.5px;color:var(--shelf-sub);flex-basis:100%;line-height:1.6">不同操作震感不同，都是单次一下（手机浏览器支持才有效）</span>
+    <span style="font-size:12.5px;color:var(--shelf-sub);flex-basis:100%;line-height:1.6">不同操作震感不同，都是单次一下（安卓 App 内走原生震动；浏览器需支持震动接口）</span>
   </div></div>
   <div class="set-row"><div class="set-label">段距</div><div class="set-ctrl">
     <div class="stepper"><button data-step="paraGap,-0.15">−</button><span class="val" id="val-para-gap"></span><button data-step="paraGap,0.15">＋</button></div>
@@ -3222,7 +3222,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.11";
+const APP_VERSION = "2.1.12";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3435,7 +3435,11 @@ if (reducedMotion() && !localStorage.getItem("xs-settings") && !storedSettingsPr
    success 成功感 = 导入完成、备份导出、划线保存（较长顺滑单次）；
    warning 警告感 = 保存失败、文件无效（钝而长）。
    普通导航点按、滚动、每个按钮都不震，防疲劳。强度设置只缩放时长。
-   不支持的浏览器（iOS Safari、部分 Via/vivo）静默跳过。 */
+   安卓 App 内优先走壳的原生震动桥 AndroidBridge.vibrate（v2.1.12）：
+   Android WebView 的 navigator.vibrate 即使壳声明了 VIBRATE 权限也
+   常静默无-op（泰英真机：设置开+标准、手机震动正常，App 内却没震感），
+   原生 Vibrator 单次脉冲才可靠。浏览器走 navigator.vibrate，
+   不支持的（iOS Safari、部分 Via/vivo）静默跳过。 */
 const HAPTIC_MS = {
   selection: 10, tick: 14, light: 12,
   page: 18, primary: 18, bookmark: 28, bookmarkOff: 18,
@@ -3445,7 +3449,9 @@ const HAPTIC_MS = {
 let _lastHapticAt = 0;
 function haptic(kind) {
   if (settings.haptics === false) return;
-  if (!navigator.vibrate) return;
+  const bridge = window.AndroidBridge;
+  const useBridge = !!(bridge && typeof bridge.vibrate === "function");
+  if (!useBridge && !navigator.vibrate) return;
   // 去重：中央处理器与各按钮自带震动可能同点触发，70ms 内只震一次
   const now = performance.now();
   if (now - _lastHapticAt < 70) return;
@@ -3453,7 +3459,10 @@ function haptic(kind) {
   const base = HAPTIC_MS[kind] ?? 12;
   const scale = settings.hapticLevel === "light" ? 0.65 : settings.hapticLevel === "strong" ? 1.45 : 1;
   const ms = Math.max(6, Math.min(65, Math.round(base * scale)));
-  try { navigator.vibrate(ms); } catch(e) { /* 不支持就算了 */ }
+  try {
+    if (useBridge) bridge.vibrate(ms); // App 内原生单次脉冲
+    else navigator.vibrate(ms);
+  } catch(e) { /* 不支持就算了 */ }
 }
 
 /* 中央震动处理器（v1.8.4）：所有可点控件统一分级单次震动，
@@ -3463,6 +3472,9 @@ function haptic(kind) {
 document.addEventListener("click", e => {
   const el = e.target.closest("button,[role=button],.chip,.filter-chip,.toc-item,.note-item,.book-card,.stat-card,.cal-cell:not(.empty),.accent-swatch,.theme-chip");
   if (!el || el.disabled || el.dataset.noHaptic != null) return;
+  // 震动开关/强度控件自带按新状态震的调用：中央处理器若抢先震，
+  // 关开关还会震一下、换强度震的是旧档时长（v2.1.12 探针实测）。
+  if (el.id === "haptics-toggle" || el.closest("#haptic-level-row")) return;
   if (e.target.closest("input,textarea,select,a")) return;
   const label = (el.textContent || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.title || "");
   if (el.classList.contains("danger") || /删除|彻底|清空/.test(label)) return haptic("danger");
