@@ -62,7 +62,8 @@ input{font-family:inherit}
 /* ---------- 阅读页 ---------- */
 #reader{position:fixed;inset:0;background:var(--read-bg);color:var(--read-text);overflow:hidden;z-index:50}
 #read-stage{position:absolute;inset:0;overflow:hidden}
-.page-layer{position:absolute;inset:0;background:var(--read-bg);overflow:hidden}
+.page-layer{position:absolute;inset:0;background:transparent;overflow:hidden}
+.paged-paper{overflow:hidden;position:relative}
 .page-cols{height:100%;column-fill:auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(26px + env(safe-area-inset-bottom))}
 #scroll-wrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .scroll-inner{max-width:900px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) var(--margin) 60px}
@@ -72,9 +73,14 @@ input{font-family:inherit}
 .para img{max-width:100%;display:block;margin:8px auto;border-radius:6px}
 .paged-inner{height:100%;max-width:760px;margin:0 auto;padding:0 var(--margin)}
 @media(min-width:820px){.paged-inner{box-shadow:0 0 40px rgba(60,40,10,.10)}}
-.read-status{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:11.5px;color:var(--read-sub);pointer-events:none;z-index:5}
-.curl-shadow{position:absolute;top:0;bottom:0;width:64px;pointer-events:none;z-index:6;background:linear-gradient(90deg,transparent,rgba(0,0,0,.20) 78%,rgba(0,0,0,.34))}
-.curl-flap{position:absolute;top:0;bottom:0;pointer-events:none;z-index:6;background:linear-gradient(90deg,rgba(0,0,0,.30),rgba(255,255,255,.06) 30%,var(--read-bg) 62%,rgba(0,0,0,.14));box-shadow:-14px 0 26px rgba(0,0,0,.20)}
+.read-status{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:11.5px;color:var(--read-sub);pointer-events:none;z-index:8}
+.turn-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.curl-back{position:absolute;inset:0;pointer-events:none;background:var(--read-bg);filter:brightness(.945);transform-origin:0 0;will-change:transform,clip-path}
+.turn-shade{position:absolute;inset:0;background:#1c1206;opacity:0;pointer-events:none}
+#reader:not(.scroll-mode) #read-stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#reader.scroll-mode #read-stage{touch-action:pan-y}
+#reader.selecting #read-stage{user-select:text;-webkit-user-select:text}
+.page-layer{will-change:transform,clip-path}
 mark.hl{border-radius:3px;padding:0 1px;color:inherit}
 mark.hl-yellow{background:rgba(255,214,64,.55)} mark.hl-green{background:rgba(105,219,124,.5)}
 mark.hl-blue{background:rgba(116,192,252,.55)} mark.hl-pink{background:rgba(250,162,193,.6)}
@@ -160,7 +166,7 @@ body.night .modal p{color:#cbbfa9}
 .menu-list button{text-align:left;padding:14px 6px;font-size:15.5px;border-bottom:1px solid var(--bar-line);display:flex;gap:12px;align-items:center}
 .menu-list button:last-child{border-bottom:none}
 .menu-list .danger{color:#c92a2a}
-#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:rgba(35,26,16,.94);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:rgba(35,26,16,.94);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;line-height:1.5}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #loading{position:fixed;inset:0;z-index:300;background:rgba(246,241,231,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:15px;color:#5c4a36}
 .spinner{width:42px;height:42px;border-radius:50%;border:4px solid #e8ddcb;border-top-color:var(--accent);animation:spin .8s linear infinite}
@@ -235,6 +241,99 @@ input[type=range].set-range{flex:1;-webkit-appearance:none;appearance:none;heigh
 input[type=range].set-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.2)}
 select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--bar-line);background:transparent;color:inherit;font-size:14px}
 @media(max-width:899px){.book-grid{grid-template-columns:repeat(3,1fr);gap:20px 14px}.shelf-actions .btn{padding:8px 12px;font-size:13px}#btn-export,#btn-import-backup{display:none}.desktop-only{display:none!important}}
+
+/* ---------- 液态玻璃（Liquid Glass，纯 CSS，参考 GitHub 开源液态玻璃项目设计） ---------- */
+:root{
+  --glass-bg:rgba(255,252,245,.55); --glass-bg-strong:rgba(255,252,245,.72);
+  --glass-border:rgba(255,255,255,.65); --glass-line:rgba(120,90,40,.14);
+  --glass-shadow:0 12px 36px rgba(70,45,10,.16),0 2px 8px rgba(70,45,10,.08),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(120,90,40,.06);
+}
+body.night{
+  --glass-bg:rgba(46,38,30,.52); --glass-bg-strong:rgba(52,43,34,.68);
+  --glass-border:rgba(255,240,214,.20); --glass-line:rgba(255,240,214,.10);
+  --glass-shadow:0 12px 36px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,240,214,.22),inset 0 -1px 0 rgba(0,0,0,.25);
+}
+.glass,.read-bar,.sheet,.drawer,.modal,.bottom-nav,.side-tools button,.btn,.continue-banner,
+.stat-card,.mine-card,#toast{
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(175%) brightness(1.04);
+  backdrop-filter:blur(22px) saturate(175%) brightness(1.04);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.read-bar,.sheet,.drawer,.modal,.bottom-nav,.side-tools button,.btn,.continue-banner,
+  .stat-card,.mine-card,#toast{background:var(--glass-bg-strong)}
+  body.night .glass,body.night .read-bar,body.night .sheet,body.night .drawer,body.night .modal,
+  body.night .bottom-nav,body.night .side-tools button,body.night .btn,body.night .continue-banner,
+  body.night .stat-card,body.night .mine-card,body.night #toast{background:rgba(44,36,28,.94)}
+}
+/* 阅读菜单：悬浮玻璃胶囊 */
+.read-bar{left:12px;right:12px;max-width:860px;margin:0 auto;border-radius:28px;color:var(--bar-text)}
+#bar-top{top:calc(10px + env(safe-area-inset-top));padding-top:0;transform:translateY(-150%)}
+#bar-bottom{bottom:calc(12px + env(safe-area-inset-bottom));padding-bottom:4px;transform:translateY(150%)}
+#reader.bars-on #bar-top,#reader.bars-on #bar-bottom{transform:translateY(0)}
+.bar-btn{border-radius:16px;transition:transform .15s,background .15s}
+.bar-btn:active{transform:scale(.92);background:rgba(240,140,0,.14)}
+/* 底部导航：悬浮玻璃条 + 滑动选中胶囊 */
+.bottom-nav{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:999px;padding:6px}
+.bottom-nav button{position:relative;border-radius:999px;padding:8px 0 6px;transition:color .2s;isolation:isolate}
+.bottom-nav button::before{content:"";position:absolute;inset:2px 10px;border-radius:999px;z-index:-1;
+  background:linear-gradient(135deg,rgba(240,140,0,.30),rgba(232,89,12,.20));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);opacity:0;transform:scale(.8);transition:.28s cubic-bezier(.34,1.4,.64,1)}
+.bottom-nav button.on::before{opacity:1;transform:scale(1)}
+.bottom-nav button:active{transform:scale(.94)}
+@media(max-width:899px){.shelf-body{padding-bottom:104px}#mine{padding-bottom:104px}.shelf-foot{padding-bottom:118px}}
+/* 抽屉 / 设置 / 弹窗 */
+.drawer{top:10px;bottom:10px;left:10px;border-radius:28px}
+.sheet{left:8px;right:8px;bottom:8px;border-radius:30px;transform:translateY(115%)}
+.sheet.on{transform:translateY(0)}
+@media(min-width:700px){.sheet{left:50%;right:auto;width:560px;margin-left:-280px;bottom:18px}}
+.modal{border-radius:28px}
+#sel-pop{background:rgba(38,29,20,.62);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);border-radius:20px}
+#toast{color:var(--bar-text);border-radius:999px}
+#toast .undo-btn{color:var(--accent);font-weight:800;margin-left:10px;padding:2px 4px}
+/* 书架 */
+.shelf-head{background:var(--glass-bg);-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%);
+  border-bottom:1px solid var(--glass-line)}
+.search-row input{background:var(--glass-bg);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(70,45,10,.07)}
+.btn{transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.95);filter:brightness(1.05)}
+.btn.primary{background:linear-gradient(135deg,rgba(240,140,0,.92),rgba(232,89,12,.92));border:1px solid rgba(255,255,255,.45)}
+.continue-banner{border-radius:24px}
+.stat-card,.mine-card{border-radius:24px}
+body.night .stat-card,body.night .mine-card{background:var(--glass-bg)}
+.side-tools button{border-radius:18px;transition:transform .15s,color .15s}
+.side-tools button:active{transform:scale(.92)}
+.chip,.stepper{background:var(--glass-bg);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+.stepper button{background:transparent}
+body.night .stepper button{background:transparent}
+.theme-chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 12px rgba(70,45,10,.14)}
+/* 书签带 */
+#bookmark-ribbon{position:absolute;top:0;right:26px;width:36px;height:70px;z-index:15;pointer-events:none;
+  background:linear-gradient(180deg,#f08c00,#e8590c);color:#fff;font-size:17px;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:12px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
+  filter:drop-shadow(0 6px 10px rgba(160,70,0,.35));
+  transform:translateY(-112%);transition:transform .38s cubic-bezier(.34,1.35,.64,1)}
+#bookmark-ribbon.on{transform:translateY(0)}
+#bookmark-ribbon.pulling{transition:none}
+mark.hl{cursor:pointer}
+.note-item .n-del{border:1.5px solid rgba(201,42,42,.45);border-radius:999px;padding:5px 13px;font-weight:700;background:rgba(201,42,42,.06)}
+
+/* 返回 / 关闭入口 */
+.mine-back{display:inline-flex;align-items:center;gap:4px;padding:8px 16px 8px 12px;border-radius:999px;margin-bottom:18px;
+  background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:15px;font-weight:700;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.mine-back:active{transform:scale(.95)}
+.panel-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;font-size:16px;z-index:5;
+  background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--bar-text);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.drawer{position:fixed}
+.sheet{position:fixed}
+.modal{position:relative}
 </style>
 </head>
 <body>
@@ -266,13 +365,13 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.0.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 五种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.1.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 五种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
 <!-- 我的 -->
 <div id="mine" class="hidden">
-  <div class="mine-head"><div class="mine-head-in">
+  <div class="mine-head"><div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back">‹ 返回</button></div><div class="mine-head-in">
     <div class="mine-avatar" id="mine-avatar" title="点我换头像">泰</div>
     <div>
       <div class="mine-name" id="mine-name" title="点我改昵称">泰英</div>
@@ -300,7 +399,7 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
     <div class="mine-card">
       <h3>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.0.0 · 青灵<br>
+      小说阅读器 v1.1.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -318,6 +417,7 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
 <div id="reader" class="hidden">
   <div id="read-stage"></div>
   <div id="dim-overlay"></div>
+  <div id="bookmark-ribbon">🔖</div>
   <div class="side-tools" id="side-tools">
     <button id="side-toc">☰<small>目录</small></button>
     <button id="side-bookmark">🔖<small>书签</small></button>
@@ -352,6 +452,7 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
 <!-- 目录抽屉 -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
+  <button class="panel-close" id="drawer-close" title="关闭">✕</button>
   <div class="drawer-head">
     <div class="drawer-book" id="drawer-book"></div>
     <div class="drawer-meta" id="drawer-meta"></div>
@@ -366,6 +467,7 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
 
 <!-- 阅读设置 -->
 <section class="sheet" id="settings-sheet">
+  <button class="panel-close" id="settings-close" title="关闭">✕</button>
   <div class="sheet-grip"></div>
   <div class="set-row"><div class="set-label">字号</div><div class="set-ctrl">
     <div class="stepper"><button data-step="fontSize,-1">A−</button><span class="val" id="val-font"></span><button data-step="fontSize,1">A＋</button></div>
@@ -390,7 +492,7 @@ select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--
     </select>
     <button class="btn primary" id="btn-auto-read">▶ 开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">小说阅读器 v1.0.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">长按文字可划线 · 电脑按住 Alt 拖动可选字<br>小说阅读器 v1.1.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -426,7 +528,19 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 let toastTimer = null;
 function toast(msg, ms = 2400) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  t.style.pointerEvents = "none";
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+}
+function toastUndo(msg, undoFn) {
+  const t = $("#toast");
+  t.innerHTML = "";
+  t.appendChild(document.createTextNode(msg));
+  const b = document.createElement("button");
+  b.className = "undo-btn"; b.textContent = "撤销";
+  b.onclick = () => { t.classList.remove("on"); undoFn(); };
+  t.appendChild(b);
+  t.classList.add("on"); t.style.pointerEvents = "auto";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 4200);
 }
 function loading(on, text) {
   $("#loading").classList.toggle("hidden", !on);
@@ -435,9 +549,9 @@ function loading(on, text) {
 
 /* ================= 设置 ================= */
 const THEMES = {
-  white:{name:"白色", bg:"#fdfcf8", outside:"#d9d0ba", text:"#33302a", sub:"#9a8f7a", chip:"#fdfcf8", chipText:"#666"},
-  paper:{name:"米黄", bg:"#f7f0dd", outside:"#d3bd93", text:"#3a3428", sub:"#9a8f7a", chip:"#f7f0dd", chipText:"#8a7a5a"},
-  green:{name:"护眼绿", bg:"#dcead2", outside:"#9dbb8a", text:"#2f3d2a", sub:"#7d9070", chip:"#dcead2", chipText:"#4a6b3a"},
+  white:{name:"白色", bg:"#fdfcf8", outside:"#e7e0cf", text:"#33302a", sub:"#9a8f7a", chip:"#fdfcf8", chipText:"#666"},
+  paper:{name:"米黄", bg:"#f7f0dd", outside:"#e3d4b0", text:"#3a3428", sub:"#9a8f7a", chip:"#f7f0dd", chipText:"#8a7a5a"},
+  green:{name:"护眼绿", bg:"#dcead2", outside:"#b9cfa9", text:"#2f3d2a", sub:"#7d9070", chip:"#dcead2", chipText:"#4a6b3a"},
   night:{name:"夜间", bg:"#241e18", outside:"#14100c", text:"#d8cbb4", sub:"#8d7f6a", chip:"#241e18", chipText:"#d8cbb4"},
 };
 const MODES = {curl:"仿真", slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"};
@@ -630,7 +744,7 @@ async function reloadBooks() { books = await idbAll();
 
 /* ================= 弹窗 ================= */
 function showModal(html) {
-  $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal">${html}</div></div>`;
+  $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal"><button class="panel-close" onclick="closeModal()" title="关闭">✕</button>${html}</div></div>`;
   const wrap = $("#modal-root .modal-wrap");
   wrap.addEventListener("click", e => { if (e.target === wrap) closeModal(); });
   return wrap;
@@ -1208,10 +1322,21 @@ function positionSideTools() {
   const el = $("#side-tools"); if (!el) return;
   const pw = paperWidth(), W = pageWidth();
   el.style.left = Math.min(W - 66, (W + pw) / 2 + 16) + "px";
+  const rib = $("#bookmark-ribbon");
+  if (rib) rib.style.right = Math.max(14, (W - pw) / 2 + 20) + "px";
+}
+function currentBookmark() {
+  return R?.book.bookmarks.find(b => b.chapter === R.chapter && b.para === R.anchorPara);
+}
+function syncRibbon() {
+  const rib = $("#bookmark-ribbon");
+  if (rib && !rib.classList.contains("pulling")) rib.classList.toggle("on", !!currentBookmark());
 }
 function renderReader(anchorPara) {
   if (!R) return;
   stopAutoRead(false);
+  clearSelectionUI();
+  $("#reader").classList.toggle("scroll-mode", settings.mode === "scroll");
   const st = stage();
   st.innerHTML = "";
   if (settings.mode === "scroll") {
@@ -1275,8 +1400,9 @@ function updateReaderChrome() {
   $("#progress-pct").textContent = pct.toFixed(1) + "%";
   $("#btn-prev-ch").disabled = R.chapter <= 0;
   $("#btn-next-ch").disabled = R.chapter >= R.book.chapters.length - 1;
-  const marked = R.book.bookmarks.some(b => b.chapter === R.chapter && b.para === R.anchorPara);
+  const marked = !!currentBookmark();
   $("#btn-bookmark").classList.toggle("on", marked);
+  syncRibbon();
   updateStatusLine();
 }
 let saveTimer = null;
@@ -1305,8 +1431,10 @@ function openBook(id) {
   applySettings();
   renderReader(R.anchorPara);
   startReadTimer();
+  pushNav("reader");
 }
-function closeReader() {
+function closeReader(fromPop) {
+  if (!fromPop && navStack[navStack.length - 1] === "reader") { history.back(); return; }
   saveProgress();
   stopAutoRead(false); stopReadTimer();
   $("#reader").classList.add("hidden");
@@ -1341,80 +1469,274 @@ function commitTurn(target) {
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
 }
-function animateTurn(dir, fromX) {
-  if (!R || R.animating || settings.mode === "scroll") return false;
+const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
+const easeInOutCubic = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+let turnAnim = null; // {finish} 快速连翻时先把当前动画收尾
+function paperRect() {
+  const W = pageWidth(), pw = paperWidth();
+  return {L: (W - pw) / 2, R: (W + pw) / 2, pw, W, H: stage().clientHeight};
+}
+function buildTurn(dir) {
+  const target = turnTarget(dir);
+  if (!target) return null;
+  const nextLayer = buildPagedLayer(target.chapter);
+  const nextPages = layerPages(nextLayer);
+  const nextPageIdx = target.page < 0 ? nextPages - 1 : target.page;
+  setLayerPage(nextLayer, nextPageIdx);
+  return {dir, target, nextLayer, nextPages, nextPageIdx,
+          leaf: dir > 0 ? R.layer : nextLayer,
+          under: dir > 0 ? nextLayer : R.layer,
+          cornerY: paperRect().H};
+}
+function finishTurn(state, commit) {
+  turnAnim = null;
+  R.animating = false;
+  [R.layer, state.nextLayer].forEach(l => {
+    if (!l) return;
+    l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = ""; l.style.visibility = "";
+    const paper = l.querySelector(".paged-paper");
+    if (paper) paper.style.boxShadow = "";
+  });
+  const st = stage();
+  st.innerHTML = "";
+  if (commit) {
+    R.chapter = state.target.chapter;
+    R.layer = state.nextLayer; R.totalPages = state.nextPages; R.page = state.nextPageIdx;
+    st.appendChild(state.nextLayer);
+    R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
+    bindChapterEndButtons(); updateReaderChrome(); saveProgress();
+  } else {
+    st.appendChild(R.layer);
+    updateStatusLine();
+  }
+}
+function runTurnAnim(state, dur, ease, apply, commit) {
+  R.animating = true;
+  const t0 = performance.now();
+  let raf = 0, done = false;
+  const step = now => {
+    if (done) return;
+    const k = Math.min(1, (now - t0) / dur);
+    apply(ease(k));
+    if (k < 1) raf = requestAnimationFrame(step);
+    else { done = true; finishTurn(state, commit); }
+  };
+  raf = requestAnimationFrame(step);
+  turnAnim = {finish: () => {
+    if (done) return;
+    done = true; cancelAnimationFrame(raf);
+    apply(1); finishTurn(state, commit);
+  }};
+}
+
+/* ---------- 仿真翻页几何（折线裁切 + 镜像背面 + 分层阴影，借 StPageFlip/PageCurl 算法自实现） ---------- */
+function polyStr(pts) { return pts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" "); }
+function clipHalf(poly, M, n, keep) { // keep=-1 保留 dot<=0（正面），keep=1 保留 dot>=0（卷起的角）
+  const out = [];
+  const val = p => ((p.x - M.x) * n.x + (p.y - M.y) * n.y) * keep;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const va = val(a), vb = val(b);
+    if (va >= 0) out.push(a);
+    if ((va >= 0) !== (vb >= 0)) {
+      const t = va / (va - vb);
+      out.push({x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t});
+    }
+  }
+  return out;
+}
+function setupCurl(state) {
+  const st = stage();
+  const {H} = paperRect();
+  const gid = uid();
+  const svgUnder = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svgUnder.setAttribute("class", "turn-svg"); svgUnder.style.zIndex = 2;
+  svgUnder.innerHTML = `<defs>
+    <linearGradient id="gu${gid}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgba(0,0,0,.24)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/>
+    </linearGradient>
+    <filter id="blur${gid}" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/></filter></defs>
+    <polygon class="cast" fill="rgba(30,20,8,.15)" filter="url(#blur${gid})"/>
+    <polygon class="under-strip" fill="url(#gu${gid})"/>`;
+  const svgTop = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svgTop.setAttribute("class", "turn-svg"); svgTop.style.zIndex = 6;
+  svgTop.innerHTML = `<defs>
+    <linearGradient id="gf${gid}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgba(0,0,0,.20)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/>
+    </linearGradient>
+    <linearGradient id="gb${gid}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgba(0,0,0,.20)"/><stop offset=".32" stop-color="rgba(0,0,0,.06)"/>
+      <stop offset=".78" stop-color="rgba(255,255,255,.13)"/><stop offset="1" stop-color="rgba(0,0,0,.16)"/>
+    </linearGradient></defs>
+    <polygon class="front-strip" fill="url(#gf${gid})"/>
+    <polygon class="back-shade" fill="url(#gb${gid})"/>
+    <line class="fold-line" stroke="rgba(0,0,0,.22)" stroke-width="1"/>
+    <line class="fold-hi" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`;
+  // 背面：当前页的镜像克隆，纸色打底 +  faint 反字透印
+  const backWrap = document.createElement("div");
+  backWrap.className = "curl-back"; backWrap.style.zIndex = 4;
+  const clone = state.leaf.cloneNode(true);
+  clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+  clone.querySelectorAll("button").forEach(b => b.remove());
+  clone.style.cssText += ";position:absolute;inset:0;opacity:.17;pointer-events:none;background:transparent;z-index:auto";
+  const cp = clone.querySelector(".paged-paper");
+  if (cp) cp.style.background = "transparent";
+  backWrap.appendChild(clone);
+  state.under.style.zIndex = 1;
+  state.leaf.style.zIndex = 3;
+  st.innerHTML = "";
+  st.appendChild(state.under); st.appendChild(svgUnder);
+  st.appendChild(state.leaf); st.appendChild(backWrap); st.appendChild(svgTop);
+  state.svgUnder = svgUnder; state.svgTop = svgTop; state.backWrap = backWrap;
+  state.el = {
+    cast: svgUnder.querySelector(".cast"), underStrip: svgUnder.querySelector(".under-strip"),
+    gradUnder: svgUnder.querySelector("linearGradient"),
+    frontStrip: svgTop.querySelector(".front-strip"), backShade: svgTop.querySelector(".back-shade"),
+    gradFront: svgTop.querySelectorAll("linearGradient")[0], gradBack: svgTop.querySelectorAll("linearGradient")[1],
+    foldLine: svgTop.querySelector(".fold-line"), foldHi: svgTop.querySelector(".fold-hi"),
+  };
+}
+function setCurl(state, Q) {
+  const {L, R: Rr, pw, H} = paperRect();
+  const C0 = {x: Rr, y: state.cornerY};
+  const dx = C0.x - Q.x, dy = C0.y - Q.y;
+  const dist = Math.hypot(dx, dy);
+  const el = state.el;
+  if (dist < 2) { // 平展
+    state.leaf.style.clipPath = "";
+    state.backWrap.style.display = "none";
+    state.svgUnder.style.display = state.svgTop.style.display = "none";
+    return;
+  }
+  state.backWrap.style.display = "";
+  state.svgUnder.style.display = state.svgTop.style.display = "";
+  const n = {x: dx / dist, y: dy / dist};
+  const M = {x: (C0.x + Q.x) / 2, y: (C0.y + Q.y) / 2};
+  const rect = [{x: L, y: 0}, {x: Rr, y: 0}, {x: Rr, y: H}, {x: L, y: H}];
+  const front = clipHalf(rect, M, n, -1);
+  const corner = clipHalf(rect, M, n, 1);
+  const reflect = p => {
+    const d = (p.x - M.x) * n.x + (p.y - M.y) * n.y;
+    return {x: p.x - 2 * d * n.x, y: p.y - 2 * d * n.y};
+  };
+  const back = corner.map(reflect);
+  state.leaf.style.clipPath = front.length > 2
+    ? `polygon(${front.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`
+    : "polygon(0 0,0 0,0 0)";
+  // 背面 = 角部区域沿折线镜像：clip 用镜像前多边形，transform 用反射矩阵
+  const a = 1 - 2 * n.x * n.x, b = -2 * n.x * n.y, d2 = 1 - 2 * n.y * n.y;
+  const e = M.x - (a * M.x + b * M.y), f = M.y - (b * M.x + d2 * M.y);
+  state.backWrap.style.clipPath = corner.length > 2
+    ? `polygon(${corner.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`
+    : "polygon(0 0,0 0,0 0)";
+  state.backWrap.style.transform = `matrix(${a},${b},${b},${d2},${e},${f})`;
+  // 折线与纸面矩形的交线段
+  const dirv = {x: -n.y, y: n.x};
+  let tMin = -1e9, tMax = 1e9;
+  const slab = (m, d, lo, hi) => {
+    if (Math.abs(d) < 1e-9) return m >= lo && m <= hi;
+    let t1 = (lo - m) / d, t2 = (hi - m) / d;
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    tMin = Math.max(tMin, t1); tMax = Math.min(tMax, t2);
+    return tMin <= tMax;
+  };
+  slab(M.x, dirv.x, L, Rr); slab(M.y, dirv.y, 0, H);
+  const A = {x: M.x + dirv.x * tMin, y: M.y + dirv.y * tMin};
+  const B = {x: M.x + dirv.x * tMax, y: M.y + dirv.y * tMax};
+  const strip = (w, s) => [A, B, {x: B.x + s * n.x * w, y: B.y + s * n.y * w}, {x: A.x + s * n.x * w, y: A.y + s * n.y * w}];
+  const underW = Math.min(120, 34 + dist * .22);
+  const frontW = Math.min(84, 22 + dist * .16);
+  el.cast.setAttribute("points", polyStr(back.map(p => ({x: p.x - n.x * 6 + 3, y: p.y + 13}))));
+  el.underStrip.setAttribute("points", polyStr(strip(underW, 1)));
+  el.frontStrip.setAttribute("points", polyStr(strip(frontW, -1)));
+  el.backShade.setAttribute("points", polyStr(back));
+  const setGrad = (g, p1, p2) => {
+    g.setAttribute("x1", p1.x); g.setAttribute("y1", p1.y);
+    g.setAttribute("x2", p2.x); g.setAttribute("y2", p2.y);
+  };
+  setGrad(el.gradUnder, M, {x: M.x + n.x * underW, y: M.y + n.y * underW});
+  setGrad(el.gradFront, M, {x: M.x - n.x * frontW, y: M.y - n.y * frontW});
+  setGrad(el.gradBack, M, Q);
+  el.foldLine.setAttribute("x1", A.x); el.foldLine.setAttribute("y1", A.y);
+  el.foldLine.setAttribute("x2", B.x); el.foldLine.setAttribute("y2", B.y);
+  el.foldHi.setAttribute("x1", A.x - n.x * 1.4); el.foldHi.setAttribute("y1", A.y - n.y * 1.4);
+  el.foldHi.setAttribute("x2", B.x - n.x * 1.4); el.foldHi.setAttribute("y2", B.y - n.y * 1.4);
+}
+function curlQRange(state) {
+  const {L, R: Rr, pw, H} = paperRect();
+  return {start: {x: Rr, y: state.cornerY}, end: {x: L - pw, y: state.cornerY}};
+}
+function curlProgress(state, Q) {
+  const {L, R: Rr, pw} = paperRect();
+  return state.dir > 0 ? (Rr - Q.x) / (2 * pw) : (Q.x - (L - pw)) / (2 * pw);
+}
+
+/* ---------- 滑动 / 覆盖 ---------- */
+function setupSlideCover(state) {
+  const st = stage();
+  const {L, R: Rr, W, pw} = paperRect();
+  const clip = `inset(0 ${W - Rr}px 0 ${L}px)`;
+  R.layer.style.clipPath = clip; state.nextLayer.style.clipPath = clip;
+  const shade = document.createElement("div");
+  shade.className = "turn-shade";
+  shade.style.left = L + "px"; shade.style.width = pw + "px"; shade.style.right = "auto";
+  state.shade = shade;
+  st.innerHTML = "";
+  if (settings.mode === "slide") {
+    state.nextLayer.style.zIndex = 1; R.layer.style.zIndex = 3; shade.style.zIndex = 2;
+    const paper = R.layer.querySelector(".paged-paper");
+    if (paper) paper.style.boxShadow = state.dir > 0
+      ? "18px 0 34px rgba(40,26,8,.28)" : "-18px 0 34px rgba(40,26,8,.28)";
+    st.appendChild(state.nextLayer); st.appendChild(shade); st.appendChild(R.layer);
+  } else { // cover
+    R.layer.style.zIndex = 1; shade.style.zIndex = 2; state.nextLayer.style.zIndex = 3;
+    const paper = state.nextLayer.querySelector(".paged-paper");
+    if (paper) paper.style.boxShadow = state.dir > 0
+      ? "-20px 0 38px rgba(40,26,8,.32)" : "20px 0 38px rgba(40,26,8,.32)";
+    st.appendChild(R.layer); st.appendChild(shade); st.appendChild(state.nextLayer);
+  }
+}
+function setSlideCover(state, dx) {
+  const {pw} = paperRect();
+  const progress = Math.min(1, Math.abs(dx) / pw);
+  if (settings.mode === "slide") {
+    R.layer.style.transform = `translateX(${dx}px)`;
+    // 下一页在底层视差跟进：从偏移 32% 处归位
+    state.nextLayer.style.transform = `translateX(${state.dir * pw * .32 * (1 - progress)}px)`;
+    state.shade.style.opacity = String(.22 * (1 - progress));
+  } else {
+    state.nextLayer.style.transform = `translateX(${dx + state.dir * pw}px)`;
+    R.layer.style.transform = `scale(${1 - progress * .012})`;
+    state.shade.style.opacity = String(.20 * progress);
+  }
+}
+
+function animateTurn(dir) {
+  if (!R || settings.mode === "scroll") return false;
+  if (R.animating && turnAnim) turnAnim.finish(); // 快速连翻：先收尾再翻
   const target = turnTarget(dir);
   if (!target) { toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false; }
   if (settings.mode === "none") { commitTurn(target); return true; }
-  R.animating = true;
-  const st = stage(), W = pageWidth(), pw = paperWidth();
-  const curLayer = R.layer;
-  const nextLayer = buildPagedLayer(target.chapter);
-  const nextPages = layerPages(nextLayer);
-  const nextPage = target.page < 0 ? nextPages - 1 : target.page;
-  setLayerPage(nextLayer, nextPage);
-  const finish = () => {
-    R.chapter = target.chapter; R.layer = nextLayer; R.totalPages = nextPages; R.page = nextPage;
-    st.innerHTML = ""; st.appendChild(nextLayer);
-    R.anchorPara = firstParaOnPage(nextLayer, nextPage);
-    R.animating = false;
-    bindChapterEndButtons(); updateReaderChrome(); saveProgress();
-  };
+  const state = buildTurn(dir);
+  const {H} = paperRect();
   if (settings.mode === "curl") {
-    // 仿真：下层是目标页，上层当前页按拖动位置裁切 + 卷边阴影
-    const topLayer = dir > 0 ? curLayer : nextLayer;
-    const underLayer = dir > 0 ? nextLayer : curLayer;
-    st.innerHTML = ""; st.appendChild(underLayer); st.appendChild(topLayer);
-    const shadow = document.createElement("div"); shadow.className = "curl-shadow"; st.appendChild(shadow);
-    const flap = document.createElement("div"); flap.className = "curl-flap"; st.appendChild(flap);
-    const paperLeft = (W - pw) / 2;
-    const startFx = fromX != null ? fromX : (dir > 0 ? paperLeft + pw : paperLeft);
-    const endFx = dir > 0 ? paperLeft - 80 : paperLeft + pw + 80;
-    const t0 = performance.now(), dur = fromX != null ? 260 : 380;
-    const frame = now => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 3);
-      const fx = startFx + (endFx - startFx) * e;
-      applyCurl(topLayer, shadow, flap, fx, dir);
-      if (k < 1) requestAnimationFrame(frame); else finish();
-    };
-    requestAnimationFrame(frame);
-  } else { // slide / cover
-    st.innerHTML = "";
-    if (settings.mode === "slide") {
-      nextLayer.style.transform = `translateX(${dir * W}px)`;
-      st.appendChild(curLayer); st.appendChild(nextLayer);
-      requestAnimationFrame(() => {
-        curLayer.style.transition = nextLayer.style.transition = "transform .3s ease";
-        curLayer.style.transform = `translateX(${-dir * W}px)`;
-        nextLayer.style.transform = "translateX(0)";
-      });
-    } else { // cover：新页盖上来
-      nextLayer.style.transform = `translateX(${dir * W}px)`;
-      nextLayer.style.boxShadow = dir > 0 ? "-16px 0 32px rgba(0,0,0,.22)" : "16px 0 32px rgba(0,0,0,.22)";
-      st.appendChild(curLayer); st.appendChild(nextLayer);
-      requestAnimationFrame(() => {
-        nextLayer.style.transition = "transform .32s ease";
-        nextLayer.style.transform = "translateX(0)";
-      });
-    }
-    setTimeout(finish, 340);
+    state.cornerY = H;
+    setupCurl(state);
+    const {start, end} = curlQRange(state);
+    const from = dir > 0 ? start : end, to = dir > 0 ? end : start;
+    runTurnAnim(state, 480, easeInOutCubic, k => {
+      const x = from.x + (to.x - from.x) * k;
+      const y = from.y + (to.y - from.y) * k - Math.sin(Math.PI * k) * H * .26; // 页角走弧线
+      setCurl(state, {x, y});
+    }, true);
+  } else {
+    setupSlideCover(state);
+    const {pw} = paperRect();
+    runTurnAnim(state, 360, easeOutCubic, k => setSlideCover(state, -dir * pw * k), true);
   }
   return true;
-}
-function applyCurl(topLayer, shadow, flap, fx, dir) {
-  const W = pageWidth(), pw = paperWidth(), paperLeft = (W - pw) / 2, paperRight = paperLeft + pw;
-  if (dir > 0) { // 向左翻：当前页从右边卷走，保留 fx 左侧
-    topLayer.style.clipPath = `polygon(0 0, ${fx}px 0, ${fx - 26}px 100%, 0 100%)`;
-    shadow.style.left = (fx - 64) + "px"; shadow.style.transform = "";
-    const flapW = Math.max(0, Math.min(paperRight - fx, (paperRight - fx) * .55));
-    flap.style.left = fx + "px"; flap.style.width = flapW + "px"; flap.style.opacity = flapW > 4 ? 1 : 0;
-  } else { // 向右翻回：上一页从左边卷入，显示 fx 左侧的上一页
-    topLayer.style.clipPath = `polygon(0 0, ${fx}px 0, ${fx - 26}px 100%, 0 100%)`;
-    shadow.style.left = (fx - 64) + "px";
-    const flapW = Math.max(0, Math.min(fx - paperLeft, (fx - paperLeft) * .55));
-    flap.style.left = fx + "px"; flap.style.width = flapW + "px"; flap.style.opacity = flapW > 4 ? 1 : 0;
-  }
 }
 function nextPage() {
   if (!R) return;
@@ -1438,104 +1760,238 @@ function prevPage() {
   } else animateTurn(-1);
 }
 
-/* 手势：点按分区 + 拖动翻页（仿真跟手） */
+/* ================= 手势：拖动翻页 / 长按选文 / Alt 拖选 =================
+   逻辑（分页模式）：按住不动 420ms = 长按选文；移动超过阈值 = 拖动翻页（绝不选字）；
+   电脑按住 Alt 拖动 = 直接选字。滚动模式保持原生选字。 */
 let gesture = null;
+function caretAt(x, y) {
+  let node = null, offset = 0;
+  if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y);
+    if (r) { node = r.startContainer; offset = r.startOffset; }
+  } else if (document.caretPositionFromPoint) {
+    const p = document.caretPositionFromPoint(x, y);
+    if (p) { node = p.offsetNode; offset = p.offset; }
+  }
+  if (!node) return null;
+  const paraEl = (node.nodeType === 1 ? node : node.parentElement)?.closest?.("[data-para]");
+  if (!paraEl) return null;
+  const pre = document.createRange();
+  pre.selectNodeContents(paraEl);
+  try { pre.setEnd(node, offset); } catch(e) { return null; }
+  return {paraEl, offset: pre.toString().length};
+}
+function setParaSelection(paraEl, a, b) {
+  const [lo, hi] = a <= b ? [a, b] : [b, a];
+  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT);
+  let pos = 0, startNode = null, startOff = 0, endNode = null, endOff = 0, node;
+  while ((node = walker.nextNode())) {
+    const len = node.textContent.length;
+    if (!startNode && lo <= pos + len) { startNode = node; startOff = lo - pos; }
+    if (hi <= pos + len) { endNode = node; endOff = hi - pos; break; }
+    pos += len;
+  }
+  if (!startNode) return;
+  if (!endNode) { endNode = startNode; endOff = startNode.textContent.length; }
+  const range = document.createRange();
+  range.setStart(startNode, startOff); range.setEnd(endNode, endOff);
+  const sel = window.getSelection();
+  sel.removeAllRanges(); sel.addRange(range);
+}
+function sentenceBounds(text, at) {
+  const stops = "。！？!?；;…\n";
+  let s = at, e = at;
+  while (s > 0 && !stops.includes(text[s - 1]) && at - s < 90) s--;
+  while (e < text.length && !stops.includes(text[e]) && e - at < 90) e++;
+  if (e < text.length && stops.includes(text[e])) e++;
+  if (e - s > 110) { s = Math.max(s, at - 45); e = Math.min(e, s + 100); }
+  return [s, e];
+}
+function startLongPress(g) {
+  if (!R || gesture !== g || g.dragging || g.selecting) return;
+  const hit = caretAt(g.x, g.y);
+  if (!hit) return;
+  const ch = +hit.paraEl.dataset.ch, para = +hit.paraEl.dataset.para;
+  const text = R.book.chapters[ch].paras[para];
+  if (typeof text !== "string" || !text) return;
+  const [s, e] = sentenceBounds(text, Math.min(hit.offset, text.length));
+  g.selecting = true; g.selParaEl = hit.paraEl; g.selAnchor = s;
+  $("#reader").classList.add("selecting");
+  setParaSelection(hit.paraEl, s, e);
+  if (navigator.vibrate) navigator.vibrate(12);
+  setTimeout(checkSelection, 30);
+}
+function clearSelectionUI() {
+  window.getSelection()?.removeAllRanges();
+  hideSelPop(); pendingSelection = null;
+  $("#reader").classList.remove("selecting");
+}
 function readerPointerDown(e) {
   if (!R || R.animating) return;
-  if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,button,input,a")) return;
-  gesture = {x: e.clientX, y: e.clientY, t: Date.now(), dragging: false, dir: 0, layers: null};
+  if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,.side-tools,button,input,a")) return;
+  if (e.button != null && e.button !== 0) return;
+  R.lastInteract = Date.now();
+  if (settings.mode === "scroll") { // 滚动模式：原生选字，只记录点按
+    gesture = {x: e.clientX, y: e.clientY, t: Date.now(), scroll: true};
+    return;
+  }
+  if (e.altKey) { // 电脑 Alt+拖动选字
+    $("#reader").classList.add("selecting");
+    gesture = {x: e.clientX, y: e.clientY, t: Date.now(), altSelect: true};
+    return;
+  }
+  const sel = window.getSelection();
+  if (sel && !sel.isCollapsed && String(sel).length) { // 有选区时点一下先取消，不翻页
+    clearSelectionUI();
+    gesture = {dismissed: true};
+    return;
+  }
+  const {H} = paperRect();
+  gesture = {x: e.clientX, y: e.clientY, t: Date.now(), dragging: false, dir: 0,
+             markId: e.target.closest?.("mark.hl")?.dataset.hl || null,
+             cornerY: e.clientY > H / 2 ? H : 0, samples: [], pointerId: e.pointerId};
+  gesture.longTimer = setTimeout(() => startLongPress(gesture), 420);
+}
+function dragQ(g, e) {
+  const {L, R: Rr, pw, H} = paperRect();
+  const clampY = y => g.cornerY > 0
+    ? Math.max(H * .18, Math.min(H, y))
+    : Math.max(0, Math.min(H * .82, y));
+  if (g.dir > 0) return {x: Math.max(L - pw, Math.min(Rr, e.clientX)), y: clampY(e.clientY)};
+  return {x: Math.max(L - pw, Math.min(Rr, L - pw + 2 * (e.clientX - L))), y: clampY(e.clientY)};
 }
 function readerPointerMove(e) {
-  if (!gesture || !R || settings.mode === "scroll") return;
-  const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
-  if (!gesture.dragging) {
-    if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    if (window.getSelection && String(window.getSelection()).length) return;
-    gesture.dir = dx < 0 ? 1 : -1;
-    const target = turnTarget(gesture.dir);
-    if (!target) { gesture = null; return; }
-    gesture.target = target; gesture.dragging = true;
-    if (settings.mode === "curl" || settings.mode === "cover" || settings.mode === "slide") {
-      const st = stage();
-      const nextLayer = buildPagedLayer(target.chapter);
-      const np = layerPages(nextLayer);
-      setLayerPage(nextLayer, target.page < 0 ? np - 1 : target.page);
-      gesture.nextLayer = nextLayer; gesture.nextPages = np;
-      if (settings.mode === "curl") {
-        const topLayer = gesture.dir > 0 ? R.layer : nextLayer;
-        const underLayer = gesture.dir > 0 ? nextLayer : R.layer;
-        st.innerHTML = ""; st.appendChild(underLayer); st.appendChild(topLayer);
-        gesture.shadow = document.createElement("div"); gesture.shadow.className = "curl-shadow"; st.appendChild(gesture.shadow);
-        gesture.flap = document.createElement("div"); gesture.flap.className = "curl-flap"; st.appendChild(gesture.flap);
-        gesture.topLayer = topLayer;
-      } else {
-        nextLayer.style.boxShadow = gesture.dir > 0 ? "-16px 0 32px rgba(0,0,0,.22)" : "16px 0 32px rgba(0,0,0,.22)";
-        st.appendChild(nextLayer);
-      }
+  if (!gesture || !R) return;
+  const g = gesture;
+  if (g.selecting) { // 长按后拖动扩展选区（锚点为句首）
+    const hit = caretAt(e.clientX, e.clientY);
+    if (hit && hit.paraEl === g.selParaEl) {
+      setParaSelection(g.selParaEl, g.selAnchor, hit.offset);
+      setTimeout(checkSelection, 30);
     }
+    e.preventDefault();
+    return;
   }
-  if (gesture.dragging) {
+  if (g.altSelect || g.dismissed || g.scroll || settings.mode === "scroll") return;
+  const dx = e.clientX - g.x, dy = e.clientY - g.y;
+  if (g.pulling) { // 下拉书签带跟手
+    e.preventDefault();
+    const rib = $("#bookmark-ribbon");
+    const base = g.wasMarked ? 0 : -78;
+    rib.style.transform = `translateY(${base + Math.min(Math.max(dy, 0), 130) * .85}px)`;
+    return;
+  }
+  if (!g.dragging) {
+    if (Math.abs(dx) < 11 && Math.abs(dy) < 11) return;
+    clearTimeout(g.longTimer);
+    if (dy > 16 && dy > Math.abs(dx) * 1.35) { // 纵向下拉 = 书签带
+      g.pulling = true; g.wasMarked = !!currentBookmark();
+      const rib = $("#bookmark-ribbon");
+      rib.classList.add("pulling");
+      try { $("#reader").setPointerCapture(e.pointerId); } catch(err) {}
+      return;
+    }
+    if (Math.abs(dx) < 11 || Math.abs(dx) < Math.abs(dy) * .9) {
+      if (dy < -34) gesture = null; // 上滑不处理；其余先等方向明确
+      return;
+    }
+    g.dir = dx < 0 ? 1 : -1;
+    if (!turnTarget(g.dir)) { g.dead = true; g.dragging = true; return; }
+    if (settings.mode === "none") { g.dragging = true; g.dx = dx; return; }
+    g.state = buildTurn(g.dir);
+    g.state.cornerY = g.cornerY;
+    if (settings.mode === "curl") setupCurl(g.state); else setupSlideCover(g.state);
+    g.dragging = true;
+    clearSelectionUI();
+    try { $("#reader").setPointerCapture(e.pointerId); } catch(err) {}
+  }
+  if (g.dragging && !g.dead) {
     R.lastInteract = Date.now();
-    const W = pageWidth(), pw = paperWidth(), paperLeft = (W - pw) / 2;
+    e.preventDefault();
+    const {pw} = paperRect();
     if (settings.mode === "curl") {
-      const fx = gesture.dir > 0
-        ? Math.max(paperLeft - 40, Math.min(paperLeft + pw, e.clientX))
-        : Math.max(paperLeft, Math.min(paperLeft + pw + 40, e.clientX));
-      gesture.fx = fx;
-      applyCurl(gesture.topLayer, gesture.shadow, gesture.flap, fx, gesture.dir);
-    } else if (gesture.nextLayer) {
-      const off = gesture.dir > 0 ? Math.max(0, W + dx) : Math.min(0, -W + dx);
-      gesture.nextLayer.style.transform = `translateX(${off}px)`;
-      if (settings.mode === "slide") R.layer.style.transform = `translateX(${dx * .92}px)`;
-    }
+      g.Q = dragQ(g, e);
+      setCurl(g.state, g.Q);
+      g.samples.push({t: performance.now(), v: g.Q.x});
+    } else if (settings.mode !== "none") {
+      g.dx = g.dir > 0 ? Math.max(-pw, Math.min(0, dx)) : Math.max(0, Math.min(pw, dx));
+      setSlideCover(g.state, g.dx);
+      g.samples.push({t: performance.now(), v: g.dx});
+    } else g.dx = dx;
+    if (g.samples.length > 24) g.samples.shift();
   }
+}
+function gestureVelocity(g) { // px/ms，朝完成方向为正
+  const s = g.samples || [];
+  if (s.length < 2) return 0;
+  const last = s[s.length - 1];
+  let first = s[0];
+  for (const p of s) if (last.t - p.t <= 130) { first = p; break; }
+  const dt = last.t - first.t;
+  if (dt < 16) return 0;
+  const v = (last.v - first.v) / dt;
+  return settings.mode === "curl" ? (g.dir > 0 ? -v : v) : (g.dir > 0 ? -v : v);
 }
 function readerPointerUp(e) {
   if (!gesture || !R) { gesture = null; return; }
   const g = gesture; gesture = null;
+  clearTimeout(g.longTimer);
+  if (g.dismissed) return;
+  if (g.pulling) {
+    const rib = $("#bookmark-ribbon");
+    rib.classList.remove("pulling"); rib.style.transform = "";
+    if (e.clientY - g.y > 72) toggleBookmark(true); else syncRibbon();
+    return;
+  }
+  if (g.selecting) { setTimeout(checkSelection, 30); return; } // 保留选区与划线弹窗
+  if (g.altSelect) { setTimeout(checkSelection, 60); return; }
   const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Date.now() - g.t;
   if (g.dragging) {
-    const W = pageWidth();
-    const commit = Math.abs(dx) > W * .22 || (Math.abs(dx) > 46 && dt < 320);
+    if (g.dead) { toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
+    if (settings.mode === "none") {
+      if (Math.abs(dx) > 46) animateTurn(g.dir);
+      return;
+    }
+    const state = g.state, vel = gestureVelocity(g);
     if (settings.mode === "curl") {
-      // 清理拖动态，交给 animateTurn 从当前位置完成或弹回重渲染
-      const keepChapter = R.chapter, keepPage = R.page, keepPara = R.anchorPara;
-      if (commit) {
-        R.animating = false;
-        // animateTurn 需要当前层为 R.layer；先恢复再动画
-        stage().innerHTML = ""; stage().appendChild(R.layer); R.layer.style.clipPath = "";
-        animateTurn(g.dir, g.fx);
-      } else {
-        R.chapter = keepChapter; R.page = keepPage; R.anchorPara = keepPara;
-        renderReader(keepPara);
-      }
-    } else if (commit) {
-      R.animating = true;
-      const target = g.target, nextLayer = g.nextLayer, np = g.nextPages;
-      nextLayer.style.transition = "transform .22s ease";
-      if (settings.mode === "slide") { R.layer.style.transition = "transform .22s ease"; R.layer.style.transform = `translateX(${-g.dir * W}px)`; }
-      nextLayer.style.transform = "translateX(0)";
-      setTimeout(() => {
-        R.chapter = target.chapter; R.layer = nextLayer; R.totalPages = np;
-        R.page = target.page < 0 ? np - 1 : target.page;
-        stage().innerHTML = ""; stage().appendChild(nextLayer);
-        nextLayer.style.transition = ""; nextLayer.style.boxShadow = "";
-        R.anchorPara = firstParaOnPage(nextLayer, R.page);
-        R.animating = false; bindChapterEndButtons(); updateReaderChrome(); saveProgress();
-      }, 240);
+      const Q = g.Q || dragQ(g, e);
+      const progress = curlProgress(state, Q);
+      const commit = progress > .30 || (vel > .45 && progress > .04);
+      const {start, end} = curlQRange(state);
+      const to = commit ? (g.dir > 0 ? end : start) : (g.dir > 0 ? start : end);
+      const remain = Math.abs(to.x - Q.x);
+      const dur = Math.max(150, Math.min(360, remain / Math.max(vel, 1.1)));
+      runTurnAnim(state, dur, easeOutCubic, k => {
+        setCurl(state, {x: Q.x + (to.x - Q.x) * k, y: Q.y + (to.y - Q.y) * k});
+      }, commit);
     } else {
-      renderReader(R.anchorPara);
+      const {pw} = paperRect();
+      const progress = Math.abs(g.dx || 0) / pw;
+      const commit = progress > .25 || (vel > .45 && progress > .04);
+      const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
+      const dur = Math.max(140, Math.min(320, Math.abs(to - from) / Math.max(vel, 1.2)));
+      runTurnAnim(state, dur, easeOutCubic, k => setSlideCover(state, from + (to - from) * k), commit);
     }
     return;
   }
   // 点按
   if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || dt > 450) return;
-  if (window.getSelection && String(window.getSelection()).length) return;
+  const sel = window.getSelection();
+  if (sel && !sel.isCollapsed && String(sel).length) return;
   if (autoRead.on) { stopAutoRead(true); return; }
+  const markId = g.markId || document.elementFromPoint(e.clientX, e.clientY)?.closest?.("mark.hl")?.dataset.hl;
+  if (markId) { openHighlightPop(markId, e.clientX, e.clientY); return; }
   const x = e.clientX, W = innerWidth;
   if (x < W * .3) prevPage();
   else if (x > W * .7) nextPage();
   else $("#reader").classList.toggle("bars-on");
+}
+function readerPointerCancel() {
+  if (!gesture) return;
+  const g = gesture; gesture = null;
+  clearTimeout(g.longTimer);
+  if (g.pulling) { const rib = $("#bookmark-ribbon"); rib.classList.remove("pulling"); rib.style.transform = ""; syncRibbon(); }
+  if (g.dragging && g.state && !g.dead) finishTurn(g.state, false);
 }
 
 /* ================= 目录 / 书签 / 划线抽屉 ================= */
@@ -1603,27 +2059,75 @@ function closePanels() {
   $("#settings-sheet").classList.remove("on");
   hideSelPop();
 }
-async function toggleBookmark() {
+async function toggleBookmark(quick) {
   if (!R) return;
   const idx = R.book.bookmarks.findIndex(b => b.chapter === R.chapter && b.para === R.anchorPara);
   if (idx >= 0) {
-    R.book.bookmarks.splice(idx, 1);
-    await idbPut(R.book); updateReaderChrome(); toast("书签已取消");
+    const [removed] = R.book.bookmarks.splice(idx, 1);
+    await idbPut(R.book); updateReaderChrome();
+    toastUndo("书签已取消", async () => {
+      R.book.bookmarks.push(removed); await idbPut(R.book); updateReaderChrome(); toast("书签已恢复 🔖");
+    });
     return;
   }
   const p = R.book.chapters[R.chapter].paras[R.anchorPara];
   const quote = typeof p === "string" ? p.slice(0, 80) : "（图片）";
-  const note = await promptModal("添加书签", `${R.book.chapters[R.chapter].title}\n${quote}`, "", "备注（可不填）");
-  if (note === null) return;
-  R.book.bookmarks.push({id: uid(), chapter: R.chapter, para: R.anchorPara, quote, note, createdAt: Date.now()});
-  await idbPut(R.book); updateReaderChrome(); toast("书签已添加 🔖");
+  let note = "";
+  if (!quick) {
+    note = await promptModal("添加书签", `${R.book.chapters[R.chapter].title}\n${quote}`, "", "备注（可不填）");
+    if (note === null) return;
+  }
+  const bm = {id: uid(), chapter: R.chapter, para: R.anchorPara, quote, note, createdAt: Date.now()};
+  R.book.bookmarks.push(bm);
+  await idbPut(R.book); updateReaderChrome();
+  if (navigator.vibrate) navigator.vibrate(10);
+  toastUndo("书签已添加 🔖", async () => {
+    R.book.bookmarks = R.book.bookmarks.filter(b => b.id !== bm.id);
+    await idbPut(R.book); updateReaderChrome(); toast("书签已取消");
+  });
 }
 
 /* ================= 划线选文 ================= */
 let pendingSelection = null;
+let selPopMode = "selection";
 function hideSelPop() { $("#sel-pop").classList.add("hidden"); }
+function openHighlightPop(hlId, x, y) {
+  const h = R?.book.highlights.find(v => v.id === hlId);
+  if (!h) return;
+  selPopMode = "highlight";
+  const colors = [["yellow", "#ffd43b"], ["green", "#69db7c"], ["blue", "#74c0fc"], ["pink", "#faa2c1"]];
+  $("#sel-pop-row").innerHTML =
+    colors.map(([c, hex]) => `<button class="hl-color" data-hl-recolor="${c}" style="background:${hex}${c === h.color ? ";outline:2.5px solid #fff;outline-offset:2px" : ""}" title="换颜色"></button>`).join("") +
+    `<button class="pop-btn" id="hl-note">💭 ${h.note ? "改想法" : "写想法"}</button>
+     <button class="pop-btn" id="hl-copy">复制</button>
+     <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)">删除划线</button>`;
+  const pop = $("#sel-pop");
+  pop.classList.remove("hidden");
+  pop.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px";
+  pop.style.top = Math.max(84, y - 14) + "px";
+  $$("[data-hl-recolor]").forEach(b => b.onclick = async () => {
+    h.color = b.dataset.hlRecolor; await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara); toast("划线颜色已换");
+  });
+  $("#hl-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(h.quote); toast("已复制"); } catch(e) { toast("复制失败"); }
+    hideSelPop();
+  };
+  $("#hl-note").onclick = async () => {
+    hideSelPop();
+    const note = await promptModal("写想法", h.quote.slice(0, 120), h.note || "", "写下你的想法…");
+    if (note === null) return;
+    h.note = note; await idbPut(R.book); renderReader(R.anchorPara); toast("想法已保存 💭");
+  };
+  $("#hl-delete").onclick = async () => {
+    R.book.highlights = R.book.highlights.filter(v => v.id !== h.id);
+    await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara);
+    toastUndo("划线已删除", async () => {
+      R.book.highlights.push(h); await idbPut(R.book); renderReader(R.anchorPara); toast("划线已恢复");
+    });
+  };
+}
 function checkSelection() {
-  if (!R) return;
+  if (!R || gesture?.dragging) return;
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !String(sel).trim()) { hideSelPop(); return; }
   const range = sel.getRangeAt(0);
@@ -1639,6 +2143,7 @@ function checkSelection() {
   const start = pre.toString().length;
   const quote = String(sel);
   pendingSelection = {chapter: ch, para, start, end: start + quote.length, quote};
+  if (selPopMode !== "selection") { selPopMode = "selection"; buildSelPop(); }
   const rect = range.getBoundingClientRect();
   const pop = $("#sel-pop");
   pop.classList.remove("hidden");
@@ -1811,13 +2316,36 @@ function renderCalendar(year, month) {
       : `${c.dataset.day} 没有阅读记录`;
   });
 }
-function showView(view) {
+/* 导航栈：我的/阅读页都能返回，浏览器与安卓返回键同样有效 */
+let navStack = ["shelf"];
+function pushNav(view) {
+  if (navStack[navStack.length - 1] === view) return;
+  navStack.push(view);
+  try { history.pushState({view}, ""); } catch(e) {}
+}
+function showView(view, fromPop) {
   $("#shelf").classList.toggle("hidden", view !== "shelf");
   $("#mine").classList.toggle("hidden", view !== "mine");
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
   window.scrollTo(0, 0);
+  if (!fromPop) pushNav(view);
 }
+function goBack() {
+  if (navStack.length > 1) history.back();
+  else showView("shelf", true);
+}
+window.addEventListener("popstate", () => {
+  // 面板开着时，返回键先关面板
+  if ($("#modal-root").innerHTML) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) {
+    closePanels(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return;
+  }
+  if (navStack.length > 1) navStack.pop();
+  const target = navStack[navStack.length - 1] || "shelf";
+  if (R && target !== "reader") closeReader(true);
+  if (target !== "reader") showView(target, true);
+});
 
 /* ================= 示例书 ================= */
 const SAMPLE_TEXT = `《山外山》示例书
@@ -1972,8 +2500,11 @@ function bindEvents() {
   $("#cal-prev").onclick = () => renderCalendar(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1);
   $("#cal-next").onclick = () => renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1);
 
-  $("#btn-back").onclick = closeReader;
-  $("#btn-bookmark").onclick = toggleBookmark;
+  $("#btn-back").onclick = () => closeReader(false);
+  $("#mine-back").onclick = goBack;
+  $("#drawer-close").onclick = closePanels;
+  $("#settings-close").onclick = closePanels;
+  $("#btn-bookmark").onclick = () => toggleBookmark(false);
   $("#btn-more").onclick = readerMoreMenu;
   const more2 = $("#btn-more2"); if (more2) more2.onclick = readerMoreMenu;
   const autoBtn = $("#btn-auto-read");
@@ -2000,7 +2531,7 @@ function bindEvents() {
   $("#btn-toc").onclick = () => openDrawer("toc");
   $("#btn-night").onclick = toggleNight;
   $("#btn-settings").onclick = () => { $("#scrim").classList.add("on"); $("#settings-sheet").classList.add("on"); syncSettingsUI(); };
-  const side = { "side-toc": () => openDrawer("toc"), "side-bookmark": toggleBookmark,
+  const side = { "side-toc": () => openDrawer("toc"), "side-bookmark": () => toggleBookmark(false),
     "side-settings": () => $("#btn-settings").click(), "side-night": toggleNight,
     "side-search": searchInBook, "side-full": toggleFullscreen };
   Object.entries(side).forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.onclick = fn; });
@@ -2023,7 +2554,12 @@ function bindEvents() {
   reader.addEventListener("pointerdown", readerPointerDown);
   reader.addEventListener("pointermove", readerPointerMove);
   reader.addEventListener("pointerup", readerPointerUp);
-  reader.addEventListener("pointercancel", () => { if (gesture?.dragging) renderReader(R.anchorPara); gesture = null; });
+  reader.addEventListener("pointercancel", readerPointerCancel);
+  reader.addEventListener("contextmenu", e => { if (settings.mode !== "scroll" && !e.target.closest("input,textarea")) e.preventDefault(); });
+  reader.addEventListener("selectstart", e => {
+    if (settings.mode !== "scroll" && !reader.classList.contains("selecting")) e.preventDefault();
+  });
+  reader.addEventListener("dragstart", e => e.preventDefault());
   document.addEventListener("selectionchange", () => setTimeout(checkSelection, 60));
   let wheelLock = 0;
   reader.addEventListener("wheel", e => {
@@ -2058,6 +2594,7 @@ function bindEvents() {
 
 /* ================= 启动 ================= */
 (async function init() {
+  try { history.replaceState({view: "shelf"}, ""); } catch(e) {}
   buildSettingsUI();
   buildSelPop();
   bindEvents();
