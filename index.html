@@ -898,7 +898,7 @@ body.animating #toast,body.animating .shelf-head,body.animating #update-banner{
 .book-card{contain:layout style}
 #read-stage.turning .page-layer{will-change:transform}
 .page-layer{transform:translateZ(0)}
-#bookmark-ribbon{will-change:transform}
+#bookmark-ribbon{will-change:transform;transform-origin:50% 0}
 #fps-meter{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:300;
   background:rgba(20,28,40,.82);color:#7CFC9A;font:600 13px/1.5 ui-monospace,Menlo,monospace;
   padding:5px 12px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
@@ -1029,6 +1029,99 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
 .shelf-head.is-floating{left:50%;transform:translateX(-50%)}
 body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
 #btn-fullscreen .ico svg,#mine-fullscreen .ico svg{width:16px;height:16px}
+
+/* ================= v1.8.4 更新日志弹窗 + 动画流畅 + 顶栏上移 =================
+   更新日志：同源拉 CHANGELOG.md 解析渲染，玻璃弹窗与全站一致，条目
+   content-visibility 跳过屏外渲染，长列表滚动不卡。
+   动画：弹窗关闭补退出动画（transform/opacity 合成层），切页去掉 scale
+   整页缩放、渲染延后一帧；按压过渡去掉 box-shadow/filter 逐帧重绘。
+   顶栏：初始位置与 sticky 阈值对齐（都含安全区），不再被安全区顶低压住内容。 */
+.modal.modal-wide{max-width:min(92vw,520px)}
+.cl-head{display:flex;align-items:baseline;gap:10px;padding-right:52px}
+.cl-head h3{margin:0}
+.cl-head .cl-cur{font-size:12.5px;color:var(--ink-sub);font-weight:600}
+.cl-note{font-size:12.5px;color:var(--ink-sub);line-height:1.7;margin:8px 0 4px}
+.cl-entry{content-visibility:auto;contain-intrinsic-size:auto 180px;
+  border-top:1px solid rgba(var(--accent-rgb),.16);padding:14px 2px 6px}
+.cl-entry:first-of-type{border-top:none}
+.cl-ver{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.cl-ver .v{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.cl-ver .d{font-size:12px;color:var(--ink-sub);font-weight:600}
+.cl-ver .who{font-size:11px;font-weight:700;color:var(--accent-deep);
+  background:rgba(var(--accent-rgb),.13);border-radius:999px;padding:2px 9px}
+.cl-entry h4{margin:13px 0 6px;font-size:13.5px;color:var(--accent-deep)}
+.cl-entry p{margin:7px 0;font-size:13.5px;line-height:1.78;color:var(--ink)}
+.cl-entry ul{margin:6px 0;padding-left:19px}
+.cl-entry li{font-size:13.5px;line-height:1.78;color:var(--ink);margin:3px 0}
+.cl-entry code{font-size:12px;background:rgba(var(--accent-rgb),.12);
+  border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.cl-loading{display:flex;align-items:center;gap:10px;padding:26px 4px;color:var(--ink-sub);font-size:14px}
+.cl-spin{width:18px;height:18px;flex:none;border-radius:50%;
+  border:2.5px solid rgba(var(--accent-rgb),.25);border-top-color:var(--accent);
+  animation:spin .8s linear infinite}
+.cl-foot{padding:14px 2px 4px;font-size:12.5px;color:var(--ink-sub);line-height:1.7}
+.cl-foot a{color:var(--accent-deep);font-weight:600}
+/* 弹窗退出动画：合成层 transform/opacity，关闭不再瞬间消失 */
+.modal-wrap.closing{animation:fade-out .2s var(--ease) forwards;pointer-events:none}
+.modal-wrap.closing .modal{animation:modal-out .2s var(--ease) forwards}
+@keyframes fade-out{to{opacity:0}}
+@keyframes modal-out{to{opacity:0;transform:translateY(10px)}}
+.modal{will-change:transform,opacity}
+.drawer,.sheet{will-change:transform}
+/* 切页：去掉 scale 整页缩放（大面积重绘），只位移+淡入，时长收短 */
+@keyframes view-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view-enter{animation:view-in .34s var(--spring)}
+/* 按压过渡只走 transform/color，box-shadow/filter 不再逐帧动画重绘 */
+.btn,.bar-btn,.bottom-nav button,.side-tools button,.chip,.theme-chip,.accent-swatch,
+.ch-nav-top,.reader-back,.ch-end-btn,.mine-back,.panel-close,.cal-nav button,
+.menu-list button,.mine-menu button,.toc-item,.next-ch-btn,.book-menu-btn{
+  transition:transform .18s var(--spring),background-color .18s var(--ease),color .18s var(--ease)}
+.btn:active,.chip:active,.theme-chip:active,.accent-swatch:active,.ch-nav-top:active,
+.reader-back:active,.ch-end-btn:active,.mine-back:active,.panel-close:active,
+.cal-nav button:active,.next-ch-btn:active{filter:none}
+/* 顶栏上移：margin-top 与 sticky top 同值（含安全区），初始不被顶低；
+   内边距略收，展开态更靠上、不压继续阅读/筛选 */
+.shelf-head{top:calc(6px + env(safe-area-inset-top));
+  margin-top:calc(6px + env(safe-area-inset-top));padding:17px 22px 15px}
+.shelf-head.is-floating{top:calc(6px + env(safe-area-inset-top))}
+.shelf-body{padding-top:14px}
+@media(max-width:899px){.shelf-head{padding:15px 18px 14px;
+  margin-top:calc(6px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){
+  .modal-wrap.closing,.modal-wrap.closing .modal{animation:none}
+}
+
+/* 手机 UI 防误选：点按/长按界面不再变成选字或弹出系统复制菜单；
+   阅读正文长按划线、输入框/搜索框选字照常，电脑端不变 */
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent}
+  input,textarea,select,[contenteditable="true"]{
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  #reader.scroll-mode #read-stage,#reader.selecting #read-stage{
+    -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  img{-webkit-user-drag:none}
+}
+
+/* 阅读菜单收起时完全隐藏：移出屏幕 + visibility + 无阴影，不留顶部条/影子；
+   点中间唤出时顶栏从上滑下、底栏从上滑上（transform 合成层） */
+#bar-top{transform:translateY(calc(-100% - 40px - env(safe-area-inset-top)))}
+#bar-bottom{transform:translateY(calc(100% + 40px + env(safe-area-inset-bottom)))}
+#reader:not(.bars-on) .read-bar{visibility:hidden;box-shadow:none;pointer-events:none;
+  transition:transform .42s var(--spring),visibility 0s .42s}
+#reader.bars-on .read-bar{visibility:visible;pointer-events:auto;
+  transition:transform .42s var(--spring),visibility 0s 0s}
+/* 切页只淡入不位移：整页玻璃卡位移会逐帧重算背景模糊 */
+@keyframes view-in{from{opacity:0}to{opacity:1}}
+.view-enter{animation:view-in .2s var(--ease)}
+
+/* 大面积面板（设置/抽屉/弹窗）模糊降档+底色加实：滑入时逐帧模糊整块
+   背景是掉帧主因，观感几乎不变（同桌面端做法） */
+.sheet,.drawer,.modal{-webkit-backdrop-filter:blur(10px) saturate(145%);
+  backdrop-filter:blur(10px) saturate(145%);
+  background:var(--glass-sheen),rgba(252,253,255,.86)}
+body.night .sheet,body.night .drawer,body.night .modal{
+  background:var(--glass-sheen),rgba(30,40,54,.88)}
 </style>
 </head>
 <body>
@@ -1071,7 +1164,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.3 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.4 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1121,12 +1214,12 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.3 · 青灵<br>
+      小说阅读器 v1.8.4 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.3</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.4</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1252,7 +1345,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1282,7 +1375,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.3";
+const APP_VERSION = "1.8.4";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1406,14 +1499,38 @@ const HAPTIC_MS = {
   pickup: 22, selectionLong: 22, boundary: 35, danger: 40,
   highlight: 24, success: 40, exported: 32, warning: 45,
 };
+let _lastHapticAt = 0;
 function haptic(kind) {
   if (settings.haptics === false) return;
   if (!navigator.vibrate) return;
+  // 去重：中央处理器与各按钮自带震动可能同点触发，70ms 内只震一次
+  const now = performance.now();
+  if (now - _lastHapticAt < 70) return;
+  _lastHapticAt = now;
   const base = HAPTIC_MS[kind] ?? 12;
   const scale = settings.hapticLevel === "light" ? 0.65 : settings.hapticLevel === "strong" ? 1.45 : 1;
   const ms = Math.max(6, Math.min(65, Math.round(base * scale)));
   try { navigator.vibrate(ms); } catch(e) { /* 不支持就算了 */ }
 }
+
+/* 中央震动处理器（v1.8.4）：所有可点控件统一分级单次震动，
+   含「我的」左上返回、导航、筛选/设置 chip、列表行、开关、步进、
+   日历、统计卡、导入导出、分组状态、阅读控件；滚动不震，
+   与按钮自带震动靠 haptic() 70ms 去重，不会双震。 */
+document.addEventListener("click", e => {
+  const el = e.target.closest("button,[role=button],.chip,.filter-chip,.toc-item,.note-item,.book-card,.stat-card,.cal-cell:not(.empty),.accent-swatch,.theme-chip");
+  if (!el || el.disabled || el.dataset.noHaptic != null) return;
+  if (e.target.closest("input,textarea,select,a")) return;
+  const label = (el.textContent || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.title || "");
+  if (el.classList.contains("danger") || /删除|彻底|清空/.test(label)) return haptic("danger");
+  if (el.classList.contains("primary") || /导入|导出|安装|继续读/.test(label)) return haptic("primary");
+  if (el.closest(".bottom-nav,.shelf-filters,#drawer .tab,.cal-nav") ||
+      el.classList.contains("chip") || el.classList.contains("filter-chip") ||
+      el.classList.contains("toc-item") || el.classList.contains("note-item") ||
+      el.classList.contains("accent-swatch") || el.classList.contains("theme-chip") ||
+      el.classList.contains("cal-cell")) return haptic("selection");
+  haptic("light");
+}, true);
 /* 主题色：默认浅蓝（泰英喜欢），可换；夜间自动亮一档保证对比 */
 const ACCENTS = {
   blue:   {name:"浅蓝",   accent:"#0a84ff", accent2:"#64b5ff", deep:"#0066cc", night:"#4da3ff", night2:"#7cc4ff"},
@@ -2212,6 +2329,7 @@ document.addEventListener("wheel", e => {
 let _modalReturnFocus = null;
 let _modalCancel = null; // 点外部/×/Esc/返回 = 取消，Promise 必须有着落（破坏性确认点外部绝不执行）
 function showModal(html, onCancel) {
+  clearTimeout(_modalCloseTimer);
   _modalCancel = onCancel || null;
   pulseAnimating(480);
   pushOverlayGuard();
@@ -2234,19 +2352,32 @@ function showModal(html, onCancel) {
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  requestAnimationFrame(() => {
-    const target = modal.querySelector("input,select,textarea") || modal.querySelector(".modal-btns .primary, .menu-list button") || modal.querySelector(".panel-close");
-    if (target) target.focus();
-  });
+  setTimeout(() => {
+    if (!modal.isConnected) return;
+    const target = modal.querySelector(".modal-btns .primary, .menu-list button") || modal.querySelector(".panel-close");
+    if (target && !modal.contains(document.activeElement)) target.focus();
+  }, 330);
   return wrap;
 }
+let _modalCloseTimer = 0;
 function closeModal() {
   const cancel = _modalCancel; _modalCancel = null;
-  const had = !!$("#modal-root").innerHTML;
-  $("#modal-root").innerHTML = "";
-  if (had) haptic("light");
+  const wrap = $("#modal-root .modal-wrap");
+  if (wrap && !wrap.classList.contains("closing")) {
+    // 退出动画（transform/opacity 合成层）；取消语义立即生效，不等动画
+    haptic("light");
+    pulseAnimating(260);
+    wrap.classList.add("closing");
+    clearTimeout(_modalCloseTimer);
+    _modalCloseTimer = setTimeout(() => {
+      if (wrap.isConnected) $("#modal-root").innerHTML = "";
+      syncOverlayLock();
+    }, 210);
+  } else if (!wrap) {
+    $("#modal-root").innerHTML = "";
+    syncOverlayLock();
+  }
   if (cancel) cancel();
-  syncOverlayLock();
   if (_modalReturnFocus && document.contains(_modalReturnFocus)) _modalReturnFocus.focus?.();
   _modalReturnFocus = null;
 }
@@ -3453,9 +3584,10 @@ function chapterHTML(book, chIdx, withEnd) {
   if (withEnd) {
     const last = chIdx >= book.chapters.length - 1;
     html += `<div class="chapter-end">— 本章完 —</div>`;
-    if (!last) html += `<button class="next-ch-btn" data-next-ch>下一章：${esc(book.chapters[chIdx + 1].title)}</button>`;
-    else html += `<div class="chapter-end">— 全书完 —</div>`;
-    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1"><span class="ico">${icon("chevron-left")}</span>上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn primary" data-ch-dir="1">下一章<span class="ico">${icon("chevron-right")}</span></button></div>`;
+    if (last) html += `<div class="chapter-end">— 全书完 —</div>`;
+    // 章末不放蓝色下一章大按钮（泰英）：手机靠滑动翻过章末/菜单下一章/目录，
+    // 电脑靠顶部上一章/下一章；桌面章末只留上一章/目录玻璃钮
+    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1"><span class="ico">${icon("chevron-left")}</span>上一章</button><button class="ch-end-btn" data-open-toc>目录</button></div>`;
   }
   if (cacheKey) {
     if (chapterHTMLCache.size > 24) chapterHTMLCache.clear();
@@ -3528,6 +3660,47 @@ function positionSideTools() {
 }
 function currentBookmark() {
   return R?.book.bookmarks.find(b => b.chapter === R.chapter && b.para === R.anchorPara);
+}
+
+/* 书签带弹性（v1.8.4）：静止长度 T=--ribbon-len（约 34vh 长缎带）。
+   下拉可拉过 T（橡皮筋阻力，越拉越难），松手弹簧回弹：
+   未标记拉过阈值 → 回弹落定 T = 已加书签；已标记再拉过阈值 →
+   弹簧收回 0 = 取消；拉太短松手 = 取消，弹回原状态。
+   露出长度 E 用 translateY+scaleY 表达，E>T 时缎带被拉长。 */
+const RIBBON_PULL_THRESHOLD = 72;
+function ribbonTransform(exposed, len, sway) {
+  const e = Math.max(0, exposed);
+  const scaleY = Math.max(1, e / len);
+  const y = e - len * scaleY;
+  return `translateY(${y.toFixed(1)}px) scaleY(${scaleY.toFixed(3)}) rotate(${(sway || 0).toFixed(2)}deg)`;
+}
+function ribbonExposed(pull, wasMarked, len) {
+  const p = Math.max(0, pull);
+  if (wasMarked) {
+    const extra = p <= RIBBON_PULL_THRESHOLD ? p * .55
+      : RIBBON_PULL_THRESHOLD * .55 + (p - RIBBON_PULL_THRESHOLD) * .22;
+    return Math.min(len * 1.55, len + extra);
+  }
+  const e = p <= RIBBON_PULL_THRESHOLD ? len * p / RIBBON_PULL_THRESHOLD
+    : len + (p - RIBBON_PULL_THRESHOLD) * .35;
+  return Math.min(len * 1.6, e);
+}
+function springRibbon(fromE, toE, len) {
+  const rib = $("#bookmark-ribbon");
+  if (!rib) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rib.style.transition = "none";
+  const over = toE > 0 ? toE * .93 : len * .05; // 落定前轻微过冲回弹
+  const anim = rib.animate([
+    {transform: ribbonTransform(fromE, len, 0)},
+    {transform: ribbonTransform(over, len, 0), offset: .62},
+    {transform: ribbonTransform(toE, len, 0)},
+  ], {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)", fill: "forwards"});
+  anim.onfinish = () => {
+    rib.style.transform = ""; rib.style.transition = "";
+    anim.cancel();
+    syncRibbon();
+  };
 }
 function syncRibbon() {
   const rib = $("#bookmark-ribbon");
@@ -4011,12 +4184,10 @@ function readerPointerMove(e) {
       g.pullRaf = 0;
       if (gesture !== g || !g.pulling) return;
       const rib = $("#bookmark-ribbon");
-      const pull = Math.max(0, g.pullDy);
-      const elastic = pull <= 110 ? pull * 1.12 : 123.2 + (pull - 110) * .38;
       const sway = Math.max(-2.2, Math.min(2.2, g.pullDx * .03));
       const len = g.ribbonLen || 260;
-      const y = g.wasMarked ? Math.min(elastic * .5, 74) : -len - 10 + elastic;
-      rib.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
+      g.pullE = ribbonExposed(g.pullDy, g.wasMarked, len);
+      rib.style.transform = ribbonTransform(g.pullE, len, sway);
     });
     return;
   }
@@ -4079,8 +4250,18 @@ function readerPointerUp(e) {
   if (g.dismissed) return;
   if (g.pulling) {
     const rib = $("#bookmark-ribbon");
-    rib.classList.remove("pulling"); rib.style.transform = "";
-    if (e.clientY - g.y > 72) toggleBookmark(true); else syncRibbon();
+    const len = g.ribbonLen || rib.offsetHeight || 260;
+    const pull = e.clientY - g.y;
+    const fromE = g.pullE != null ? g.pullE : ribbonExposed(pull, g.wasMarked, len);
+    rib.classList.remove("pulling");
+    if (pull > RIBBON_PULL_THRESHOLD) {
+      // 拉过阈值：未标记→回弹落定 T 加书签；已标记→弹簧收回 0 取消
+      springRibbon(fromE, g.wasMarked ? 0 : len, len);
+      toggleBookmark(true);
+    } else {
+      // 拉太短：取消，弹回原状态（已标记落定 T / 未标记收回 0）
+      springRibbon(fromE, g.wasMarked ? len : 0, len);
+    }
     return;
   }
   if (g.selecting) { setTimeout(checkSelection, 30); return; } // 松手了，这时才弹划线菜单
@@ -4234,7 +4415,9 @@ function openSettings() {
   pulseAnimating(520); haptic("light");
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
-  syncSettingsUI(); syncOverlayLock();
+  syncOverlayLock();
+  // 设置项同步延后一帧，先让面板滑起来，不和动画抢主线程
+  requestAnimationFrame(() => syncSettingsUI());
 }
 function closePanels() {
   pulseAnimating(480);
@@ -4667,7 +4850,7 @@ window.addEventListener("popstate", () => {
     return;
   }
   // 面板开着时，返回键先关面板
-  if ($("#modal-root").innerHTML) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
+  if ($("#modal-root .modal-wrap:not(.closing)")) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
   if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) {
     closePanels(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return;
   }
@@ -4676,6 +4859,76 @@ window.addEventListener("popstate", () => {
   if (R && target !== "reader") closeReader(true);
   if (target !== "reader") showView(target, true);
 });
+
+
+/* ================= 更新日志（v1.8.4） =================
+   「我的-关于」点开：同源拉 CHANGELOG.md 解析渲染（新版本自动出现，
+   不用改代码）；解析只认 ## 版本标题 / ### 小节 / - 列表 / 段落，
+   全部先转义再拼 HTML，日志内容里的任何标记都不会被执行。
+   拉到的原文存 localStorage，断网时用上次的；都没有才提示并给仓库链接。 */
+const CHANGELOG_URL = "CHANGELOG.md";
+const CHANGELOG_CACHE_KEY = "xs-changelog-cache";
+const CHANGELOG_GITHUB = "https://github.com/qingling231011/xiaoshuo/blob/main/CHANGELOG.md";
+function clInline(t) {
+  return esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+function parseChangelog(md) {
+  const entries = [];
+  let cur = null, list = null;
+  const flushList = () => { if (cur && list) { cur.html += `<ul>${list.join("")}</ul>`; list = null; } };
+  for (const raw of String(md || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    const vm = line.match(/^##\s+(v[\d.]+)\s*·\s*([\d-]+)\s*·\s*(.+)$/);
+    if (vm) {
+      flushList();
+      cur = {version: vm[1], date: vm[2], who: vm[3].trim(), html: ""};
+      entries.push(cur);
+      continue;
+    }
+    if (!cur || !line || line === "---" || line.startsWith("# ")) { flushList(); continue; }
+    if (line.startsWith("### ")) { flushList(); cur.html += `<h4>${clInline(line.slice(4))}</h4>`; continue; }
+    if (line.startsWith("- ")) { (list = list || []).push(`<li>${clInline(line.slice(2))}</li>`); continue; }
+    flushList();
+    cur.html += `<p>${clInline(line)}</p>`;
+  }
+  flushList();
+  return entries;
+}
+function renderChangelogHtml(md, fromCache) {
+  const entries = parseChangelog(md);
+  if (!entries.length) return null;
+  return entries.map(e => `<section class="cl-entry">
+      <div class="cl-ver"><span class="v">${esc(e.version)}</span><span class="d">${esc(e.date)}</span><span class="who">${esc(e.who)}</span></div>
+      ${e.html}</section>`).join("")
+    + `<div class="cl-foot">${fromCache ? "现在没网，下面是上次拉到的更新日志。" : "更新日志和仓库里的 CHANGELOG.md 同步，新版本会自动出现在这里。"}<br>
+       完整记录：<a href="${CHANGELOG_GITHUB}" target="_blank" rel="noopener">github.com/qingling231011/xiaoshuo</a></div>`;
+}
+async function openChangelog() {
+  haptic("light");
+  const w = showModal(`<div class="cl-head"><h3>更新日志</h3><span class="cl-cur">当前 v${APP_VERSION}</span></div>
+    <div id="cl-body"><div class="cl-loading"><span class="cl-spin"></span>正在拉取更新日志…</div></div>`);
+  w.querySelector(".modal").classList.add("modal-wide");
+  const body = w.querySelector("#cl-body");
+  let md = null;
+  try {
+    const res = await fetch(CHANGELOG_URL, {cache: "no-cache"});
+    if (res && res.ok) md = await res.text();
+  } catch(e) { /* 断网走缓存 */ }
+  if (md && parseChangelog(md).length) {
+    try { localStorage.setItem(CHANGELOG_CACHE_KEY, md); } catch(e) {}
+    if (body.isConnected) body.innerHTML = renderChangelogHtml(md, false);
+    return;
+  }
+  let cached = null;
+  try { cached = localStorage.getItem(CHANGELOG_CACHE_KEY); } catch(e) {}
+  const html = cached && renderChangelogHtml(cached, true);
+  if (!body.isConnected) return;
+  body.innerHTML = html || `<p class="cl-note">更新日志拉不到（可能没网，或这个浏览器还没缓存过）。<br>
+    联网后点开一次就会缓存，之后断网也能看。<br>
+    也可以直接去仓库看：<a href="${CHANGELOG_GITHUB}" target="_blank" rel="noopener">github.com/qingling231011/xiaoshuo 的 CHANGELOG.md</a></p>`;
+}
 
 /* ================= 示例书 ================= */
 const SAMPLE_TEXT = `《山外山》示例书
@@ -4880,6 +5133,18 @@ function syncFullscreenLabels() {
     sideBtn.setAttribute("aria-label", on ? "退出全屏" : "全屏阅读");
   }
 }
+/* 全屏方向：退出再进有时变横屏（浏览器记住了上次方向）。进全屏时
+   明确锁竖屏、退出时解锁；接口不支持/被拒就静默，浏览器仍可能覆盖。 */
+async function lockPortraitInFullscreen() {
+  try {
+    if (!window.matchMedia("(pointer:coarse)").matches) return;
+    if (screen.orientation && screen.orientation.lock)
+      await screen.orientation.lock("portrait");
+  } catch(e) { /* 不支持或被浏览器拒绝，不打扰 */ }
+}
+function unlockOrientation() {
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e) {}
+}
 async function toggleFullscreen() {
   haptic("selection");
   const unsupported = () => {
@@ -4890,6 +5155,7 @@ async function toggleFullscreen() {
     if (fullscreenElement()) {
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       if (!exit) return unsupported();
+      unlockOrientation();
       await exit.call(document);
     } else {
       const el = document.documentElement;
@@ -4897,6 +5163,7 @@ async function toggleFullscreen() {
       if (!req) return unsupported();
       const r = req.call(el);
       if (r && r.catch) await r;
+      await lockPortraitInFullscreen();
     }
   } catch(e) {
     unsupported();
@@ -5030,11 +5297,17 @@ function bindEvents() {
   $("#mine-settings").onclick = openSettings;
   const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
   const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
-  document.addEventListener("fullscreenchange", syncFullscreenLabels);
-  document.addEventListener("webkitfullscreenchange", syncFullscreenLabels);
+  const onFsChange = () => {
+    syncFullscreenLabels();
+    if (fullscreenElement()) lockPortraitInFullscreen(); else unlockOrientation();
+  };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
   syncFullscreenLabels();
   const checkBtn = $("#btn-check-update");
   if (checkBtn) checkBtn.onclick = () => checkForUpdate(checkBtn);
+  const clBtn = $("#btn-changelog");
+  if (clBtn) clBtn.onclick = openChangelog;
   const curVer = $("#cur-version");
   if (curVer) curVer.textContent = "v" + APP_VERSION;
   const installBtn = $("#btn-install-app");
