@@ -2883,6 +2883,13 @@ body.night .filter-chip.on,body.night .chip.on,body.night .btn.primary{
    内联脚本与初始化兜底）。display:none 不留空洞：shelf-actions 是
    flex+gap、mine-menu 是 flex column，隐藏后自动收拢。 */
 body.in-app #btn-fullscreen,body.in-app #mine-fullscreen,body.in-app #side-full{display:none!important}
+
+/* ================= v2.1.8 灵动岛内容联动（泰英） =================
+   收起内容一起收上去贴合药丸、展开一起展下来（JS 占位同步动画，
+   见 createIsland v2.1.8 说明）。「我的」spacer 已从岛上方移到
+   岛下方与书架同结构——旧位置收起占位把药丸顶离屏幕顶不贴顶。
+   两 spacer 防 flex 压缩，占位高度以 JS 动画值为准。 */
+#shelf-head-spacer,#mine-head-spacer{flex:none}
 </style>
 
 </head>
@@ -2933,13 +2940,12 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.8 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
 <!-- 我的 -->
 <div id="mine" class="tab-page hidden"><div class="page-inner">
-  <div id="mine-head-spacer" aria-hidden="true"></div>
   <header class="mine-head" id="mine-head"><div class="mine-head-full"><div class="mine-head-full-in">
     <div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div>
     <div class="mine-head-in">
@@ -2958,6 +2964,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
       <div class="mine-mini-sign" id="mine-mini-sign">在字里行间，遇见另一个世界。</div>
     </div>
   </div></header>
+  <div id="mine-head-spacer" aria-hidden="true"></div>
   <div class="mine-body">
     <div class="stat-grid" id="mine-stats"></div>
     <div class="mine-card cal-card">
@@ -2995,7 +3002,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.7 · 青灵<br>
+      小说阅读器 v2.1.8 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3129,7 +3136,7 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.8 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3169,7 +3176,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.7";
+const APP_VERSION = "2.1.8";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7886,58 +7893,76 @@ function bindEvents() {
      dx 从旧中心差插值到 0，第一帧起中心对齐，不先往右收再弹回。 */
   function createIsland(head, spacer, mini, onMiniClick, collapseAt, view) {
     let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
-    let expandScrollY = 0, anim = null, token = 0, marginCache = null;
+    let expandScrollY = 0, anim = null, bodyAnim = null, token = 0, marginCache = null;
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
+    const body = spacer.nextElementSibling; // 岛下方内容层（shelf/mine-body）
+    // v2.1.8 内容随岛联动（泰英真机截图）：旧占位逻辑保文档总高不变，
+    // 收起后药丸下方留一整段展开高度的空白（实测书架药丸底 57、
+    // 内容顶 212，空 155px），内容不跟岛走；「我的」spacer 还在岛
+    // 上方，收起占位把药丸顶离屏幕顶（不贴顶）。泰英要求：点收起
+    // 内容一起收上去贴合药丸、点展开一起展下来，两页一致、药丸贴顶。
+    // 修法：spacer 不再保总高，落定值即贴合值（分页模式岛在文档流
+    // 内恒 0、内容自然紧贴岛布局盒；桌面悬浮岛 spacer = 岛高+边距），
+    // 切换瞬间 spacer 直接落定，内容层用 transform 与岛 FLIP 同
+    // 440ms 同弹簧曲线同步平移（合成器动画，不逐帧布局——占位高度
+    // 动画实测「我的」逐帧布局 p95 50-66ms，故不用）。transform 起点
+    // 由切换前后内容层文档位移 + scrollTop 钳制量反推，保证第一帧
+    // 内容屏幕位置不变、随后全程贴岛底走、落定 transform 归零无跳变。
+    // 与 v2.1.3 底部回弹的关系：现在底部收起内容上移/展开下移是
+    // 泰英要的联动；贴底收起时文档变矮、scrollTop 被钳，transform
+    // 起点自动补偿钳制量（贴底时起点≈0、内容底锚定不动），不再有
+    // 动画结束后的突然回弹；中部 scrollTop 不动、内容平滑移位。
+    // 旧的 scrollTop 恢复逻辑随之删除。
+    function spacerFinal(next, lastH) {
+      // 落定值：分页/flow 恒 0；桌面悬浮 = 岛高 + 边距
+      if (pagerMode() || next === "flow") return 0;
+      return lastH + (marginCache == null ? 7 : marginCache);
+    }
+    function applySpacerFinal(next, lastH) {
+      spacer.style.height = spacerFinal(next, lastH) + "px";
+      spacer.style.marginTop = "0px";
+    }
+    function clearBodyShift() {
+      if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
+      if (body) { body.style.transform = ""; body.style.willChange = ""; }
+    }
     function setState(next, instant) {
       if (next === state || !head) return;
-      // v2.1.3 滑到最底点岛收起页面回弹（泰英真机）：收起时岛先变矮、
-      // spacer 随后才补高，中间一瞬文档总高变小，浏览器在强制布局
-      // 时把已贴底的 scrollTop 按临时最大値钳掉一截（实测书架
-      // 2110→1959，正好差岛高差 151px；「我的」1788→1732 差 56px；
-      // 滑到一半不贴底、不触发钳制，所以只有最底下回弹）。展开时
-      // 总高先变大不钳制。修法：形变前记下本页 scrollTop，spacer
-      // 补齐总高后若被钳动就同步恢复——全程同一帧内、无中间绘制，
-      // 内容锚点纹丝不动；没被钳动时不写 scrollTop，不打断惯性滚动。
-      const scroller = pagerMode() ? pageEl(view) : null;
-      const scrollBefore = scroller ? scroller.scrollTop
-        : (view === currentView ? appScrollY(view) : null);
       const firstRect = head.getBoundingClientRect();
+      // 切换前内容层状态：当前 transform（打断形变时）/ 文档位 / 滚动位
+      let tyCur = 0;
+      if (body && bodyAnim) {
+        const m = getComputedStyle(body).transform.match(/matrix\(([^)]+)\)/);
+        if (m) tyCur = parseFloat(m[1].split(",")[5]) || 0;
+      }
+      const bodyTopBefore = body ? body.offsetTop : 0;
+      const scrollBefore = appScrollY(view);
       if (anim) { anim.cancel(); anim = null; }
+      if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
       head.style.transition = ""; head.style.transform = "";
       head.style.transformOrigin = ""; head.style.left = "";
-      const spacerOld = parseFloat(spacer.style.height) || 0;
-      if (next !== "flow" && state === "flow") {
+      if (next !== "flow" && state === "flow" && marginCache == null) {
         // 边距只测一次并缓存：滚动中途 getComputedStyle+offsetHeight
         // 会强制同步布局，是收起那一帧顿挫的来源之一（v1.9.4）
-        if (marginCache == null) {
-          const cs = getComputedStyle(head);
-          marginCache = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
-        }
-        if (!pagerMode()) spacer.style.height = (firstRect.height + marginCache) + "px";
-        head.classList.add("is-floating");
+        const cs = getComputedStyle(head);
+        marginCache = parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
       }
+      if (next !== "flow" && state === "flow") head.classList.add("is-floating");
       if (next === "flow") {
         head.classList.remove("is-floating", "is-collapsed");
-        spacer.style.height = "0px";
       } else {
         head.classList.toggle("is-collapsed", next === "collapsed");
         if (next === "expanded") expandScrollY = appScrollY(view);
       }
       state = next;
       const lastRect = head.getBoundingClientRect();
-      if (pagerMode() && next !== "flow") {
-        // v2.0.2 sticky 岛仍在页内文档流：占位 = 原总高 - 岛新高，
-        // 内容总高不变不跳位，岛随本页横移（不再 fixed 跨页悬停）
-        spacer.style.height = Math.max(0, spacerOld + firstRect.height - lastRect.height) + "px";
-      }
-      // v2.1.3 总高补齐后恢复被临时钳掉的 scrollTop（见上）
-      if (scrollBefore != null) {
-        const scrollAfter = scroller ? scroller.scrollTop : appScrollY(view);
-        if (Math.abs(scrollAfter - scrollBefore) > 0.5) {
-          if (scroller) scroller.scrollTop = scrollBefore;
-          else scrollAppTo(scrollBefore, view);
-        }
-      }
+      applySpacerFinal(next, lastRect.height);
+      // 内容层 transform 起点：抵消切换造成的布局位移+滚动钳制，
+      // 第一帧屏幕位置不变（推导见上 v2.1.8 说明）
+      const layoutShift = body
+        ? (body.offsetTop - bodyTopBefore) + (scrollBefore - appScrollY(view))
+        : 0;
+      const shiftFrom = tyCur - layoutShift;
       const floating = head.classList.contains("is-floating");
       // 钳制 FLIP 起点偏移：快滑/跳滚时起点不许在屏幕外，避免药丸
       // 从内容后面飞回来 overshoot（v1.8.16，书架/我的共用）
@@ -7959,8 +7984,20 @@ function bindEvents() {
       const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (instant || reduced || !head.animate ||
           (Math.abs(sx - 1) <= .01 && Math.abs(sy - 1) <= .01 && Math.abs(dx) <= 1 && Math.abs(dy) <= 1)) {
+        clearBodyShift();
         head.classList.remove("is-morphing"); return;
       }
+      // v2.1.8 内容层 transform 与岛 FLIP 同步：同 440ms 同弹簧曲线，
+      // 内容全程贴岛底移动，落定归零（合成器动画，不逐帧布局）
+      if (body && Math.abs(shiftFrom) > .5 && body.animate) {
+        body.style.willChange = "transform";
+        bodyAnim = body.animate(
+          [{transform: `translateY(${shiftFrom.toFixed(1)}px)`},
+           {transform: "translateY(0px)"}],
+          {duration: 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
+        const done = () => { if (myToken === token) clearBodyShift(); };
+        bodyAnim.onfinish = done; bodyAnim.oncancel = done;
+      } else clearBodyShift();
       head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px";
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
@@ -7999,7 +8036,12 @@ function bindEvents() {
     }
     return {
       sync(y) { // v2.0.0 按记住的滚动位瞬时对齐，滑入即最终形态
-        if (state === "expanded") return;
+        if (state === "expanded") {
+          // v2.1.8 跨分页/桌面模式切换时占位落定值不同，瞬时重对齐
+          clearBodyShift();
+          applySpacerFinal(state, head.offsetHeight);
+          return;
+        }
         setState(y <= EXPAND_AT ? "flow" : (y > COLLAPSE_AT ? "collapsed" : state), true);
       },
       onScroll(y, lastY, visible) {
