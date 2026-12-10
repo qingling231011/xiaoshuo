@@ -2191,6 +2191,119 @@ body.fs-rotated #bookmark-ribbon{will-change:auto}
 @media(prefers-reduced-motion:reduce){
   .head-full,.shelf-head-mini,.mine-head-full,.mine-head-mini{transition:none}
 }
+
+/* ================= v2.0.6 手机激进扁平抗重影（泰英录屏） =================
+   v2.0.5 真机仍满屏双影（纵滑/横滑/岛形变，58-112fps）：安卓
+   WebView 对渐变+大阴影+圆角裁剪+半透明叠层的分块光栅化跟不上
+   120Hz，旧图块残留。激进扁平化（仅手机+全屏转正，桌面不动）：
+   全站实色平涂——无渐变、无阴影、无模糊、无滤镜；卡片/岛/底导航
+   纯色+细边框靠颜色与间距分层；过渡动画全关，只留灵动岛形变与
+   底导航胶囊（WAAPI/JS transform）；页面 contain 隔离。 */
+@media(max-width:899px){
+  html,body,#app-root,#tab-pager,#tab-pager>.tab-page,.page-inner{
+    background:#edf2f7!important;background-image:none!important}
+  body.night,body.night #app-root,body.night #tab-pager,
+  body.night #tab-pager>.tab-page,body.night .page-inner{
+    background:#161c24!important;background-image:none!important}
+  body::before,body::after{display:none!important;content:none!important}
+  body *,body *::before,body *::after{
+    background-image:none!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    filter:none!important;text-shadow:none!important;
+    transition:none!important;animation:none!important}
+  /* 只留灵动岛内容交接淡入（外壳形变走 WAAPI，不受 transition 影响） */
+  .head-full,.shelf-head-mini,.mine-head-full,.mine-head-mini{
+    transition:opacity .16s var(--ease)!important}
+  .spinner{animation:spin .8s linear infinite!important}
+  #tab-pager>.tab-page{contain:layout style;border-radius:0}
+  .book-card,.stat-card,.mine-card,.continue-banner{contain:content}
+  /* 岛/顶栏：扁平主题色实底 */
+  #shelf-head,#mine-head,.shelf-head,.mine-head,
+  .shelf-head.is-collapsed,.mine-head.is-collapsed,
+  .shelf-head.is-floating,.mine-head.is-floating,
+  .shelf-head.is-morphing,.mine-head.is-morphing{
+    background:color-mix(in srgb,var(--accent2) 16%,#ffffff)!important;
+    border:1px solid color-mix(in srgb,var(--accent2) 38%,#ffffff)!important}
+  body.night #shelf-head,body.night #mine-head,
+  body.night .shelf-head,body.night .mine-head{
+    background:color-mix(in srgb,var(--accent) 22%,#1c2531)!important;
+    border-color:color-mix(in srgb,var(--accent) 40%,#1c2531)!important}
+  /* 卡片/面板：纯白实底+细边 */
+  .continue-banner,.stat-card,.mine-card,.mine-card.cal-card,.trash-bar,
+  .sheet,.drawer,.modal,#toast,#update-banner,.bottom-nav,.read-bar{
+    background:#ffffff!important;border:1px solid #dbe5ef!important}
+  body.night .continue-banner,body.night .stat-card,body.night .mine-card,
+  body.night .mine-card.cal-card,body.night .trash-bar,body.night .sheet,
+  body.night .drawer,body.night .modal,body.night #toast,
+  body.night #update-banner,body.night .bottom-nav,body.night .read-bar{
+    background:#222b38!important;border-color:#334154!important}
+  .bottom-nav{border-radius:999px}
+  .nav-pill{background:color-mix(in srgb,var(--accent2) 42%,#ffffff)!important}
+  body.night .nav-pill{background:color-mix(in srgb,var(--accent) 45%,#222b38)!important}
+  /* 按钮/chip/搜索：扁平 */
+  .btn,.chip,.filter-chip,.mini-btn,.stepper,.search-row input,
+  .cal-nav button,.bar-btn,.panel-close,.mine-back{
+    background:#ffffff!important;border:1px solid #dbe5ef!important}
+  body.night .btn,body.night .chip,body.night .filter-chip,
+  body.night .mini-btn,body.night .stepper,body.night .search-row input,
+  body.night .cal-nav button,body.night .bar-btn{
+    background:#222b38!important;border-color:#334154!important}
+  .btn.primary,.filter-chip.on,.chip.on,.next-ch-btn{
+    background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+  .search-row input:focus,.search-row input:focus-visible{
+    border-color:var(--accent2)!important;background:#ffffff!important}
+  /* 封面：生成封面纯色平涂，图片封面不变 */
+  .cover-auto{background:var(--cover-a,#24466b)!important}
+  .cover-auto::before{display:none!important}
+  .cover{border:1px solid rgba(30,50,80,.14)}
+  .book-menu-btn,.cover-fmt{background:rgba(20,30,45,.55)!important}
+  .cover-progress i{background:var(--accent)!important}
+  /* 日历格扁平 */
+  .cal-card .cal-cell{background:#f2f6fa!important;border:1px solid #e2ebf3!important}
+  body.night .cal-card .cal-cell{background:#1c2531!important;border-color:#2c3a4c!important}
+  .cal-card .cal-cell.lv3,.cal-card .cal-cell.lv4{background:var(--accent)!important;color:#fff!important}
+  .cal-card .cal-cell.lv1{background:color-mix(in srgb,var(--accent2) 22%,#ffffff)!important}
+  .cal-card .cal-cell.lv2{background:color-mix(in srgb,var(--accent2) 48%,#ffffff)!important}
+  /* 阅读/书签扁平 */
+  #bookmark-ribbon{background:var(--accent2)!important}
+  .page-layer,#read-stage.turning .page-layer{will-change:auto!important}
+  .shelf-head.is-morphing,.mine-head.is-morphing{will-change:transform!important}
+  .nav-pill{will-change:transform!important}
+  .view-enter{animation:none!important}
+  .cal-card .cal-nav .cal-title button{background:transparent!important;border:none!important}
+  .mine-avatar,.avatar{background:color-mix(in srgb,var(--accent2) 30%,#ffffff)!important}
+  #boot-skeleton{background:#edf2f7!important}
+  body.night #boot-skeleton{background:#161c24!important}
+}
+/* 全屏横屏转正同手机扁平 */
+body.fs-rotated,body.fs-rotated #app-root,body.fs-rotated #tab-pager,
+body.fs-rotated #tab-pager>.tab-page,body.fs-rotated .page-inner{
+  background:#edf2f7!important;background-image:none!important}
+body.fs-rotated::before,body.fs-rotated::after{display:none!important;content:none!important}
+body.fs-rotated *,body.fs-rotated *::before,body.fs-rotated *::after{
+  background-image:none!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  filter:none!important;text-shadow:none!important;
+  transition:none!important;animation:none!important}
+body.fs-rotated .head-full,body.fs-rotated .shelf-head-mini,
+body.fs-rotated .mine-head-full,body.fs-rotated .mine-head-mini{
+  transition:opacity .16s var(--ease)!important}
+body.fs-rotated .shelf-head,body.fs-rotated .mine-head{
+  background:color-mix(in srgb,var(--accent2) 16%,#ffffff)!important;
+  border:1px solid color-mix(in srgb,var(--accent2) 38%,#ffffff)!important}
+body.fs-rotated .continue-banner,body.fs-rotated .stat-card,
+body.fs-rotated .mine-card,body.fs-rotated .bottom-nav,
+body.fs-rotated .sheet,body.fs-rotated .drawer,body.fs-rotated .modal{
+  background:#ffffff!important;border:1px solid #dbe5ef!important}
+body.fs-rotated .cover-auto{background:var(--cover-a,#24466b)!important}
+body.fs-rotated .nav-pill{background:color-mix(in srgb,var(--accent2) 42%,#ffffff)!important}
+body.fs-rotated.night,body.fs-rotated.night #tab-pager>.tab-page{
+  background:#161c24!important}
+body.fs-rotated.night .shelf-head,body.fs-rotated.night .mine-head{
+  background:color-mix(in srgb,var(--accent) 22%,#1c2531)!important}
+body.fs-rotated.night .continue-banner,body.fs-rotated.night .stat-card,
+body.fs-rotated.night .mine-card,body.fs-rotated.night .bottom-nav{
+  background:#222b38!important;border-color:#334154!important}
 </style>
 
 </head>
@@ -2239,7 +2352,7 @@ body.fs-rotated #bookmark-ribbon{will-change:auto}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.0.5 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.0.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2301,12 +2414,12 @@ body.fs-rotated #bookmark-ribbon{will-change:auto}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.0.5 · 青灵<br>
+      小说阅读器 v2.0.6 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.5</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.6</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2434,7 +2547,7 @@ body.fs-rotated #bookmark-ribbon{will-change:auto}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.5 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.0.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2465,7 +2578,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.0.5";
+const APP_VERSION = "2.0.6";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
