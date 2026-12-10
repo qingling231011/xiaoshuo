@@ -1398,6 +1398,33 @@ body.night .shelf-head.is-collapsed{background:var(--glass-sheen),rgba(32,42,56,
 body.fs-rotated .mine-back,body.fs-rotated .mine-mini-back{display:none}
 body.fs-rotated .mine-head{padding:18px 20px 20px}
 body.fs-rotated .mine-head.is-collapsed{padding:7px 16px 7px 12px}
+
+/* v1.8.16 「我的」灵动岛快滑修复 + 动画高帧优化（泰英真机反馈：我的
+   那边滑快了整个顶卡就到内容后面去了，不像书架滑上去收好靠顶）。
+   根因：书架顶栏 position:sticky 贴顶，滑再快也钉在顶部、收起形变
+   起点就在原地；「我的」顶卡却是普通文档流，快滑时先被卷出屏幕/
+   压到统计卡后面，滚动回调触发收起时 FLIP 起点已在屏幕外，于是
+   药丸从后面飞回来、还带弹簧 overshoot。
+   修法与书架完全对齐：顶卡改 sticky top:3px + z-index 40 压在内容
+   上，展开/收起/悬浮三态都贴顶不 overshoot；形变只走 transform/
+   opacity 合成层，动画期两页顶栏玻璃模糊统一降到 4px、去掉
+   background 过渡逐帧重绘，统计/我的卡 contain 隔离布局。 */
+.mine-head{position:sticky;top:3px;z-index:40}
+.mine-head.is-floating{position:fixed;top:3px;z-index:40}
+body.fs-rotated .mine-head{top:3px}
+.shelf-head,.mine-head{transition:box-shadow .3s var(--ease)}
+.shelf-head.is-morphing,.mine-head.is-morphing{will-change:transform;
+  -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+body.animating .mine-head{-webkit-backdrop-filter:blur(4px) saturate(130%);
+  backdrop-filter:blur(4px) saturate(130%)}
+.stat-card,.mine-card{contain:layout style;
+  -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+/* 滚动期间大玻璃模糊统一降到 4px（只在滚动开始/结束各切换一次，
+   不逐帧改样式），停滚 160ms 后恢复，观感几乎不变、帧时明显降 */
+body.is-scrolling .shelf-head,body.is-scrolling .mine-head,
+body.is-scrolling .stat-card,body.is-scrolling .mine-card,
+body.is-scrolling .bottom-nav,body.is-scrolling .continue-banner{
+  -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
 </style>
 </head>
 <body>
@@ -1443,7 +1470,7 @@ body.fs-rotated .mine-head.is-collapsed{padding:7px 16px 7px 12px}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.15 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.16 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1505,12 +1532,12 @@ body.fs-rotated .mine-head.is-collapsed{padding:7px 16px 7px 12px}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.15 · 青灵<br>
+      小说阅读器 v1.8.16 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.15</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.16</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1637,7 +1664,7 @@ body.fs-rotated .mine-head.is-collapsed{padding:7px 16px 7px 12px}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.15 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.16 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1668,7 +1695,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.15";
+const APP_VERSION = "1.8.16";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5764,19 +5791,22 @@ function bindEvents() {
       state = next;
       const lastRect = head.getBoundingClientRect();
       const floating = head.classList.contains("is-floating");
-      const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
-      const dy = firstRect.top - lastRect.top;
+      // 钳制 FLIP 起点偏移：快滑/跳滚时起点不许在屏幕外，避免药丸
+      // 从内容后面飞回来 overshoot（v1.8.16，书架/我的共用）
+      const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+      const dx = clamp((firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2), 60);
+      const dy = clamp(firstRect.top - lastRect.top, 90);
       const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
       const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
       const myToken = ++token;
-      head.classList.add("is-morphing"); pulseAnimating(600);
+      head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = floating ? "-50%" : "0px";
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
       const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!isFsRotated() && head.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
         anim = head.animate([{transform: from}, {transform: to}],
-          {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)"});
+          {duration: reduced ? 1 : 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
         anim.onfinish = () => { if (myToken === token) { anim = null; head.classList.remove("is-morphing"); } };
         anim.oncancel = () => { if (myToken === token) head.classList.remove("is-morphing"); };
       } else {
@@ -5802,7 +5832,7 @@ function bindEvents() {
       onScroll(y, lastY, visible) {
         if (!visible) return;
         if (y <= EXPAND_AT) setState("flow");
-        else if (state === "flow" && y > COLLAPSE_AT && y > lastY) setState("collapsed");
+        else if (state === "flow" && y > COLLAPSE_AT) setState("collapsed");
         else if (state === "expanded" && Math.abs(y - expandScrollY) > 90 &&
                  document.activeElement !== $("#shelf-search")) setState("collapsed");
       }
@@ -5822,15 +5852,21 @@ function bindEvents() {
     });
   $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
   let lastScrollY = appScrollY();
+  const shelfEl = $("#shelf"), mineEl = $("#mine"); // 缓存：滚动帧内不查 DOM
   function onShelfScroll() {
     const y = appScrollY();
     document.body.classList.toggle("scrolled", y > 10);
-    shelfIsland.onScroll(y, lastScrollY, !$("#shelf").classList.contains("hidden"));
-    mineIsland.onScroll(y, lastScrollY, !$("#mine").classList.contains("hidden"));
+    shelfIsland.onScroll(y, lastScrollY, !shelfEl.classList.contains("hidden"));
+    mineIsland.onScroll(y, lastScrollY, !mineEl.classList.contains("hidden"));
     lastScrollY = y;
   }
-  let scrollRaf = 0;
+  let scrollRaf = 0, scrollIdleTimer = 0;
   const onAnyScroll = () => {
+    if (!document.body.classList.contains("is-scrolling"))
+      document.body.classList.add("is-scrolling"); // 滚动期玻璃模糊降档保帧率
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() =>
+      document.body.classList.remove("is-scrolling"), 160);
     if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onShelfScroll(); });
   };
