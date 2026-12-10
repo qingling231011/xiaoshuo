@@ -1016,6 +1016,15 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
   /* 桌面文字：雅黑 UI 版优先，正文衬线补思源/Noto */
   body{font-family:-apple-system,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
 }
+
+/* ================= v1.8.2 灵动岛横移修复 + 网页全屏 =================
+   顶栏形变全程锚定水平中心：left:50% 不动、transform-origin 顶边中心，
+   FLIP 只用 translateX(-50% + dx) + scale，dx 从旧中心差插值到 0，
+   第一帧起中心就对齐，不再先往右收再弹回中间。 */
+.shelf-head{transform-origin:50% 0}
+.shelf-head.is-floating{left:50%;transform:translateX(-50%)}
+body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
+#btn-fullscreen .ico svg,#mine-fullscreen .ico svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -1033,6 +1042,7 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
       <div class="shelf-actions">
         <button class="btn" id="btn-export"><span class="ico" data-icon="download"></span>导出备份</button>
         <button class="btn" id="btn-import-backup"><span class="ico" data-icon="upload"></span>导入备份</button>
+        <button class="btn" id="btn-fullscreen" aria-label="网页全屏"><span class="ico" data-icon="expand"></span><span class="fs-label">全屏</span></button>
         <button class="btn primary" id="btn-import-book"><span class="ico" data-icon="plus"></span>导入书籍</button>
         <button class="btn" id="btn-mine"><span class="ico" data-icon="user"></span>我的</button>
       </div>
@@ -1057,7 +1067,7 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.2 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1087,6 +1097,7 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
       <button id="mine-export"><span class="menu-ico ico" data-icon="download"></span>导出整库备份（一个 zip 包）<span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-import-backup"><span class="menu-ico ico" data-icon="upload"></span>导入备份包<span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-export-notes"><span class="menu-ico ico" data-icon="note"></span>导出划线笔记（Markdown）<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-fullscreen"><span class="menu-ico ico" data-icon="expand"></span><span class="fs-label">网页全屏</span><span class="arr ico" data-icon="chevron-right"></span></button>
       <button id="mine-settings"><span class="menu-ico ico" data-icon="sliders"></span>阅读设置<span class="arr ico" data-icon="chevron-right"></span></button>
     </div></div>
     <div class="mine-card">
@@ -1106,12 +1117,12 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.1 · 青灵<br>
+      小说阅读器 v1.8.2 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.1</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.2</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1237,7 +1248,7 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1267,7 +1278,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.8.2";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4839,9 +4850,46 @@ function readerMoreMenu() {
     }},
   ]);
 }
-function toggleFullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else document.documentElement.requestFullscreen?.().catch(() => toast("这个浏览器不支持全屏"));
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function syncFullscreenLabels() {
+  const on = !!fullscreenElement();
+  const shelfBtn = $("#btn-fullscreen");
+  if (shelfBtn) {
+    shelfBtn.querySelector(".fs-label").textContent = on ? "退出全屏" : "全屏";
+    shelfBtn.setAttribute("aria-label", on ? "退出网页全屏" : "网页全屏");
+  }
+  const mineBtn = $("#mine-fullscreen");
+  if (mineBtn) mineBtn.querySelector(".fs-label").textContent = on ? "退出网页全屏" : "网页全屏";
+  const sideBtn = $("#side-full");
+  if (sideBtn) {
+    sideBtn.querySelector("small").textContent = on ? "退出" : "全屏";
+    sideBtn.setAttribute("aria-label", on ? "退出全屏" : "全屏阅读");
+  }
+}
+async function toggleFullscreen() {
+  haptic("selection");
+  const unsupported = () => {
+    haptic("warning");
+    toast("这个浏览器不让网页全屏。可以到「我的-装到桌面」把阅读器装到桌面，打开就是真全屏。", 4200);
+  };
+  try {
+    if (fullscreenElement()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!exit) return unsupported();
+      await exit.call(document);
+    } else {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) return unsupported();
+      const r = req.call(el);
+      if (r && r.catch) await r;
+    }
+  } catch(e) {
+    unsupported();
+  }
+  syncFullscreenLabels();
 }
 function bindEvents() {
   $("#btn-import-book").onclick = () => $("#file-books").click();
@@ -4866,9 +4914,16 @@ function bindEvents() {
   let headState = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
   let expandScrollY = 0, lastScrollY = window.scrollY;
   const COLLAPSE_AT = 150, EXPAND_AT = 36;
+  let headAnim = null, headMorphToken = 0;
   function setHeadState(next) {
     if (next === headState) return;
+    // 先量当前视觉矩形（可能正处在上一次形变中途），再取消旧动画、
+    // 清掉一切内联定位——旧版中断形变时内联 left/transform 残留，
+    // 终点矩形量测被污染，清理时药丸才从右边弹回中间（泰英反馈）。
     const firstRect = shelfHead.getBoundingClientRect();
+    if (headAnim) { headAnim.cancel(); headAnim = null; }
+    shelfHead.style.transition = ""; shelfHead.style.transform = "";
+    shelfHead.style.transformOrigin = ""; shelfHead.style.left = "";
     if (next !== "flow" && headState === "flow") {
       const cs = getComputedStyle(shelfHead);
       headSpacer.style.height = (shelfHead.offsetHeight +
@@ -4883,29 +4938,35 @@ function bindEvents() {
       if (next === "expanded") expandScrollY = window.scrollY;
     }
     headState = next;
-    // FLIP：布局已一次性变到终态，用 transform 从旧尺寸形变过来（合成器动画）
+    // FLIP 中心锚定：布局一次性变到终态，动画只走 transform。
+    // 悬浮态 left 恒为 50%，transform-origin 顶边中心，
+    // translateX(-50% + dx) 中 dx = 旧中心与新中心之差，插值到 0；
+    // 旧中心本就在屏幕中心时 dx=0，全程中心纹丝不动。
     const lastRect = shelfHead.getBoundingClientRect();
-    const dx = firstRect.left - lastRect.left, dy = firstRect.top - lastRect.top;
+    const floating = shelfHead.classList.contains("is-floating");
+    const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+    const dy = firstRect.top - lastRect.top;
     const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
     const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
+    const token = ++headMorphToken;
     shelfHead.classList.add("is-morphing"); pulseAnimating(600);
-    clearTimeout(setHeadState._t);
-    if (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-      const floating = shelfHead.classList.contains("is-floating");
-      shelfHead.style.transition = "none";
-      shelfHead.style.transformOrigin = "0 0";
-      if (floating) shelfHead.style.left = lastRect.left + "px";
-      shelfHead.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`;
-      void shelfHead.offsetWidth; // 强制 reflow 后再开 transition
-      shelfHead.style.transition = "transform .52s cubic-bezier(.32,1.28,.36,1)";
-      shelfHead.style.transform = "translate(0px,0px) scale(1,1)";
-      setHeadState._t = setTimeout(() => {
+    const baseX = floating ? "-50%" : "0px";
+    const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
+    const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (shelfHead.animate && (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1)) {
+      headAnim = shelfHead.animate(
+        [{transform: from}, {transform: to}],
+        {duration: reduced ? 1 : 520, easing: "cubic-bezier(.32,1.28,.36,1)"});
+      const done = () => {
+        if (token !== headMorphToken) return;
+        headAnim = null;
         shelfHead.classList.remove("is-morphing");
-        shelfHead.style.transition = ""; shelfHead.style.transform = "";
-        shelfHead.style.transformOrigin = ""; shelfHead.style.left = "";
-      }, 560);
+      };
+      headAnim.onfinish = done;
+      headAnim.oncancel = () => { if (token === headMorphToken) shelfHead.classList.remove("is-morphing"); };
     } else {
-      setHeadState._t = setTimeout(() => shelfHead.classList.remove("is-morphing"), 60);
+      setTimeout(() => { if (token === headMorphToken) shelfHead.classList.remove("is-morphing"); }, 60);
     }
     if (headMini) headMini.setAttribute("aria-expanded", next === "expanded" ? "true" : "false");
   }
@@ -4955,6 +5016,11 @@ function bindEvents() {
   const mineNotes = $("#mine-export-notes");
   if (mineNotes) mineNotes.onclick = () => exportNotes(activeBooks());
   $("#mine-settings").onclick = openSettings;
+  const fsBtn = $("#btn-fullscreen"); if (fsBtn) fsBtn.onclick = toggleFullscreen;
+  const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", syncFullscreenLabels);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenLabels);
+  syncFullscreenLabels();
   const checkBtn = $("#btn-check-update");
   if (checkBtn) checkBtn.onclick = () => checkForUpdate(checkBtn);
   const curVer = $("#cur-version");
