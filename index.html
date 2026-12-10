@@ -74,8 +74,7 @@ input{font-family:inherit}
 .paged-inner{height:100%;max-width:760px;margin:0 auto;padding:0 var(--margin)}
 @media(min-width:820px){.paged-inner{box-shadow:0 0 40px rgba(60,40,10,.10)}}
 .read-status{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;font-size:11.5px;color:var(--read-sub);pointer-events:none;z-index:8}
-.turn-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.curl-back{position:absolute;inset:0;pointer-events:none;background:var(--read-bg);filter:brightness(.945);transform-origin:0 0;will-change:transform,clip-path}
+mark.search-hit{background:rgba(255,150,50,.75);color:inherit;border-radius:3px;padding:0 1px;outline:2px solid rgba(255,120,20,.65);outline-offset:1px}
 .turn-shade{position:absolute;inset:0;background:#1c1206;opacity:0;pointer-events:none}
 #reader:not(.scroll-mode) #read-stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #reader.scroll-mode #read-stage{touch-action:pan-y}
@@ -312,11 +311,17 @@ body.night{
   box-shadow:var(--glass-shadow);
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  /* Via/vivo 等不支持毛玻璃：一处改变量，所有用玻璃变量的控件（顶栏/搜索/胶囊/
+     章节按钮/返回/关闭钮等）自动变不透明，不再半透明压字 */
+  :root{--glass-bg:rgba(250,252,255,.96);--glass-bg-strong:rgba(250,252,255,.98)}
+  body.night{--glass-bg:rgba(30,40,54,.96);--glass-bg-strong:rgba(30,40,54,.98)}
   .glass,.read-bar,.sheet,.drawer,.modal,.bottom-nav,.side-tools button,.btn,.continue-banner,
-  .stat-card,.mine-card,#toast{background:var(--glass-bg-strong)}
-  body.night .glass,body.night .read-bar,body.night .sheet,body.night .drawer,body.night .modal,
-  body.night .bottom-nav,body.night .side-tools button,body.night .btn,body.night .continue-banner,
-  body.night .stat-card,body.night .mine-card,body.night #toast{background:rgba(30,40,54,.94)}
+  .stat-card,.mine-card,#toast,.shelf-head,.search-row input,.chip,.stepper,.panel-close,
+  .ch-nav-top,.reader-back,.ch-end-btn{background:var(--glass-bg-strong)}
+  body.night .shelf-head,body.night .search-row input,body.night .chip,body.night .stepper,
+  body.night .panel-close,body.night .ch-nav-top,body.night .reader-back,body.night .ch-end-btn{background:rgba(30,40,54,.97)}
+  #sel-pop{background:rgba(38,29,20,.96)}
+  .mine-back{background:rgba(0,90,200,.55)}
 }
 /* 阅读菜单：悬浮玻璃胶囊 */
 .read-bar{left:12px;right:12px;max-width:860px;margin:0 auto;border-radius:28px;color:var(--bar-text)}
@@ -362,13 +367,20 @@ body.night .stat-card,body.night .mine-card{background:var(--glass-bg)}
 .stepper button{background:transparent}
 body.night .stepper button{background:transparent}
 .theme-chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 12px rgba(70,45,10,.14)}
-/* 书签带 */
-#bookmark-ribbon{position:absolute;top:0;right:26px;width:36px;height:70px;z-index:15;pointer-events:none;
-  background:linear-gradient(180deg,#64b5ff,#0a84ff);color:#fff;font-size:17px;
-  display:flex;align-items:flex-start;justify-content:center;padding-top:12px;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);
-  filter:drop-shadow(0 6px 10px rgba(10,100,220,.40));
-  transform:translateY(-112%);transition:transform .38s cubic-bezier(.34,1.35,.64,1)}
+/* 书签带：长缎带从右上角垂下（番茄式），下拉跟手伸长、过阈值弹到全长，再下拉收回 */
+#bookmark-ribbon{position:absolute;top:0;right:26px;width:38px;height:118px;z-index:15;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.38),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(0,60,140,.20)),
+    linear-gradient(180deg,#7cc4ff 0%,#0a84ff 55%,#0066cc 100%);
+  color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);
+  filter:drop-shadow(0 10px 14px rgba(10,100,220,.42));
+  transform:translateY(-126px);transform-origin:50% 0;
+  transition:transform .46s cubic-bezier(.34,1.45,.64,1)}
+body.night #bookmark-ribbon{background:
+    linear-gradient(90deg,rgba(255,255,255,.30),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(0,30,80,.28)),
+    linear-gradient(180deg,#64b5ff 0%,#2f8fff 55%,#0a6ee0 100%)}
+#bookmark-ribbon svg{width:17px;height:17px;filter:drop-shadow(0 1px 2px rgba(0,60,140,.45))}
 #bookmark-ribbon.on{transform:translateY(0)}
 #bookmark-ribbon.pulling{transition:none}
 mark.hl{cursor:pointer}
@@ -472,7 +484,7 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.2.1 · 青灵<br>支持 TXT / EPUB 本地导入 · 五种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.3.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -504,9 +516,13 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
       <button id="mine-settings">Aa 阅读设置<span class="arr">›</span></button>
     </div></div>
     <div class="mine-card">
+      <h3>存储</h3>
+      <p id="storage-info" style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">正在检查浏览器存储…</p>
+    </div>
+    <div class="mine-card">
       <h3>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.2.1 · 青灵<br>
+      小说阅读器 v1.3.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -518,13 +534,13 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
   <button data-view="shelf" class="on">📚<small>书架</small></button>
   <button data-view="mine">👤<small>我的</small></button>
 </nav>
-<input type="file" id="file-avatar" accept="image/*" class="hidden">
+<input type="file" id="file-avatar" accept="image/*,*/*" class="hidden">
 
 <!-- 阅读页 -->
 <div id="reader" class="hidden">
   <div id="read-stage"></div>
   <div id="dim-overlay"></div>
-  <div id="bookmark-ribbon">🔖</div>
+  <div id="bookmark-ribbon"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.95)"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg></div>
   <button class="reader-back" id="btn-reader-back" title="返回书架">‹ 返回书架</button>
   <button class="ch-nav-top" id="btn-prev-ch-top" data-ch-dir="-1" title="上一章（←）">‹ 上一章</button>
   <button class="ch-nav-top" id="btn-next-ch-top" data-ch-dir="1" title="下一章（→）">下一章 ›</button>
@@ -591,6 +607,10 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
   <div class="set-row"><div class="set-label">背景</div><div class="set-ctrl chip-row" id="theme-row"></div></div>
   <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:9px">翻页方式</div>
     <div class="set-ctrl"><div class="chip-row" id="mode-row"></div><div class="mode-note">电脑端为滚动阅读，翻页方式在手机上生效。</div></div></div>
+  <div class="set-row"><div class="set-label">震动反馈</div><div class="set-ctrl">
+    <button class="chip" id="haptics-toggle">开</button>
+    <span style="font-size:12.5px;color:var(--shelf-sub)">翻页、书签、长按选文时轻震一下（手机浏览器支持才有效）</span>
+  </div></div>
   <div class="set-row"><div class="set-label">亮度</div><div class="set-ctrl">
     <span>🔅</span><input type="range" class="set-range" id="brightness" min="25" max="100" value="100"><span>🔆</span>
   </div></div>
@@ -602,15 +622,15 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
     </select>
     <button class="btn primary" id="btn-auto-read">▶ 开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.2.1 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.3.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
 <div id="modal-root"></div>
 <div id="toast"></div>
 <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">处理中…</div></div>
-<input type="file" id="file-books" accept=".txt,.epub,text/plain,application/epub+zip" multiple class="hidden">
-<input type="file" id="file-backup" accept=".zip,application/zip" class="hidden">
+<input type="file" id="file-books" accept="*/*" multiple class="hidden">
+<input type="file" id="file-backup" accept="*/*" class="hidden">
 
 <script>
 /*!
@@ -629,7 +649,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.2.1";
+const APP_VERSION = "1.3.0";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -652,6 +672,20 @@ function toastUndo(msg, undoFn) {
   t.classList.add("on"); t.style.pointerEvents = "auto";
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 4200);
 }
+/* 保存失败绝不静默：弹提示说明哪一步没存上（同类提示 8 秒内只弹一次，防刷屏） */
+const _saveErrAt = {};
+function reportSaveError(what, e) {
+  const now = Date.now();
+  if (now - (_saveErrAt[what] || 0) < 8000) return;
+  _saveErrAt[what] = now;
+  const reason = (e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || "")))
+    ? "浏览器存储空间可能满了" : ((e && e.message) || "未知错误");
+  toast(`${what}保存失败：${reason}。建议先导出备份，或删几本书腾空间`, 5200);
+}
+function lsSet(key, val, what) {
+  try { localStorage.setItem(key, val); return true; }
+  catch(e) { reportSaveError(what || "本地设置", e); return false; }
+}
 function loading(on, text) {
   $("#loading").classList.toggle("hidden", !on);
   if (text) $("#loading-text").textContent = text;
@@ -664,17 +698,36 @@ const THEMES = {
   green:{name:"护眼绿", bg:"#dcead2", outside:"#b9cfa9", text:"#2f3d2a", sub:"#7d9070", chip:"#dcead2", chipText:"#4a6b3a"},
   night:{name:"夜间", bg:"#241e18", outside:"#14100c", text:"#d8cbb4", sub:"#8d7f6a", chip:"#241e18", chipText:"#d8cbb4"},
 };
-const MODES = {curl:"仿真", slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"};
+const MODES = {slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"}; // v1.3.0 起删仿真，滑动为默认
 const WIDTHS = {narrow:{name:"窄", px:640}, standard:{name:"标准", px:760}, wide:{name:"宽", px:900}};
 const defaultSettings = () => ({
   fontSize: innerWidth >= 900 ? 20 : 19, lineHeight: 1.9, margin: innerWidth >= 900 ? 44 : 22,
-  theme: "paper", prevTheme: "paper", mode: "curl", width: "standard",
+  theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true,
 });
 let settings = (() => {
   try { return Object.assign(defaultSettings(), JSON.parse(localStorage.getItem("xs-settings") || "{}")); }
   catch(e) { return defaultSettings(); }
 })();
-function saveSettings() { try { localStorage.setItem("xs-settings", JSON.stringify(settings)); } catch(e){} }
+function saveSettings() { lsSet("xs-settings", JSON.stringify(settings), "阅读设置"); }
+/* 旧版本存的仿真（curl）或未知模式一律迁移到滑动；用户自己选的模式照常保留 */
+function normalizeMode() {
+  if (!MODES[settings.mode]) { settings.mode = "slide"; saveSettings(); }
+}
+normalizeMode();
+/* 震动反馈：短震为主；不支持的浏览器（iOS Safari、部分 Via/vivo）静默跳过 */
+function haptic(kind) {
+  if (settings.haptics === false) return;
+  if (!navigator.vibrate) return;
+  const patterns = {
+    tap: 10,            // 翻页完成
+    tick: 8,            // 下拉书签过阈值
+    selection: 15,      // 长按选文触发
+    highlight: 12,      // 划线保存
+    bookmark: [12, 45, 18], // 书签带吸附/收回
+    boundary: [18, 40, 18], // 到头了（第一/最后一页、章）
+  };
+  try { navigator.vibrate(patterns[kind] ?? 10); } catch(e) { /* 不支持就算了 */ }
+}
 function applySettings() {
   const th = THEMES[settings.theme] || THEMES.paper;
   const r = document.documentElement.style;
@@ -702,6 +755,8 @@ function syncSettingsUI() {
   $$("#theme-row .theme-chip").forEach(c => c.classList.toggle("on", c.dataset.theme === settings.theme));
   $$("#mode-row .chip").forEach(c => { c.classList.toggle("on", c.dataset.mode === settings.mode); c.disabled = isDesktop(); });
   $$("#width-row .chip").forEach(c => c.classList.toggle("on", c.dataset.width === settings.width));
+  const ht = $("#haptics-toggle");
+  if (ht) { ht.textContent = settings.haptics === false ? "关" : "开"; ht.classList.toggle("on", settings.haptics !== false); }
 }
 
 /* ================= IndexedDB ================= */
@@ -726,20 +781,26 @@ async function idbAll() {
   });
 }
 async function idbPut(book) {
-  const d = await db();
-  return new Promise((res, rej) => {
-    const tx = d.transaction("books", "readwrite");
-    tx.objectStore("books").put(book);
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
-  });
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const tx = d.transaction("books", "readwrite");
+      tx.objectStore("books").put(book);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    return true;
+  } catch(e) { reportSaveError(`《${book.title || "书籍"}》`, e); return false; }
 }
 async function idbDelete(id) {
-  const d = await db();
-  return new Promise((res, rej) => {
-    const tx = d.transaction("books", "readwrite");
-    tx.objectStore("books").delete(id);
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
-  });
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const tx = d.transaction("books", "readwrite");
+      tx.objectStore("books").delete(id);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    return true;
+  } catch(e) { reportSaveError("删除书籍", e); return false; }
 }
 async function idbClear() {
   const d = await db();
@@ -750,19 +811,60 @@ async function idbClear() {
   });
 }
 async function kvGet(key) {
-  const d = await db();
-  return new Promise(res => {
-    const rq = d.transaction("kv").objectStore("kv").get(key);
-    rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined);
-  });
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const rq = d.transaction("kv").objectStore("kv").get(key);
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    });
+  } catch(e) { reportSaveError("读取本地数据", e); return undefined; }
 }
 async function kvSet(key, val) {
-  const d = await db();
-  return new Promise((res, rej) => {
-    const tx = d.transaction("kv", "readwrite");
-    tx.objectStore("kv").put(val, key);
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
-  });
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const tx = d.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    return true;
+  } catch(e) { reportSaveError(key === "avatar" ? "头像" : "本地数据", e); return false; }
+}
+/* 防丢书：申请持久存储，浏览器在存储压力下不再静默回收书架 */
+let persistState = null;
+async function requestPersist() {
+  try {
+    if (navigator.storage && navigator.storage.persist) persistState = await navigator.storage.persist();
+  } catch(e) { /* 申请不到不打扰用户，存储卡里会如实显示 */ }
+  updateStorageInfo();
+  return persistState;
+}
+function fmtBytes(n) {
+  if (n == null || !isFinite(n)) return "未知";
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
+  return (n / 1024 / 1024 / 1024).toFixed(2) + " GB";
+}
+async function updateStorageInfo() {
+  const el = $("#storage-info");
+  if (!el) return;
+  let usage = null, quota = null, persisted = persistState;
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      usage = est.usage; quota = est.quota;
+    }
+    if (persisted == null && navigator.storage && navigator.storage.persisted)
+      persisted = await navigator.storage.persisted();
+  } catch(e) { /* 拿不到就显示未知，不报错 */ }
+  const usageTxt = usage != null ? `已用 ${fmtBytes(usage)}${quota ? " / 可用约 " + fmtBytes(quota) : ""}` : "用量未知（这个浏览器不提供）";
+  const persistTxt = persisted === true
+    ? "已申请持久保存，浏览器不会轻易回收书架"
+    : persisted === false
+      ? "浏览器可能在存储紧张时回收书架，建议定期导出备份"
+      : "持久保存状态未知，建议定期导出备份";
+  el.textContent = `存储：${usageTxt} · ${persistTxt}。`;
 }
 async function hashBlob(blob) {
   const buf = await blob.arrayBuffer();
@@ -880,8 +982,7 @@ function renderShelf() {
   $$("[data-menu]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); bookMenu(btn.dataset.menu); }));
   fitCoverTitles();
 }
-async function reloadBooks() { books = await idbAll();
-    avatarDataUrl = (await kvGet("avatar")) || null; renderShelf(); }
+async function reloadBooks() { books = await idbAll(); await loadAvatar(); renderShelf(); }
 
 /* ================= 弹窗 ================= */
 function showModal(html) {
@@ -922,7 +1023,7 @@ function menuModal(title, items) { // items: [{icon,label,danger,fn}]
    阅读日历里按书名记的条目（保留每日/累计总时长，统计不回退）+
    内存引用。继续阅读横幅由书架数据派生，删后自动消失；无搜索索引。 */
 async function deleteBookFully(b) {
-  await idbDelete(b.id);
+  if (!await idbDelete(b.id)) return false; // 没删掉就别动内存和统计
   try {
     const s = JSON.parse(localStorage.getItem("xs-read-stats") || "{}");
     if (s.dayBooks) {
@@ -930,13 +1031,14 @@ async function deleteBookFully(b) {
         delete s.dayBooks[day][b.title];
         if (!Object.keys(s.dayBooks[day]).length) delete s.dayBooks[day];
       }
-      localStorage.setItem("xs-read-stats", JSON.stringify(s));
+      lsSet("xs-read-stats", JSON.stringify(s), "阅读记录");
     }
   } catch(e) {}
   books = books.filter(x => x.id !== b.id);
   if (current && current.id === b.id) current = null;
   if (typeof R !== "undefined" && R && R.book && R.book.id === b.id) { R = null; }
   renderShelf(); renderStats();
+  return true;
 }
 function bookMenu(id) {
   const b = bookById(id); if (!b) return;
@@ -944,7 +1046,7 @@ function bookMenu(id) {
     {icon: "📖", label: "开始阅读", fn: () => openBook(id)},
     {icon: "✏️", label: "重命名", fn: async () => {
       const v = await promptModal("重命名", "书名", b.title);
-      if (v) { b.title = v; await idbPut(b); renderShelf(); toast("已重命名"); }
+      if (v) { b.title = v; if (await idbPut(b)) toast("已重命名"); renderShelf(); }
     }},
     {icon: "👤", label: "修改作者", fn: async () => {
       const v = await promptModal("修改作者", "作者名（可留空）", b.author || "");
@@ -956,8 +1058,7 @@ function bookMenu(id) {
     {icon: "⬇", label: "导出这本书（含进度）", fn: () => exportBackup([b])},
     {icon: "🗑", label: "删除这本书", danger: true, fn: async () => {
       if (await confirmModal("删除书籍", `确定删除《${b.title}》吗？\n书文件和全部缓存数据（进度、书签、划线、阅读记录）都会从浏览器里删掉，无法恢复。`, "删除", true)) {
-        await deleteBookFully(b);
-        toast("已删除，缓存数据已清除");
+        if (await deleteBookFully(b)) toast("已删除，缓存数据已清除");
       }
     }},
   );
@@ -968,13 +1069,29 @@ function bookMenu(id) {
 const CN_NUM = "零一二三四五六七八九十百千万两0-9０-９";
 const CHAPTER_RE = new RegExp(
   "^\\s*(?:第\\s*[" + CN_NUM + "]+\\s*[章节回卷部篇集幕][^\\n]{0,48}" +
-  "|Chapter\\s+\\d+[^\\n]{0,48}" +
+  "|Chapter\\s*(?:\\d+|[IVXLCDM]+)\\b[^\\n]{0,48}" +
   "|卷\\s*[" + CN_NUM + "]+[^\\n]{0,40}" +
+  // 特殊标题：序章/楔子/引子/尾声/后记/终章/大结局/番外等（可带编号和副标题）
+  "|(?:序章|序言|楔子|引子|前言|尾声|后记|终章|大结局|完结感言|完本感言|上架感言)(?:\\s*[" + CN_NUM + "]+)?(?:\\s*[：:、.．\\-—]\\s*\\S[^\\n]{0,40}|\\s+\\S[^\\n]{0,40})?" +
+  "|番外(?:篇|章)?(?:\\s*[" + CN_NUM + "]+)?(?:\\s*[：:、.．\\-—]\\s*\\S[^\\n]{0,40}|\\s+\\S[^\\n]{0,40})?" +
   "|[" + CN_NUM + "]{1,6}\\s*[、.．]\\s*\\S[^\\n]{0,44}" +
   "|\\d{1,4}\\s*$" +
   ")\\s*$", "i");
 function decodeTxt(buf) {
   const u8 = new Uint8Array(buf);
+  // UTF-16（Windows 记事本常见）：先看 BOM，没有 BOM 时看 NUL 分布猜
+  const stripBom = t => t.replace(/^\uFEFF/, "");
+  if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE)
+    return stripBom(new TextDecoder("utf-16le").decode(u8));
+  if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF)
+    return stripBom(new TextDecoder("utf-16be").decode(u8));
+  if (u8.length >= 100) {
+    let nulEven = 0, nulOdd = 0;
+    const n = Math.min(u8.length, 4000);
+    for (let i = 0; i < n; i++) if (u8[i] === 0) (i % 2 ? nulOdd++ : nulEven++);
+    if (nulOdd > n * 0.15 && nulEven < n * 0.02) return stripBom(new TextDecoder("utf-16le").decode(u8));
+    if (nulEven > n * 0.15 && nulOdd < n * 0.02) return stripBom(new TextDecoder("utf-16be").decode(u8));
+  }
   const score = s => (s.match(/�/g) || []).length;
   let utf8 = "";
   try { utf8 = new TextDecoder("utf-8", {fatal: false}).decode(u8); } catch(e) {}
@@ -1044,8 +1161,8 @@ async function reparseTxt(book) {
     book.chapters = splitChapters(text);
     book.totalChars = countChars(book.chapters);
     book.progress = progressFromPercent(book, pct);
-    await idbPut(book); renderShelf();
-    toast(`识别完成：共 ${book.chapters.length} 章`);
+    if (await idbPut(book)) toast(`识别完成：共 ${book.chapters.length} 章`);
+    renderShelf();
   } catch(e) { toast("重新识别失败：" + e.message); }
   loading(false);
 }
@@ -1190,8 +1307,12 @@ async function importBookFiles(fileList) {
     loading(true, `导入中 ${i + 1}/${files.length}：${file.name}`);
     await tick();
     try {
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (ext !== "txt" && ext !== "epub") throw new Error("只支持 TXT 和 EPUB 格式");
+      let ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (ext !== "txt" && ext !== "epub") { // vivo 等文件管理器可能不带扩展名，按类型兜底
+        if (file.type === "text/plain") ext = "txt";
+        else if (/epub/.test(file.type || "")) ext = "epub";
+        else throw new Error("只支持 TXT 和 EPUB 格式");
+      }
       const hash = await hashBlob(file);
       if (books.some(b => b.hash === hash)) { dup++; continue; }
       const parsed = ext === "txt" ? await parseTxtFile(file) : await parseEpubFile(file);
@@ -1204,10 +1325,12 @@ async function importBookFiles(fileList) {
         bookmarks: [], highlights: [],
         addedAt: Date.now(), lastReadAt: 0,
       };
-      await idbPut(book); books.push(book); ok++;
+      if (!await idbPut(book)) throw new Error("保存到浏览器失败（见上方提示）");
+      books.push(book); ok++;
     } catch(e) { fails.push(`${file.name}：${e.message}`); }
   }
   loading(false); renderShelf();
+  if (ok) requestPersist();
   let msg = ok ? `成功导入 ${ok} 本` : "";
   if (dup) msg += `${msg ? "，" : ""}${dup} 本已在书架跳过`;
   if (fails.length) msg += `${msg ? "。" : ""}失败：${fails.join("；")}`;
@@ -1269,11 +1392,15 @@ async function importBackupFile(file) {
     if (!metaFile) throw new Error("这不是小说阅读器的备份包（缺少 backup.json）");
     meta = JSON.parse(await metaFile.async("string"));
     if (!Array.isArray(meta.books)) throw new Error("备份包内容不正确");
-  } catch(e) { loading(false); toast("导入失败：" + e.message, 4500); return; }
+    for (const m of meta.books) {
+      if (!m || typeof m.title !== "string" || (m.format !== "txt" && m.format !== "epub") || !m.hash || !m.file)
+        throw new Error("备份包内容不正确（有书的信息不完整）");
+    }
+  } catch(e) { loading(false); toast("导入失败：" + e.message + "，现在的书架没有动", 5000); return; }
   loading(false);
   const mode = await new Promise(res => {
     const w = showModal(`<h3>导入备份</h3>
-      <p>备份包里有 ${meta.books.length} 本书。\n合并：保留现在的书架，补上没有的书；同一本书更新到备份里的进度、书签和划线。\n覆盖：清空现在的书架，完全换成备份包里的内容。</p>
+      <p>备份包里有 ${meta.books.length} 本书。\n合并：保留现在的书架，补上没有的书；同一本书更新到备份里的进度、书签和划线。\n覆盖：先把备份全部解析好，确认没问题才换掉现在的书架；解析失败现在的书架不会动。</p>
       <div class="modal-btns"><button class="btn" data-x="cancel">取消</button>
       <button class="btn" data-x="overwrite">覆盖</button>
       <button class="btn primary" data-x="merge">合并导入</button></div>`);
@@ -1284,68 +1411,107 @@ async function importBackupFile(file) {
   if (!mode) return;
   loading(true, "正在导入备份…"); await tick();
   let added = 0, updated = 0; const fails = [];
+  // 先把备份里的每本书解析成完整记录（覆盖/合并共用），解析阶段不碰现有书架
+  const parseEntry = async m => {
+    const entry = zip.file(m.file);
+    if (!entry) throw new Error("备份包里缺少书文件");
+    const blob = await entry.async("blob");
+    const named = new File([blob], m.originalName || `${m.title}.${m.format}`);
+    const parsed = m.format === "epub" ? await parseEpubFile(named) : await parseTxtFile(named);
+    return {
+      id: uid(), title: m.title || parsed.title, author: m.author || parsed.author || "",
+      format: m.format, hash: m.hash, cover: m.cover || parsed.cover || null,
+      chapters: parsed.chapters, totalChars: countChars(parsed.chapters),
+      originalName: m.originalName || named.name, originalBlob: named,
+      progress: m.progress || {chapter: 0, para: 0, percent: 0},
+      bookmarks: m.bookmarks || [], highlights: m.highlights || [],
+      addedAt: m.addedAt || Date.now(), lastReadAt: m.lastReadAt || 0, readSeconds: m.readSeconds || 0,
+    };
+  };
   try {
-    if (mode === "overwrite") { await idbClear(); books = []; }
-    for (let i = 0; i < meta.books.length; i++) {
-      const m = meta.books[i];
-      $("#loading-text").textContent = `导入备份 ${i + 1}/${meta.books.length}：${m.title}`;
-      await tick();
-      try {
-        const existing = books.find(b => b.hash === m.hash);
-        if (existing) {
-          existing.title = m.title; existing.author = m.author || existing.author;
-          existing.cover = m.cover || existing.cover;
-          existing.progress = m.progress || existing.progress;
-          existing.lastReadAt = Math.max(existing.lastReadAt || 0, m.lastReadAt || 0);
-          existing.readSeconds = Math.max(existing.readSeconds || 0, m.readSeconds || 0);
-          const bmIds = new Set(existing.bookmarks.map(x => x.id));
-          (m.bookmarks || []).forEach(x => { if (!bmIds.has(x.id)) existing.bookmarks.push(x); });
-          const hlIds = new Set(existing.highlights.map(x => x.id));
-          (m.highlights || []).forEach(x => { if (!hlIds.has(x.id)) existing.highlights.push(x); });
-          await idbPut(existing); updated++;
-          continue;
-        }
-        const entry = zip.file(m.file);
-        if (!entry) throw new Error("备份包里缺少书文件");
-        const blob = await entry.async("blob");
-        const named = new File([blob], m.originalName || `${m.title}.${m.format}`);
-        const parsed = m.format === "epub" ? await parseEpubFile(named) : await parseTxtFile(named);
-        const book = {
-          id: uid(), title: m.title || parsed.title, author: m.author || parsed.author || "",
-          format: m.format, hash: m.hash, cover: m.cover || parsed.cover || null,
-          chapters: parsed.chapters, totalChars: countChars(parsed.chapters),
-          originalName: m.originalName || named.name, originalBlob: named,
-          progress: m.progress || {chapter: 0, para: 0, percent: 0},
-          bookmarks: m.bookmarks || [], highlights: m.highlights || [],
-          addedAt: m.addedAt || Date.now(), lastReadAt: m.lastReadAt || 0, readSeconds: m.readSeconds || 0,
-        };
-        await idbPut(book); books.push(book); added++;
-      } catch(e) { fails.push(`${m.title}：${e.message}`); }
-    }
     if (mode === "overwrite") {
-      if (meta.settings) { settings = Object.assign(defaultSettings(), meta.settings); saveSettings(); applySettings(); applyBrightness(); }
-      if (meta.nickname) localStorage.setItem("xs-nickname", meta.nickname);
-      if (meta.readStats) localStorage.setItem("xs-read-stats", JSON.stringify(meta.readStats));
-      if (meta.avatar && zip.file(meta.avatar)) {
-        avatarDataUrl = await blobToDataUrl(await zip.file(meta.avatar).async("blob"));
-        await kvSet("avatar", avatarDataUrl);
+      const staged = [];
+      for (let i = 0; i < meta.books.length; i++) {
+        $("#loading-text").textContent = `解析备份 ${i + 1}/${meta.books.length}：${meta.books[i].title}`;
+        await tick();
+        try { staged.push(await parseEntry(meta.books[i])); }
+        catch(e) { fails.push(`${meta.books[i].title}：${e.message}`); }
       }
-    } else if (meta.readStats) {
-      // 合并：阅读时长按天取较大值，避免重复计算；昵称/头像/设置保留本机的
-      const cur = readStats(), inc = meta.readStats;
-      Object.keys(inc).forEach(k => {
-        if (k === "dayBooks") {
-          cur.dayBooks = cur.dayBooks || {};
-          Object.entries(inc.dayBooks || {}).forEach(([day, titles]) => {
-            cur.dayBooks[day] = cur.dayBooks[day] || {};
-            Object.entries(titles).forEach(([t, v]) => { cur.dayBooks[day][t] = Math.max(cur.dayBooks[day][t] || 0, v); });
-          });
-        } else if (typeof inc[k] === "number") cur[k] = Math.max(cur[k] || 0, inc[k]);
-      });
-      localStorage.setItem("xs-read-stats", JSON.stringify(cur));
+      // 头像也先读出来，全部就绪才动手
+      let stagedAvatar = null;
+      if (meta.avatar && zip.file(meta.avatar))
+        stagedAvatar = await blobToDataUrl(await zip.file(meta.avatar).async("blob"));
+      if (fails.length) {
+        loading(false);
+        toast(`覆盖导入已取消：${fails.join("；")}。现在的书架没有动`, 6000);
+        return;
+      }
+      // 新记录先全部写进 IndexedDB，写失败就回滚新记录，旧书架原样保留
+      const written = [];
+      for (const book of staged) {
+        if (await idbPut(book)) written.push(book);
+        else fails.push(`${book.title}：保存失败`);
+      }
+      if (fails.length) {
+        for (const book of written) await idbDelete(book.id);
+        loading(false);
+        toast(`覆盖导入已取消：${fails.join("；")}。现在的书架没有动`, 6000);
+        return;
+      }
+      const oldIds = books.map(b => b.id);
+      books = staged; added = staged.length;
+      for (const id of oldIds) await idbDelete(id);
+      if (meta.settings && typeof meta.settings === "object") {
+        settings = Object.assign(defaultSettings(), meta.settings);
+        normalizeMode(); saveSettings(); applySettings(); applyBrightness();
+      }
+      if (meta.nickname) lsSet("xs-nickname", meta.nickname, "昵称");
+      if (meta.readStats) lsSet("xs-read-stats", JSON.stringify(meta.readStats), "阅读记录");
+      if (stagedAvatar) { avatarDataUrl = stagedAvatar; await saveAvatarDual(stagedAvatar); }
+    } else {
+      for (let i = 0; i < meta.books.length; i++) {
+        const m = meta.books[i];
+        $("#loading-text").textContent = `导入备份 ${i + 1}/${meta.books.length}：${m.title}`;
+        await tick();
+        try {
+          const existing = books.find(b => b.hash === m.hash);
+          if (existing) {
+            existing.title = m.title; existing.author = m.author || existing.author;
+            existing.cover = m.cover || existing.cover;
+            existing.progress = m.progress || existing.progress;
+            existing.lastReadAt = Math.max(existing.lastReadAt || 0, m.lastReadAt || 0);
+            existing.readSeconds = Math.max(existing.readSeconds || 0, m.readSeconds || 0);
+            const bmIds = new Set(existing.bookmarks.map(x => x.id));
+            (m.bookmarks || []).forEach(x => { if (!bmIds.has(x.id)) existing.bookmarks.push(x); });
+            const hlIds = new Set(existing.highlights.map(x => x.id));
+            (m.highlights || []).forEach(x => { if (!hlIds.has(x.id)) existing.highlights.push(x); });
+            if (!await idbPut(existing)) throw new Error("保存失败");
+            updated++;
+            continue;
+          }
+          const book = await parseEntry(m);
+          if (!await idbPut(book)) throw new Error("保存失败");
+          books.push(book); added++;
+        } catch(e) { fails.push(`${m.title}：${e.message}`); }
+      }
+      if (meta.readStats) {
+        // 合并：阅读时长按天取较大值，避免重复计算；昵称/头像/设置保留本机的
+        const cur = readStats(), inc = meta.readStats;
+        Object.keys(inc).forEach(k => {
+          if (k === "dayBooks") {
+            cur.dayBooks = cur.dayBooks || {};
+            Object.entries(inc.dayBooks || {}).forEach(([day, titles]) => {
+              cur.dayBooks[day] = cur.dayBooks[day] || {};
+              Object.entries(titles).forEach(([t, v]) => { cur.dayBooks[day][t] = Math.max(cur.dayBooks[day][t] || 0, v); });
+            });
+          } else if (typeof inc[k] === "number") cur[k] = Math.max(cur[k] || 0, inc[k]);
+        });
+        lsSet("xs-read-stats", JSON.stringify(cur), "阅读记录");
+      }
     }
   } catch(e) { fails.push(e.message); }
   loading(false); renderShelf(); renderStats();
+  if (added || updated) requestPersist();
   let msg = `导入完成：新增 ${added} 本`;
   if (updated) msg += `，更新 ${updated} 本的进度`;
   if (fails.length) msg += `。失败：${fails.join("；")}`;
@@ -1361,12 +1527,15 @@ function fmtDuration(sec) {
   const h = Math.floor(m / 60);
   return h + "小时" + (m % 60 ? (m % 60) + "分钟" : "");
 }
+function localDateKey(d = new Date()) { // 本地日期，凌晨读的记在当天，不按 UTC
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 function readStats() {
   try { return JSON.parse(localStorage.getItem("xs-read-stats") || "{}"); } catch(e) { return {}; }
 }
 function addReadSeconds(sec) {
   const s = readStats();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   s[today] = (s[today] || 0) + sec;
   s.total = (s.total || 0) + sec;
   if (R && R.book) {
@@ -1374,11 +1543,11 @@ function addReadSeconds(sec) {
     s.dayBooks[today] = s.dayBooks[today] || {};
     s.dayBooks[today][R.book.title] = (s.dayBooks[today][R.book.title] || 0) + sec;
   }
-  try { localStorage.setItem("xs-read-stats", JSON.stringify(s)); } catch(e) {}
+  lsSet("xs-read-stats", JSON.stringify(s), "阅读记录");
 }
 function renderStats() {
   const s = readStats();
-  const today = s[new Date().toISOString().slice(0, 10)] || 0;
+  const today = s[localDateKey()] || 0;
   const el = $("#shelf-stats");
   if (el) el.textContent = `今日阅读 ${fmtDuration(today)} · 累计 ${fmtDuration(s.total || 0)}`;
 }
@@ -1592,10 +1761,11 @@ function saveProgress() {
   if (!R) return;
   R.book.progress = {chapter: R.chapter, para: R.anchorPara, percent: percentAt(R.book, R.chapter, R.anchorPara)};
   R.book.lastReadAt = Date.now();
-  idbPut(R.book).catch(() => {});
+  idbPut(R.book);
 }
 function gotoChapter(chIdx, paraIdx) {
   if (!R) return;
+  if (chIdx < 0 || chIdx > R.book.chapters.length - 1) haptic("boundary");
   chIdx = Math.max(0, Math.min(R.book.chapters.length - 1, chIdx));
   R.chapter = chIdx; R.page = 0; R.anchorPara = paraIdx || 0;
   renderReader(paraIdx || 0);
@@ -1649,6 +1819,7 @@ function commitTurn(target) {
   R.anchorPara = firstParaOnPage(layer, R.page);
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
+  haptic("tap");
 }
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
 const easeInOutCubic = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -1664,10 +1835,7 @@ function buildTurn(dir) {
   const nextPages = layerPages(nextLayer);
   const nextPageIdx = target.page < 0 ? nextPages - 1 : target.page;
   setLayerPage(nextLayer, nextPageIdx);
-  return {dir, target, nextLayer, nextPages, nextPageIdx,
-          leaf: dir > 0 ? R.layer : nextLayer,
-          under: dir > 0 ? nextLayer : R.layer,
-          cornerY: paperRect().H};
+  return {dir, target, nextLayer, nextPages, nextPageIdx};
 }
 function finishTurn(state, commit) {
   turnAnim = null;
@@ -1686,6 +1854,7 @@ function finishTurn(state, commit) {
     st.appendChild(state.nextLayer);
     R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
     bindChapterEndButtons(); updateReaderChrome(); saveProgress();
+    haptic("tap");
   } else {
     st.appendChild(R.layer);
     updateStatusLine();
@@ -1708,224 +1877,6 @@ function runTurnAnim(state, dur, ease, apply, commit) {
     done = true; cancelAnimationFrame(raf);
     apply(1); finishTurn(state, commit);
   }};
-}
-
-/* ---------- 仿真翻页几何（折线裁切 + 镜像背面 + 分层阴影，借 StPageFlip/PageCurl 算法自实现） ---------- */
-function polyStr(pts) { return pts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" "); }
-function clipHalf(poly, M, n, keep) { // keep=-1 保留 dot<=0（正面），keep=1 保留 dot>=0（卷起的角）
-  const out = [];
-  const val = p => ((p.x - M.x) * n.x + (p.y - M.y) * n.y) * keep;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    const va = val(a), vb = val(b);
-    if (va >= 0) out.push(a);
-    if ((va >= 0) !== (vb >= 0)) {
-      const t = va / (va - vb);
-      out.push({x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t});
-    }
-  }
-  return out;
-}
-function setupCurl(state) {
-  const st = stage();
-  const {H} = paperRect();
-  const gid = uid();
-  const svgUnder = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svgUnder.setAttribute("class", "turn-svg"); svgUnder.style.zIndex = 2;
-  svgUnder.innerHTML = `<defs>
-    <linearGradient id="gu${gid}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="rgba(0,0,0,.24)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/>
-    </linearGradient>
-    <filter id="blur${gid}" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="9"/></filter></defs>
-    <polygon class="cast" fill="rgba(30,20,8,.15)" filter="url(#blur${gid})"/>
-    <polygon class="under-strip" fill="url(#gu${gid})"/>`;
-  const svgTop = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svgTop.setAttribute("class", "turn-svg"); svgTop.style.zIndex = 6;
-  svgTop.innerHTML = `<defs>
-    <linearGradient id="gf${gid}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="rgba(0,0,0,.20)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/>
-    </linearGradient>
-    <linearGradient id="gb${gid}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="rgba(0,0,0,.20)"/><stop offset=".32" stop-color="rgba(0,0,0,.06)"/>
-      <stop offset=".78" stop-color="rgba(255,255,255,.13)"/><stop offset="1" stop-color="rgba(0,0,0,.16)"/>
-    </linearGradient></defs>
-    <polygon class="front-strip" fill="url(#gf${gid})"/>
-    <polygon class="back-shade" fill="url(#gb${gid})"/>
-    <line class="fold-line" stroke="rgba(0,0,0,.22)" stroke-width="1"/>
-    <line class="fold-hi" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`;
-  // 背面：当前页的镜像克隆，纸色打底 +  faint 反字透印
-  const backWrap = document.createElement("div");
-  backWrap.className = "curl-back"; backWrap.style.zIndex = 4;
-  const clone = state.leaf.cloneNode(true);
-  clone.removeAttribute("id");
-  clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-  clone.querySelectorAll("button").forEach(b => b.remove());
-  clone.style.cssText += ";position:absolute;inset:0;opacity:.17;pointer-events:none;background:transparent;z-index:auto";
-  const cp = clone.querySelector(".paged-paper");
-  if (cp) cp.style.background = "transparent";
-  backWrap.appendChild(clone);
-  state.under.style.zIndex = 1;
-  state.leaf.style.zIndex = 3;
-  st.innerHTML = "";
-  st.appendChild(state.under); st.appendChild(svgUnder);
-  st.appendChild(state.leaf); st.appendChild(backWrap); st.appendChild(svgTop);
-  state.svgUnder = svgUnder; state.svgTop = svgTop; state.backWrap = backWrap;
-  state.el = {
-    cast: svgUnder.querySelector(".cast"), underStrip: svgUnder.querySelector(".under-strip"),
-    gradUnder: svgUnder.querySelector("linearGradient"),
-    frontStrip: svgTop.querySelector(".front-strip"), backShade: svgTop.querySelector(".back-shade"),
-    gradFront: svgTop.querySelectorAll("linearGradient")[0], gradBack: svgTop.querySelectorAll("linearGradient")[1],
-    foldLine: svgTop.querySelector(".fold-line"), foldHi: svgTop.querySelector(".fold-hi"),
-  };
-}
-/* 翻回上一页：上一页从左侧卷入——已铺平的正面在左，卷起的页背带在前缘（折线右侧
-   是当前页，阴影落在当前页上），与正向翻页互为镜像。Q = 前缘点，跟手移动。 */
-function setCurlPrev(state, Q) {
-  const {L, R: Rr, pw, H} = paperRect();
-  const el = state.el;
-  const progress = Math.max(0, Math.min(1, (Q.x - L) / pw));
-  if (progress <= 0.001) { // 上一页尚未进入：只显示当前页
-    state.leaf.style.clipPath = "polygon(0 0,0 0,0 0)";
-    state.backWrap.style.display = "none";
-    state.svgUnder.style.display = state.svgTop.style.display = "none";
-    return;
-  }
-  if (progress >= 0.999) { // 已铺平
-    state.leaf.style.clipPath = "";
-    state.backWrap.style.display = "none";
-    state.svgUnder.style.display = state.svgTop.style.display = "none";
-    return;
-  }
-  state.backWrap.style.display = "";
-  state.svgUnder.style.display = state.svgTop.style.display = "";
-  const O = {x: L, y: state.cornerY};
-  let dx = Q.x - O.x, dy = Q.y - O.y;
-  const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-  const d = {x: dx, y: dy}; // 前进方向（折线法线）
-  const w = Math.min(96, 24 + pw * .22) * Math.pow(Math.sin(Math.PI * progress), .65); // 页背带宽
-  const rect = [{x: L, y: 0}, {x: Rr, y: 0}, {x: Rr, y: H}, {x: L, y: H}];
-  const Mf = {x: Q.x - d.x * w, y: Q.y - d.y * w}; // 正面与页背带的分界线
-  const testDot = (L - Mf.x) * d.x + (H / 2 - Mf.y) * d.y;
-  const front = clipHalf(rect, Mf, d, testDot >= 0 ? 1 : -1);
-  state.leaf.style.clipPath = front.length > 2
-    ? `polygon(${front.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`
-    : "polygon(0 0,0 0,0 0)";
-  // 折线（前缘）与纸面矩形的交线段
-  const dirv = {x: -d.y, y: d.x};
-  let tMin = -1e9, tMax = 1e9;
-  const slab = (m, dd, lo, hi) => {
-    if (Math.abs(dd) < 1e-9) return m >= lo && m <= hi;
-    let t1 = (lo - m) / dd, t2 = (hi - m) / dd;
-    if (t1 > t2) [t1, t2] = [t2, t1];
-    tMin = Math.max(tMin, t1); tMax = Math.min(tMax, t2);
-    return tMin <= tMax;
-  };
-  slab(Q.x, dirv.x, L, Rr); slab(Q.y, dirv.y, 0, H);
-  const A = {x: Q.x + dirv.x * tMin, y: Q.y + dirv.y * tMin};
-  const B = {x: Q.x + dirv.x * tMax, y: Q.y + dirv.y * tMax};
-  const off = (p, s) => ({x: p.x + s * d.x, y: p.y + s * d.y});
-  const band = [A, B, off(B, -w), off(A, -w)];           // 页背带（折线左侧）
-  const bandMat = [A, B, off(B, w), off(A, w)];          // 镜像前的材料区
-  const a = 1 - 2 * d.x * d.x, b = -2 * d.x * d.y, d2 = 1 - 2 * d.y * d.y;
-  const e = Q.x - (a * Q.x + b * Q.y), f = Q.y - (b * Q.x + d2 * Q.y);
-  state.backWrap.style.clipPath = `polygon(${bandMat.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`;
-  state.backWrap.style.transform = `matrix(${a},${b},${b},${d2},${e},${f})`;
-  const underW = Math.min(110, 30 + pw * .2);
-  const frontW = Math.min(70, 20 + pw * .13);
-  el.cast.setAttribute("points", polyStr(band.map(p => ({x: p.x + 7, y: p.y + 13}))));
-  el.underStrip.setAttribute("points", polyStr([A, B, off(B, underW), off(A, underW)]));
-  el.frontStrip.setAttribute("points", polyStr([off(A, -w), off(B, -w), off(B, -w - frontW), off(A, -w - frontW)]));
-  el.backShade.setAttribute("points", polyStr(band));
-  const setGrad = (g, p1, p2) => {
-    g.setAttribute("x1", p1.x); g.setAttribute("y1", p1.y);
-    g.setAttribute("x2", p2.x); g.setAttribute("y2", p2.y);
-  };
-  setGrad(el.gradUnder, Q, off(Q, underW));
-  setGrad(el.gradFront, Mf, off(Mf, -frontW));
-  setGrad(el.gradBack, Mf, Q);
-  el.foldLine.setAttribute("x1", A.x); el.foldLine.setAttribute("y1", A.y);
-  el.foldLine.setAttribute("x2", B.x); el.foldLine.setAttribute("y2", B.y);
-  el.foldHi.setAttribute("x1", A.x - d.x * 1.4); el.foldHi.setAttribute("y1", A.y - d.y * 1.4);
-  el.foldHi.setAttribute("x2", B.x - d.x * 1.4); el.foldHi.setAttribute("y2", B.y - d.y * 1.4);
-}
-function setCurl(state, Q) {
-  if (state.dir < 0) return setCurlPrev(state, Q);
-  const {L, R: Rr, pw, H} = paperRect();
-  const C0 = {x: Rr, y: state.cornerY};
-  const dx = C0.x - Q.x, dy = C0.y - Q.y;
-  const dist = Math.hypot(dx, dy);
-  const el = state.el;
-  if (dist < 2) { // 平展
-    state.leaf.style.clipPath = "";
-    state.backWrap.style.display = "none";
-    state.svgUnder.style.display = state.svgTop.style.display = "none";
-    return;
-  }
-  state.backWrap.style.display = "";
-  state.svgUnder.style.display = state.svgTop.style.display = "";
-  const n = {x: dx / dist, y: dy / dist};
-  const M = {x: (C0.x + Q.x) / 2, y: (C0.y + Q.y) / 2};
-  const rect = [{x: L, y: 0}, {x: Rr, y: 0}, {x: Rr, y: H}, {x: L, y: H}];
-  const front = clipHalf(rect, M, n, -1);
-  const corner = clipHalf(rect, M, n, 1);
-  const reflect = p => {
-    const d = (p.x - M.x) * n.x + (p.y - M.y) * n.y;
-    return {x: p.x - 2 * d * n.x, y: p.y - 2 * d * n.y};
-  };
-  const back = corner.map(reflect);
-  state.leaf.style.clipPath = front.length > 2
-    ? `polygon(${front.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`
-    : "polygon(0 0,0 0,0 0)";
-  // 背面 = 角部区域沿折线镜像：clip 用镜像前多边形，transform 用反射矩阵
-  const a = 1 - 2 * n.x * n.x, b = -2 * n.x * n.y, d2 = 1 - 2 * n.y * n.y;
-  const e = M.x - (a * M.x + b * M.y), f = M.y - (b * M.x + d2 * M.y);
-  state.backWrap.style.clipPath = corner.length > 2
-    ? `polygon(${corner.map(p => p.x.toFixed(1) + "px " + p.y.toFixed(1) + "px").join(",")})`
-    : "polygon(0 0,0 0,0 0)";
-  state.backWrap.style.transform = `matrix(${a},${b},${b},${d2},${e},${f})`;
-  // 折线与纸面矩形的交线段
-  const dirv = {x: -n.y, y: n.x};
-  let tMin = -1e9, tMax = 1e9;
-  const slab = (m, d, lo, hi) => {
-    if (Math.abs(d) < 1e-9) return m >= lo && m <= hi;
-    let t1 = (lo - m) / d, t2 = (hi - m) / d;
-    if (t1 > t2) [t1, t2] = [t2, t1];
-    tMin = Math.max(tMin, t1); tMax = Math.min(tMax, t2);
-    return tMin <= tMax;
-  };
-  slab(M.x, dirv.x, L, Rr); slab(M.y, dirv.y, 0, H);
-  const A = {x: M.x + dirv.x * tMin, y: M.y + dirv.y * tMin};
-  const B = {x: M.x + dirv.x * tMax, y: M.y + dirv.y * tMax};
-  const strip = (w, s) => [A, B, {x: B.x + s * n.x * w, y: B.y + s * n.y * w}, {x: A.x + s * n.x * w, y: A.y + s * n.y * w}];
-  const underW = Math.min(120, 34 + dist * .22);
-  const frontW = Math.min(84, 22 + dist * .16);
-  el.cast.setAttribute("points", polyStr(back.map(p => ({x: p.x - n.x * 6 + 3, y: p.y + 13}))));
-  el.underStrip.setAttribute("points", polyStr(strip(underW, 1)));
-  el.frontStrip.setAttribute("points", polyStr(strip(frontW, -1)));
-  el.backShade.setAttribute("points", polyStr(back));
-  const setGrad = (g, p1, p2) => {
-    g.setAttribute("x1", p1.x); g.setAttribute("y1", p1.y);
-    g.setAttribute("x2", p2.x); g.setAttribute("y2", p2.y);
-  };
-  setGrad(el.gradUnder, M, {x: M.x + n.x * underW, y: M.y + n.y * underW});
-  setGrad(el.gradFront, M, {x: M.x - n.x * frontW, y: M.y - n.y * frontW});
-  setGrad(el.gradBack, M, Q);
-  el.foldLine.setAttribute("x1", A.x); el.foldLine.setAttribute("y1", A.y);
-  el.foldLine.setAttribute("x2", B.x); el.foldLine.setAttribute("y2", B.y);
-  el.foldHi.setAttribute("x1", A.x - n.x * 1.4); el.foldHi.setAttribute("y1", A.y - n.y * 1.4);
-  el.foldHi.setAttribute("x2", B.x - n.x * 1.4); el.foldHi.setAttribute("y2", B.y - n.y * 1.4);
-}
-function curlQRange(state) {
-  const {L, R: Rr, pw, H} = paperRect();
-  // 正向：Q 为被抓的页角，右角 -> 左外；翻回：Q 为卷入前缘，左缘 -> 右缘外（铺平）
-  return state.dir > 0
-    ? {start: {x: Rr, y: state.cornerY}, end: {x: L - pw, y: state.cornerY}}
-    : {start: {x: Rr + pw * .1, y: state.cornerY}, end: {x: L, y: state.cornerY}};
-}
-function curlProgress(state, Q) {
-  const {L, R: Rr, pw} = paperRect();
-  return state.dir > 0 ? (Rr - Q.x) / (2 * pw) : (Q.x - L) / pw;
 }
 
 /* ---------- 滑动 / 覆盖 ---------- */
@@ -1972,30 +1923,17 @@ function animateTurn(dir) {
   if (!R || isScrollView()) return false;
   if (R.animating && turnAnim) turnAnim.finish(); // 快速连翻：先收尾再翻
   const target = turnTarget(dir);
-  if (!target) { toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false; }
+  if (!target) { haptic("boundary"); toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false; }
   if (settings.mode === "none") { commitTurn(target); return true; }
   const state = buildTurn(dir);
-  const {H} = paperRect();
-  if (settings.mode === "curl") {
-    state.cornerY = H;
-    setupCurl(state);
-    const {start, end} = curlQRange(state);
-    const from = dir > 0 ? start : end, to = dir > 0 ? end : start;
-    runTurnAnim(state, 480, easeInOutCubic, k => {
-      const x = from.x + (to.x - from.x) * k;
-      const y = from.y + (to.y - from.y) * k - Math.sin(Math.PI * k) * H * (dir > 0 ? .26 : .10); // 页角走弧线（翻回弧更平，前缘从左侧卷入）
-      setCurl(state, {x, y});
-    }, true);
-  } else {
-    setupSlideCover(state);
-    const {pw} = paperRect();
-    runTurnAnim(state, 360, easeOutCubic, k => setSlideCover(state, -dir * pw * k), true);
-  }
+  setupSlideCover(state);
+  const {pw} = paperRect();
+  runTurnAnim(state, 360, easeOutCubic, k => setSlideCover(state, -dir * pw * k), true);
   return true;
 }
 function nextPage() {
   if (!R) return;
-  R.lastInteract = Date.now();
+  if (!autoRead.on) R.lastInteract = Date.now(); // 自动阅读翻页不算用户活跃
   if (isScrollView()) {
     const w = $("#scroll-wrap");
     if (w.scrollTop + w.clientHeight >= w.scrollHeight - 30) {
@@ -2005,7 +1943,7 @@ function nextPage() {
 }
 function prevPage() {
   if (!R) return;
-  R.lastInteract = Date.now();
+  if (!autoRead.on) R.lastInteract = Date.now();
   if (isScrollView()) {
     const w = $("#scroll-wrap");
     if (w.scrollTop <= 10) {
@@ -2073,7 +2011,7 @@ function startLongPress(g) {
   g.selecting = true; g.selParaEl = hit.paraEl; g.selAnchor = s;
   $("#reader").classList.add("selecting");
   setParaSelection(hit.paraEl, s, e);
-  if (navigator.vibrate) navigator.vibrate(12);
+  haptic("selection");
   setTimeout(checkSelection, 30);
 }
 function clearSelectionUI() {
@@ -2101,20 +2039,10 @@ function readerPointerDown(e) {
     gesture = {dismissed: true};
     return;
   }
-  const {H} = paperRect();
   gesture = {x: e.clientX, y: e.clientY, t: Date.now(), dragging: false, dir: 0,
              markId: e.target.closest?.("mark.hl")?.dataset.hl || null,
-             cornerY: e.clientY > H / 2 ? H : 0, samples: [], pointerId: e.pointerId};
+             samples: [], pointerId: e.pointerId};
   gesture.longTimer = setTimeout(() => startLongPress(gesture), 420);
-}
-function dragQ(g, e) {
-  const {L, R: Rr, pw, H} = paperRect();
-  const clampY = y => g.cornerY > 0
-    ? Math.max(H * .18, Math.min(H, y))
-    : Math.max(0, Math.min(H * .82, y));
-  if (g.dir > 0) return {x: Math.max(L - pw, Math.min(Rr, e.clientX)), y: clampY(e.clientY)};
-  // 翻回：前缘从左缘起跟手右移（按拖动距离 1:1），不跳到手指位置
-  return {x: Math.max(L, Math.min(Rr + pw * .1, L + (e.clientX - g.x))), y: clampY(e.clientY)};
 }
 function readerPointerMove(e) {
   if (!gesture || !R) return;
@@ -2130,11 +2058,17 @@ function readerPointerMove(e) {
   }
   if (g.altSelect || g.dismissed || g.scroll || isScrollView()) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y;
-  if (g.pulling) { // 下拉书签带跟手
+  if (g.pulling) { // 下拉书签带：长缎带跟手伸长，越拉阻力越大（弹性感）
     e.preventDefault();
     const rib = $("#bookmark-ribbon");
-    const base = g.wasMarked ? 0 : -78;
-    rib.style.transform = `translateY(${base + Math.min(Math.max(dy, 0), 130) * .85}px)`;
+    const pull = Math.max(0, dy);
+    const elastic = pull <= 90 ? pull * 1.05 : 94.5 + (pull - 90) * .35;
+    const sway = Math.max(-2.2, Math.min(2.2, dx * .03));
+    // 未加书签：缎带从顶部滑出，带尖大致跟手指；已加书签再拉：整条被拉长一点
+    const y = g.wasMarked ? Math.min(elastic * .45, 54) : -126 + elastic;
+    rib.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
+    if (dy > 72 && !g.tickDone) { g.tickDone = true; haptic("tick"); }
+    else if (dy < 58) g.tickDone = false;
     return;
   }
   if (!g.dragging) {
@@ -2155,8 +2089,7 @@ function readerPointerMove(e) {
     if (!turnTarget(g.dir)) { g.dead = true; g.dragging = true; return; }
     if (settings.mode === "none") { g.dragging = true; g.dx = dx; return; }
     g.state = buildTurn(g.dir);
-    g.state.cornerY = g.cornerY;
-    if (settings.mode === "curl") setupCurl(g.state); else setupSlideCover(g.state);
+    setupSlideCover(g.state);
     g.dragging = true;
     clearSelectionUI();
     try { $("#reader").setPointerCapture(e.pointerId); } catch(err) {}
@@ -2165,11 +2098,7 @@ function readerPointerMove(e) {
     R.lastInteract = Date.now();
     e.preventDefault();
     const {pw} = paperRect();
-    if (settings.mode === "curl") {
-      g.Q = dragQ(g, e);
-      setCurl(g.state, g.Q);
-      g.samples.push({t: performance.now(), v: g.Q.x});
-    } else if (settings.mode !== "none") {
+    if (settings.mode !== "none") {
       g.dx = g.dir > 0 ? Math.max(-pw, Math.min(0, dx)) : Math.max(0, Math.min(pw, dx));
       setSlideCover(g.state, g.dx);
       g.samples.push({t: performance.now(), v: g.dx});
@@ -2186,7 +2115,7 @@ function gestureVelocity(g) { // px/ms，朝完成方向为正
   const dt = last.t - first.t;
   if (dt < 16) return 0;
   const v = (last.v - first.v) / dt;
-  return settings.mode === "curl" ? (g.dir > 0 ? -v : v) : (g.dir > 0 ? -v : v);
+  return g.dir > 0 ? -v : v;
 }
 function readerPointerUp(e) {
   if (!gesture || !R) { gesture = null; return; }
@@ -2203,31 +2132,18 @@ function readerPointerUp(e) {
   if (g.altSelect) { setTimeout(checkSelection, 60); return; }
   const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Date.now() - g.t;
   if (g.dragging) {
-    if (g.dead) { toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
+    if (g.dead) { haptic("boundary"); toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
     if (settings.mode === "none") {
       if (Math.abs(dx) > 46) animateTurn(g.dir);
       return;
     }
     const state = g.state, vel = gestureVelocity(g);
-    if (settings.mode === "curl") {
-      const Q = g.Q || dragQ(g, e);
-      const progress = curlProgress(state, Q);
-      const commit = progress > .30 || (vel > .45 && progress > .04);
-      const {start, end} = curlQRange(state);
-      const to = commit ? (g.dir > 0 ? end : start) : (g.dir > 0 ? start : end);
-      const remain = Math.abs(to.x - Q.x);
-      const dur = Math.max(150, Math.min(360, remain / Math.max(vel, 1.1)));
-      runTurnAnim(state, dur, easeOutCubic, k => {
-        setCurl(state, {x: Q.x + (to.x - Q.x) * k, y: Q.y + (to.y - Q.y) * k});
-      }, commit);
-    } else {
-      const {pw} = paperRect();
-      const progress = Math.abs(g.dx || 0) / pw;
-      const commit = progress > .25 || (vel > .45 && progress > .04);
-      const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
-      const dur = Math.max(140, Math.min(320, Math.abs(to - from) / Math.max(vel, 1.2)));
-      runTurnAnim(state, dur, easeOutCubic, k => setSlideCover(state, from + (to - from) * k), commit);
-    }
+    const {pw} = paperRect();
+    const progress = Math.abs(g.dx || 0) / pw;
+    const commit = progress > .25 || (vel > .45 && progress > .04);
+    const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
+    const dur = Math.max(140, Math.min(320, Math.abs(to - from) / Math.max(vel, 1.2)));
+    runTurnAnim(state, dur, easeOutCubic, k => setSlideCover(state, from + (to - from) * k), commit);
     return;
   }
   // 点按
@@ -2321,7 +2237,7 @@ async function toggleBookmark(quick) {
   const idx = R.book.bookmarks.findIndex(b => b.chapter === R.chapter && b.para === R.anchorPara);
   if (idx >= 0) {
     const [removed] = R.book.bookmarks.splice(idx, 1);
-    await idbPut(R.book); updateReaderChrome();
+    await idbPut(R.book); updateReaderChrome(); haptic("bookmark");
     toastUndo("书签已取消", async () => {
       R.book.bookmarks.push(removed); await idbPut(R.book); updateReaderChrome(); toast("书签已恢复 🔖");
     });
@@ -2337,7 +2253,7 @@ async function toggleBookmark(quick) {
   const bm = {id: uid(), chapter: R.chapter, para: R.anchorPara, quote, note, createdAt: Date.now()};
   R.book.bookmarks.push(bm);
   await idbPut(R.book); updateReaderChrome();
-  if (navigator.vibrate) navigator.vibrate(10);
+  haptic("bookmark");
   toastUndo("书签已添加 🔖", async () => {
     R.book.bookmarks = R.book.bookmarks.filter(b => b.id !== bm.id);
     await idbPut(R.book); updateReaderChrome(); toast("书签已取消");
@@ -2415,6 +2331,7 @@ async function addHighlight(color, note) {
   window.getSelection()?.removeAllRanges();
   hideSelPop(); pendingSelection = null;
   renderReader(R.anchorPara);
+  haptic("highlight");
   toast(note ? "想法已保存 💭" : "已划线");
 }
 function buildSelPop() {
@@ -2445,28 +2362,79 @@ async function searchInBook() {
   if (!kw) return;
   loading(true, "搜索中…"); await tick();
   const results = [];
-  R.book.chapters.forEach((c, i) => c.paras.forEach((p, j) => {
-    if (typeof p === "string" && p.includes(kw) && results.length < 200) {
-      const at = p.indexOf(kw);
-      results.push({chapter: i, para: j, snippet: p.slice(Math.max(0, at - 24), at + kw.length + 40)});
+  let total = 0; // 全部命中处数（含标题），结果列表最多展示前 200 条
+  const chapters = R.book.chapters;
+  let sliceStart = performance.now();
+  for (let i = 0; i < chapters.length; i++) {
+    const c = chapters[i];
+    if (c.title.includes(kw)) {
+      total++;
+      if (results.length < 200) results.push({chapter: i, para: -1, snippet: c.title, inTitle: true});
     }
-  }));
+    for (let j = 0; j < c.paras.length; j++) {
+      const p = c.paras[j];
+      if (typeof p !== "string") continue;
+      let at = p.indexOf(kw);
+      if (at < 0) continue;
+      while (at >= 0) { total++; at = p.indexOf(kw, at + kw.length); }
+      if (results.length < 200) {
+        const first = p.indexOf(kw);
+        results.push({chapter: i, para: j, snippet: p.slice(Math.max(0, first - 24), first + kw.length + 40)});
+      }
+    }
+    if (performance.now() - sliceStart > 14) { // 分片让出主线程，大书不冻屏
+      $("#loading-text").textContent = `搜索中… ${Math.round((i + 1) / chapters.length * 100)}%`;
+      await tick();
+      sliceStart = performance.now();
+    }
+  }
   loading(false);
-  if (!results.length) { toast(`没找到「${kw}」`); return; }
-  const w = showModal(`<h3>「${esc(kw)}」共 ${results.length} 处</h3><div class="menu-list">
+  if (!total) { toast(`没找到「${kw}」`); return; }
+  const shownNote = total > results.length ? `，仅显示前 ${results.length} 条` : "";
+  const markKw = text => esc(text).split(esc(kw)).join(`<mark class="search-hit">${esc(kw)}</mark>`);
+  const w = showModal(`<h3>「${esc(kw)}」共 ${total} 处${shownNote}</h3><div class="menu-list">
     ${results.map((r, i) => `<button data-r="${i}" style="align-items:flex-start;flex-direction:column;gap:3px">
-      <span style="font-size:12px;color:var(--shelf-sub)">${esc(R.book.chapters[r.chapter].title)}</span>
-      <span style="font-size:14px;line-height:1.6">…${esc(r.snippet)}…</span></button>`).join("")}</div>`);
-  w.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
-    const r = results[+b.dataset.r]; closeModal(); gotoChapter(r.chapter, r.para);
+      <span style="font-size:12px;color:var(--shelf-sub)">${esc(chapters[r.chapter].title)}${r.inTitle ? "（标题）" : ""}</span>
+      <span style="font-size:14px;line-height:1.6">${r.inTitle ? "" : "…"}${markKw(r.snippet)}${r.inTitle ? "" : "…"}</span></button>`).join("")}</div>`);
+  w.querySelectorAll("[data-r]").forEach(btn => btn.onclick = () => {
+    const r = results[+btn.dataset.r];
+    closeModal();
+    gotoChapter(r.chapter, Math.max(0, r.para));
+    highlightSearchHit(kw, r.para);
   });
+}
+/* 跳转后把关键词临时标出来，几秒后自动消失（重渲染也会消失） */
+function highlightSearchHit(kw, paraIdx) {
+  requestAnimationFrame(() => setTimeout(() => {
+    const root = stage();
+    const el = paraIdx >= 0
+      ? root.querySelector(`[data-para="${paraIdx}"]`)
+      : root.querySelector(".chapter-title");
+    if (!el) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const at = node.textContent.indexOf(kw);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, at); range.setEnd(node, at + kw.length);
+      const mark = document.createElement("mark");
+      mark.className = "search-hit";
+      try { range.surroundContents(mark); } catch(e) { return; }
+      mark.scrollIntoView({block: "center", behavior: "smooth"});
+      setTimeout(() => { if (mark.isConnected) mark.replaceWith(document.createTextNode(mark.textContent)); }, 5000);
+      return;
+    }
+  }, 60));
 }
 
 /* ================= 自动阅读 / 阅读计时 ================= */
-const autoRead = {on: false, timer: null, speed: 3}; // speed 秒/页（滚动模式为速度档）
+const autoRead = {on: false, timer: null, speed: 3, startedAt: 0}; // speed 秒/页（滚动模式为速度档）
 function startAutoRead() {
   if (!R) return;
   autoRead.on = true;
+  autoRead.startedAt = Date.now();
+  if (R) R.lastInteract = Date.now();
   $("#reader").classList.remove("bars-on");
   toast("自动阅读中，点任意位置暂停", 1800);
   const step = () => {
@@ -2502,10 +2470,16 @@ function startReadTimer() {
     const delta = Math.min(10, (now - lastTickAt) / 1000);
     lastTickAt = now;
     if (!R || document.hidden) return;
+    // 自动阅读连续上限 2 小时：开一夜不会记一夜，到点自动停
+    if (autoRead.on && now - autoRead.startedAt > 2 * 60 * 60 * 1000) {
+      stopAutoRead(false);
+      toast("自动阅读已连续 2 小时，先停一下，点菜单可继续", 4200);
+      return;
+    }
     if (now - (R.lastInteract || 0) > 5 * 60 * 1000 && !autoRead.on) return; // 长时间无操作不计
     R.book.readSeconds = (R.book.readSeconds || 0) + delta;
     addReadSeconds(delta);
-    if (Math.round(now / 1000) % 15 === 0) { idbPut(R.book).catch(() => {}); updateStatusLine(); }
+    if (Math.round(now / 1000) % 15 === 0) { idbPut(R.book); updateStatusLine(); }
   }, 5000);
 }
 function stopReadTimer() { clearInterval(readTimer); readTimer = null; }
@@ -2514,7 +2488,7 @@ function stopReadTimer() { clearInterval(readTimer); readTimer = null; }
 function statsSummary() {
   const s = readStats();
   const now = new Date();
-  const todayKey = now.toISOString().slice(0, 10);
+  const todayKey = localDateKey(now);
   const monthKey = todayKey.slice(0, 7);
   let month = 0;
   Object.keys(s).forEach(k => { if (k.startsWith(monthKey)) month += s[k]; });
@@ -2525,6 +2499,23 @@ function statsSummary() {
 }
 function nickname() { return localStorage.getItem("xs-nickname") || "泰英"; }
 let avatarDataUrl = null;
+/* 头像双存：IndexedDB + localStorage 各一份，任一被浏览器回收都能从另一份恢复并补齐。
+   （昵称一直在 localStorage 所以没丢过，头像以前只存 IndexedDB，丢过一次。） */
+async function loadAvatar() {
+  const fromLs = localStorage.getItem("xs-avatar");
+  const fromKv = await kvGet("avatar");
+  avatarDataUrl = fromKv || fromLs || null;
+  if (avatarDataUrl && !fromKv) kvSet("avatar", avatarDataUrl);
+  if (avatarDataUrl && !fromLs) lsSet("xs-avatar", avatarDataUrl, "头像");
+  renderAvatar();
+  return avatarDataUrl;
+}
+async function saveAvatarDual(dataUrl) {
+  const okKv = await kvSet("avatar", dataUrl);
+  const okLs = lsSet("xs-avatar", dataUrl, "头像");
+  const verified = (await kvGet("avatar")) === dataUrl || localStorage.getItem("xs-avatar") === dataUrl;
+  return {okKv, okLs, verified};
+}
 function renderAvatar() {
   const el = $("#mine-avatar");
   if (avatarDataUrl) el.innerHTML = `<img src="${avatarDataUrl}" alt="头像">`;
@@ -2544,6 +2535,7 @@ function renderMine() {
     [fmtChars(Math.round(st.wordsRead)), "累计读过"],
   ].map(([v, l]) => `<div class="stat-card"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join("");
   renderCalendar(calYear, calMonth);
+  updateStorageInfo();
 }
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 function renderCalendar(year, month) {
@@ -2552,7 +2544,7 @@ function renderCalendar(year, month) {
   const first = new Date(year, month, 1);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startWeekday = (first.getDay() + 6) % 7; // 周一开头
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = localDateKey();
   let cells = ["一","二","三","四","五","六","日"].map(d => `<div class="cal-head">${d}</div>`).join("");
   for (let i = 0; i < startWeekday; i++) cells += `<div class="cal-cell empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
@@ -2646,10 +2638,10 @@ const SAMPLE_TEXT = `《山外山》示例书
 
 第五章 山外山
 （示例书到这里就结束了。导入你自己的 TXT 或 EPUB 小说，就能开始正式阅读。）
-试试这些功能：点屏幕中间出菜单；左右滑动或点按翻页；在设置里切换仿真、滑动、覆盖、上下滚动、无动画五种翻页；长按选中一句话划线、写想法；点右上角书签；回到书架导出备份，换一台设备导入，进度还在。`;
+试试这些功能：点屏幕中间出菜单；左右滑动或点按翻页；在设置里切换滑动、覆盖、上下滚动、无动画四种翻页；长按选中一句话划线、写想法；点右上角书签；回到书架导出备份，换一台设备导入，进度还在。`;
 async function seedSampleIfNeeded() {
   if (localStorage.getItem("xs-seeded")) return;
-  localStorage.setItem("xs-seeded", "1");
+  lsSet("xs-seeded", "1", "本地设置");
   if (books.length) return;
   const blob = new Blob([SAMPLE_TEXT], {type: "text/plain;charset=utf-8"});
   const parsed = await parseTxtFile(new File([blob], "山外山（示例书）.txt"));
@@ -2661,7 +2653,7 @@ async function seedSampleIfNeeded() {
     progress: {chapter: 0, para: 0, percent: 0}, bookmarks: [], highlights: [],
     addedAt: Date.now(), lastReadAt: 0, readSeconds: 0,
   };
-  await idbPut(book); books.push(book);
+  if (await idbPut(book)) books.push(book);
 }
 
 /* ================= 事件绑定 ================= */
@@ -2697,6 +2689,13 @@ function buildSettingsUI() {
     saveSettings(); applySettings();
     if (R) renderReader(R.anchorPara);
   });
+  const hapticsBtn = $("#haptics-toggle");
+  if (hapticsBtn) hapticsBtn.onclick = () => {
+    settings.haptics = settings.haptics === false ? true : false;
+    saveSettings(); syncSettingsUI();
+    if (settings.haptics) haptic("tap");
+    toast("震动反馈：" + (settings.haptics ? "开" : "关"));
+  };
   const bright = $("#brightness");
   if (bright) {
     bright.value = settings.brightness ?? 100;
@@ -2749,7 +2748,7 @@ function bindEvents() {
   const mineBtn = $("#btn-mine"); if (mineBtn) mineBtn.onclick = () => showView("mine");
   $("#mine-edit-name").onclick = async () => {
     const v = await promptModal("修改昵称", "昵称", nickname());
-    if (v) { localStorage.setItem("xs-nickname", v); renderMine(); }
+    if (v) { if (lsSet("xs-nickname", v, "昵称")) renderMine(); }
   };
   $("#mine-import-book").onclick = () => $("#file-books").click();
   $("#mine-export").onclick = () => exportBackup();
@@ -2782,9 +2781,12 @@ function bindEvents() {
       canvas.width = canvas.height = 256;
       canvas.getContext("2d").drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 256, 256);
       URL.revokeObjectURL(url);
-      avatarDataUrl = canvas.toDataURL("image/png");
-      await kvSet("avatar", avatarDataUrl);
-      renderAvatar(); toast("头像已更新");
+      const dataUrl = canvas.toDataURL("image/png");
+      const saved = await saveAvatarDual(dataUrl);
+      if (!saved.verified) { toast("头像保存失败：浏览器存储可能满了，建议先导出备份", 5200); return; }
+      avatarDataUrl = dataUrl;
+      renderAvatar();
+      toast(saved.okKv && saved.okLs ? "头像已更新" : "头像已更新（有一份存储没存上，已保留另一份）");
     } catch(err) { toast("这张图片打不开，换一张试试"); }
   });
   $("#btn-toc").onclick = () => openDrawer("toc");
@@ -2810,6 +2812,7 @@ function bindEvents() {
   $$("#drawer .tab").forEach(t => t.onclick = () => { drawerTab = t.dataset.tab; openDrawer(drawerTab); });
 
   const reader = $("#reader");
+  reader.addEventListener("wheel", () => { if (R) R.lastInteract = Date.now(); }, {passive: true});
   reader.addEventListener("pointerdown", readerPointerDown);
   reader.addEventListener("pointermove", readerPointerMove);
   reader.addEventListener("pointerup", readerPointerUp);
@@ -2823,6 +2826,7 @@ function bindEvents() {
   document.addEventListener("keydown", e => {
     if (e.target.matches("input,textarea")) return;
     if (!R) return;
+    R.lastInteract = Date.now();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); searchInBook(); }
     else if (e.key === "Escape") {
       if ($("#modal-root").innerHTML) closeModal();
@@ -2861,7 +2865,9 @@ function bindEvents() {
   applyBrightness();
   try {
     books = await idbAll();
+    await loadAvatar();
     await seedSampleIfNeeded();
+    requestPersist();
   } catch(e) {
     toast("本地存储打开失败，书架可能无法保存：" + e.message, 5000);
   }
