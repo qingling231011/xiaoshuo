@@ -27,8 +27,16 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import java.util.HashMap;
+import java.util.Map;
 import android.widget.Toast;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -62,7 +70,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.6";
+    private static final String APP_VERSION = "1.0.7";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -78,6 +86,13 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private boolean fallbackShown = false;
+    // v1.0.7 离线保底：APK 内置一份网页（assets/web/，构建时从网页仓库拷入，
+    // 本版为网页 v2.0.2）。有网照常从 GitHub Pages 热更新；断网或主框架加载
+    // 失败时，在**同一个** https://qingling231011.github.io/xiaoshuo/ 地址下
+    // 拦截请求喂内置副本——源（origin）不变，IndexedDB 书架/进度与在线版
+    // 同一份，不会像 file:// 那样把数据劈成两份。
+    private volatile boolean offlineFallback = false;
+    private volatile boolean pageFinishedOnce = false;
     private View splashView;
     private boolean splashDismissed = false;
 
@@ -243,6 +258,79 @@ public class MainActivity extends Activity {
         dismissSplash();
     }
 
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            Network net = cm.getActiveNetwork();
+            if (net == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable ignored) {
+            return true; // 判断不了就当有网，走正常热更新路径
+        }
+    }
+
+    private WebResourceResponse emptyResponse(int code, String reason) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-store");
+        return new WebResourceResponse("text/plain", "utf-8", code, reason, headers,
+                new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    /**
+     * 离线时拦截自家 GitHub Pages 的外壳文件请求，喂 APK 内置副本。
+     * 返回 null = 不拦截，走正常网络（热更新）。
+     * WebViewClient 与 ServiceWorkerClient 共用：SW 的 network-first fetch
+     * 不经过 WebViewClient，必须在 SW 通道同样拦截，否则断网时 SW 缓存
+     * 一旦被清，导航会直接失败、白屏。
+     */
+    private WebResourceResponse interceptShell(WebResourceRequest request) {
+        try {
+            if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
+            Uri uri = request.getUrl();
+            if (uri == null || !"qingling231011.github.io".equals(uri.getHost())) return null;
+            String path = uri.getPath();
+            if (path == null) return null;
+            if (!offlineFallback && isOnline()) return null; // 有网：热更新，不碰
+            String asset = null;
+            String mime = null;
+            String encoding = "utf-8";
+            if (path.equals("/xiaoshuo") || path.equals("/xiaoshuo/")
+                    || path.equals("/xiaoshuo/index.html")) {
+                // 检测新版本是 fetch("index.html?check=...")：离线时不能拿
+                // 内置版冒充最新版，返回 504 让页面如实提示断网。
+                String query = uri.getQuery();
+                if (query != null && query.contains("check=")) {
+                    return emptyResponse(504, "Offline");
+                }
+                asset = "web/index.html"; mime = "text/html";
+            } else if (path.equals("/xiaoshuo/sw.js")) {
+                // 离线不喂内置 sw.js：避免已装的较新 SW 被旧脚本"降级"替换、
+                // 清掉新缓存。注册/更新失败页面已有 catch，不打扰阅读；
+                // 离线打开靠本拦截，不靠 SW。
+                return emptyResponse(504, "Offline");
+            } else if (path.equals("/xiaoshuo/manifest.webmanifest")) {
+                asset = "web/manifest.webmanifest"; mime = "application/manifest+json";
+            } else if (path.equals("/xiaoshuo/CHANGELOG.md")) {
+                asset = "web/CHANGELOG.md"; mime = "text/markdown";
+            } else if (path.equals("/xiaoshuo/icons/icon-192.png")
+                    || path.equals("/xiaoshuo/icons/icon-512.png")) {
+                asset = "web" + path.substring("/xiaoshuo".length());
+                mime = "image/png"; encoding = null;
+            } else {
+                return null;
+            }
+            InputStream in = getAssets().open(asset);
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", "no-store");
+            return new WebResourceResponse(mime, encoding, 200, "OK", headers, in);
+        } catch (Throwable e) {
+            crumb("interceptShell failed: " + e);
+            return null;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -348,7 +436,14 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view,
+                                                              WebResourceRequest request) {
+                return interceptShell(request);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
+                pageFinishedOnce = true;
                 injectDownloadHook();
                 applyImmersive();
                 dismissSplashWhenPainted();
@@ -357,6 +452,14 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request,
                                         WebResourceError error) {
+                if (request.isForMainFrame() && !offlineFallback) {
+                    // 有网但 GitHub 连不上（或 SW 缓存被清）：切离线保底，
+                    // 同地址重载，拦截器喂内置网页，书架数据原样在。
+                    offlineFallback = true;
+                    crumb("main frame error, offline fallback: " + error);
+                    view.loadUrl(HOME_URL);
+                    return;
+                }
                 if (request.isForMainFrame() && !fallbackShown) {
                     fallbackShown = true;
                     String html = "<!doctype html><html lang=zh><meta charset=utf-8>"
@@ -385,6 +488,20 @@ public class MainActivity extends Activity {
             }
         });
 
+        // SW 通道同样拦截（见 interceptShell 注释）。
+        try {
+            if (Build.VERSION.SDK_INT >= 24) {
+                ServiceWorkerController.getInstance().setServiceWorkerClient(
+                        new ServiceWorkerClient() {
+                            @Override
+                            public WebResourceResponse shouldInterceptRequest(
+                                    WebResourceRequest request) {
+                                return interceptShell(request);
+                            }
+                        });
+            }
+        } catch (Throwable e) { crumb("sw client failed: " + e); }
+
         try {
             if (savedInstanceState != null) {
                 webView.restoreState(savedInstanceState);
@@ -397,6 +514,16 @@ public class MainActivity extends Activity {
             try { webView.loadUrl(HOME_URL); } catch (Throwable ignored) { }
         }
         new Handler(Looper.getMainLooper()).postDelayed(this::dismissSplash, 6000);
+        // 看门狗：有网但 15 秒主框架还没加载完（GitHub 被墙/极慢），
+        // 切离线保底打开内置版，不让泰英对着启动屏干等；下次打开有网
+        // 仍走热更新。已加载过一次的页面不再触发。
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!pageFinishedOnce && !offlineFallback && webView != null) {
+                offlineFallback = true;
+                crumb("watchdog offline fallback");
+                try { webView.loadUrl(HOME_URL); } catch (Throwable ignored) { }
+            }
+        }, 15000);
         showPreviousCrashIfAny();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { maybeCheckUpdate(false); } catch (Throwable ignored) { }

@@ -8,10 +8,31 @@ export JAVA_HOME="$TC/jdk"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="$TC/sdk/build-tools/34.0.0"
 ANDROID_JAR="$TC/sdk/platforms/android-34/android.jar"
-VERSION_NAME="${VERSION_NAME:-1.0.0}"
-VERSION_CODE="${VERSION_CODE:-1}"
+VERSION_NAME="${VERSION_NAME:-1.0.7}"
+VERSION_CODE="${VERSION_CODE:-8}"
 OUT="dist/xiaoshuo-app-v${VERSION_NAME}.apk"
 rm -rf build && mkdir -p build/compiled build/classes build/dex dist
+
+# 离线保底（v1.0.7）：把当前网页拷进 assets/web/ 打进 APK。
+# 网页源位置：$WEB_SRC，或同级 ../xiaoshuo（独立安卓工程），
+# 或上级目录本身（仓库内 android/ 子目录构建时网页在仓库根）。
+WEB_SRC="${WEB_SRC:-}"
+if [ -z "$WEB_SRC" ]; then
+  if [ -f ../xiaoshuo/index.html ]; then WEB_SRC=../xiaoshuo;
+  elif [ -f ../index.html ]; then WEB_SRC=..;
+  fi
+fi
+if [ -n "$WEB_SRC" ] && [ -f "$WEB_SRC/index.html" ]; then
+  mkdir -p app/src/main/assets/web/icons
+  cp "$WEB_SRC/index.html" "$WEB_SRC/sw.js" "$WEB_SRC/manifest.webmanifest" \
+     "$WEB_SRC/CHANGELOG.md" app/src/main/assets/web/
+  cp "$WEB_SRC/icons/icon-192.png" "$WEB_SRC/icons/icon-512.png" \
+     app/src/main/assets/web/icons/
+  echo "bundled web: $(grep -o 'APP_VERSION = \"[0-9.]*\"' app/src/main/assets/web/index.html | head -1) from $WEB_SRC"
+elif [ ! -f app/src/main/assets/web/index.html ]; then
+  echo "ERROR: 找不到网页源（设 WEB_SRC 或把网页仓库放在 ../xiaoshuo），离线保底无从打包" >&2
+  exit 1
+fi
 
 "$BT/aapt2" compile --dir app/src/main/res -o build/compiled/res.zip
 "$BT/aapt2" link -o build/unsigned.apk \
@@ -19,6 +40,7 @@ rm -rf build && mkdir -p build/compiled build/classes build/dex dist
   --manifest app/src/main/AndroidManifest.xml \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   --min-sdk-version 26 --target-sdk-version 34 \
+  -A app/src/main/assets \
   build/compiled/res.zip
 
 find app/src/main/java -name '*.java' > build/sources.txt

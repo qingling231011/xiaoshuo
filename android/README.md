@@ -4,6 +4,7 @@
 
 - 包名 `com.qingling.xiaoshuo`，应用名「小说阅读器」，竖屏锁定 + 沉浸式全屏（状态栏/导航栏隐藏，边缘滑动临时唤出）。
 - 打开即加载 https://qingling231011.github.io/xiaoshuo/ ，**网页内容每次启动从 GitHub Pages 热更新**，推新版网页不用重装 App。
+- 离线保底（v1.0.7）：APK 内置一份网页（构建时从网页仓库拷入 `assets/web/`，v1.0.7 内置网页 v2.0.2）。断网、GitHub 连不上或 15 秒加载不完时，在**同一个 github.io 地址**下拦截请求喂内置副本——源不变，IndexedDB 书架/进度与在线版同一份，不分家；有网仍走热更新。离线时检测新版本如实提示断网（不拿内置版冒充最新），`sw.js` 离线不喂内置版以免降级已装的 Service Worker。
 - 书架数据（IndexedDB）存在 App 自己的空间，与浏览器分开；首次使用用整库备份 zip 导入。
 - 导入书籍：系统文件选择器（多选）；导出备份/笔记：拦截 blob 下载，经 `AndroidBridge.saveBase64` 保存到「下载」文件夹。
 - 震动、文件导入、本地存储均已开权限。
@@ -22,8 +23,8 @@
 无 Gradle，手动流水线（aapt2 → javac → d8 → zipalign → apksigner）：
 
 ```bash
-./build.sh            # 产物 dist/xiaoshuo-app-v1.0.0.apk
-VERSION_NAME=1.0.2 VERSION_CODE=3 ./build.sh
+./build.sh            # 产物 dist/xiaoshuo-app-v1.0.7.apk（自动拷入同级 ../xiaoshuo 网页作离线保底）
+VERSION_NAME=1.0.7 VERSION_CODE=8 ./build.sh
 ```
 
 工具链在 `~/workspace/android-toolchain/`（JDK 17 Temurin + Android build-tools 34.0.0 + platform android-34，用户空间安装，无 sudo）。sdkmanager 因代理鉴权不可用，SDK 包为 dl.google.com 官方 zip 直下解压。
