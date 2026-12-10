@@ -1382,6 +1382,22 @@ body.night .shelf-head.is-collapsed{background:var(--glass-sheen),rgba(32,42,56,
 /* v1.8.13 书架状态徽标后小字百分比（在读 · 25%） */
 .book-pct{margin-left:5px;font-size:11px;font-weight:600;color:var(--ink-sub);
   font-variant-numeric:tabular-nums;vertical-align:1px}
+
+/* v1.8.15 手机端「我的」去掉左上返回（泰英真机截图：左上角返回按钮
+   占一整行、头像名字被压到下面，排版奇怪）。手机有底部导航切回书架、
+   系统返回键也逐级返回，展开大卡与收起药丸都不再放返回钮；头像/
+   名字/签名整体上移，卡片内边距收紧排版更均衡。电脑端无底部导航，
+   保留返回按钮。fs-rotated（全屏横屏转正）同为手机布局，一并去掉。 */
+@media(max-width:899px){
+  .mine-back,.mine-mini-back{display:none}
+  .mine-head{padding:18px 20px 20px}
+  .mine-head-in{gap:16px}
+  .mine-avatar{width:70px;height:70px}
+  .mine-head.is-collapsed{padding:7px 16px 7px 12px}
+}
+body.fs-rotated .mine-back,body.fs-rotated .mine-mini-back{display:none}
+body.fs-rotated .mine-head{padding:18px 20px 20px}
+body.fs-rotated .mine-head.is-collapsed{padding:7px 16px 7px 12px}
 </style>
 </head>
 <body>
@@ -1427,7 +1443,7 @@ body.night .shelf-head.is-collapsed{background:var(--glass-sheen),rgba(32,42,56,
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.14 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.15 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1489,12 +1505,12 @@ body.night .shelf-head.is-collapsed{background:var(--glass-sheen),rgba(32,42,56,
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.14 · 青灵<br>
+      小说阅读器 v1.8.15 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.14</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.15</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -1621,7 +1637,7 @@ body.night .shelf-head.is-collapsed{background:var(--glass-sheen),rgba(32,42,56,
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.14 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.15 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1652,7 +1668,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.14";
+const APP_VERSION = "1.8.15";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
