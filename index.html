@@ -31,7 +31,7 @@ input{font-family:inherit}
 .shelf-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--shelf-line);color:var(--shelf-text);box-shadow:0 1px 4px rgba(60,40,10,.06)}
 .btn:active{transform:scale(.97)}
-.btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;box-shadow:0 4px 16px rgba(10,132,255,.38),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;box-shadow:0 4px 16px rgba(var(--accent-rgb),.38),inset 0 1px 0 rgba(255,255,255,.55)}
 .search-row{max-width:1080px;margin:12px auto 2px;position:relative}
 .search-row input{width:100%;padding:11px 16px 11px 40px;border-radius:999px;border:1px solid var(--shelf-line);background:#fff;font-size:15px;outline:none}
 .search-row input:focus{border-color:var(--accent2)}
@@ -65,7 +65,7 @@ input{font-family:inherit}
 .page-layer{position:absolute;inset:0;background:transparent;overflow:hidden}
 .paged-paper{overflow:hidden;position:relative}
 .page-cols{height:100%;column-fill:auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(26px + env(safe-area-inset-bottom))}
-#scroll-wrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(100,181,255,.55) transparent}
+#scroll-wrap{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(var(--accent2-rgb),.55) transparent}
 .scroll-inner{max-width:900px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) var(--margin) 60px}
 .chapter-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:calc(var(--font-size) + 6px);font-weight:700;line-height:1.5;margin:6px 0 26px}
 .para{font-size:var(--font-size);line-height:var(--line-height);margin:0 0 calc(var(--font-size) * .72);text-align:justify;word-break:break-word}
@@ -120,12 +120,12 @@ body.night mark.hl-blue{background:rgba(116,192,252,.32)} body.night mark.hl-pin
 .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
 .drawer-list{flex:1;overflow-y:auto;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 .toc-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:12px 18px;font-size:14.5px;line-height:1.45}
-.toc-item.cur{color:var(--accent);font-weight:700;background:rgba(10,132,255,.09)}
+.toc-item.cur{color:var(--accent);font-weight:700;background:rgba(var(--accent-rgb),.09)}
 .toc-item .idx{color:var(--shelf-sub);font-size:12px;min-width:34px}
 .note-item{padding:13px 18px;border-bottom:1px solid var(--bar-line);cursor:pointer}
 .note-item .n-ch{font-size:12px;color:var(--shelf-sub)}
 .note-item .n-quote{font-size:14px;line-height:1.6;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.note-item .n-note{font-size:13px;color:#00579e;background:rgba(100,181,255,.14);border-radius:8px;padding:7px 10px;margin-top:7px;line-height:1.55}
+.note-item .n-note{font-size:13px;color:#00579e;background:rgba(var(--accent2-rgb),.14);border-radius:8px;padding:7px 10px;margin-top:7px;line-height:1.55}
 .note-item .n-del{float:right;color:#c92a2a;font-size:12.5px;padding:4px 6px}
 .hl-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .drawer-empty{text-align:center;color:var(--shelf-sub);padding:44px 24px;font-size:14px;line-height:1.8}
@@ -143,12 +143,12 @@ body.night .stepper button{background:#2a2622}
 .stepper .val{min-width:64px;text-align:center;font-size:14.5px;font-weight:600}
 .chip-row{display:flex;gap:9px;flex-wrap:wrap}
 .chip{padding:9px 15px;border-radius:999px;border:1.5px solid var(--bar-line);font-size:14px;font-weight:600;background:transparent}
-.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(10,132,255,.10)}
+.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),.10)}
 .chip:disabled{opacity:.38;pointer-events:none}
 .mode-note{display:none;font-size:12.5px;color:var(--shelf-sub);margin-top:8px;line-height:1.6}
 @media(min-width:900px){.mode-note{display:block}}
 .theme-chip{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--bar-line);position:relative;font-size:12px;font-weight:700}
-.theme-chip.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,132,255,.28)}
+.theme-chip.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28)}
 
 /* 选文弹窗 / 通用弹窗 */
 #sel-pop{position:fixed;z-index:90;background:#2b2118;color:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 12px;transform:translate(-50%,-100%)}
@@ -174,7 +174,7 @@ body.night .modal p{color:#cbbfa9}
 .spinner{width:42px;height:42px;border-radius:50%;border:4px solid #e8ddcb;border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .chapter-end{text-align:center;color:var(--read-sub);font-size:13.5px;padding:26px 0 8px}
-.next-ch-btn{display:block;margin:14px auto 0;padding:13px 22px;max-width:100%;white-space:normal;line-height:1.5;border-radius:999px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:15px;font-weight:700;box-shadow:0 5px 18px rgba(10,132,255,.36),inset 0 1px 0 rgba(255,255,255,.55)}
+.next-ch-btn{display:block;margin:14px auto 0;padding:13px 22px;max-width:100%;white-space:normal;line-height:1.5;border-radius:999px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:15px;font-weight:700;box-shadow:0 5px 18px rgba(var(--accent-rgb),.36),inset 0 1px 0 rgba(255,255,255,.55)}
 
 /* 继续阅读 / 统计 / 底部导航 / 我的 */
 .continue-banner{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#fff8ea,#fdeeda);border:1px solid var(--shelf-line);border-radius:18px;padding:14px 18px;margin-bottom:24px;cursor:pointer;box-shadow:0 4px 16px rgba(60,40,10,.07)}
@@ -216,8 +216,8 @@ body.night .mine-card{background:#2a231c}
 .cal-head{text-align:center;font-size:12px;color:var(--shelf-sub);padding:5px 0}
 .cal-cell{position:relative;aspect-ratio:1;border-radius:11px;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--shelf-text)}
 .cal-cell i{position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
-.cal-cell.lv1{background:rgba(100,181,255,.16)} .cal-cell.lv2{background:rgba(100,181,255,.34)}
-.cal-cell.lv3{background:rgba(100,181,255,.55);color:#fff} .cal-cell.lv4{background:var(--accent);color:#fff;font-weight:800}
+.cal-cell.lv1{background:rgba(var(--accent2-rgb),.16)} .cal-cell.lv2{background:rgba(var(--accent2-rgb),.34)}
+.cal-cell.lv3{background:rgba(var(--accent2-rgb),.55);color:#fff} .cal-cell.lv4{background:var(--accent);color:#fff;font-weight:800}
 .cal-cell.lv3 i,.cal-cell.lv4 i{background:#fff}
 .cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
 .cal-detail{font-size:13.5px;color:var(--shelf-sub);margin-top:13px;min-height:20px;line-height:1.6}
@@ -276,7 +276,7 @@ body.night .mine-card{background:#2a231c}
 input[type=range].set-range{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;background:#d8e2ee;outline:none}
 input[type=range].set-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.2)}
 select.set-select{padding:9px 12px;border-radius:999px;border:1.5px solid var(--bar-line);background:transparent;color:inherit;font-size:14px}
-@media(max-width:899px){.book-grid{grid-template-columns:repeat(3,1fr);gap:20px 14px}.shelf-actions .btn{padding:8px 12px;font-size:13px}#btn-export,#btn-import-backup{display:none}.desktop-only{display:none!important}}
+@media(max-width:899px){#btn-mine{display:none}.book-grid{grid-template-columns:repeat(3,1fr);gap:20px 14px}.shelf-actions .btn{padding:8px 12px;font-size:13px}#btn-export,#btn-import-backup{display:none}.desktop-only{display:none!important}}
 
 /* ---------- 液态玻璃（Liquid Glass，参考 GitHub 开源项目 LGOS-Studio/LiquidGlass、
    JUNGHERZ/GlassKit、deepika-builds/liquid-glass 的材质配方：半透明填充 + 背景模糊
@@ -329,12 +329,12 @@ body.night{
 #bar-bottom{bottom:calc(12px + env(safe-area-inset-bottom));padding-bottom:4px;transform:translateY(150%)}
 #reader.bars-on #bar-top,#reader.bars-on #bar-bottom{transform:translateY(0)}
 .bar-btn{border-radius:16px;transition:transform .15s,background .15s}
-.bar-btn:active{transform:scale(.92);background:rgba(10,132,255,.14)}
+.bar-btn:active{transform:scale(.92);background:rgba(var(--accent-rgb),.14)}
 /* 底部导航：悬浮玻璃条 + 滑动选中胶囊 */
 .bottom-nav{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:999px;padding:6px}
 .bottom-nav button{position:relative;border-radius:999px;padding:8px 0 6px;transition:color .2s;isolation:isolate}
 .bottom-nav button::before{content:"";position:absolute;inset:2px 10px;border-radius:999px;z-index:-1;
-  background:linear-gradient(135deg,rgba(100,181,255,.42),rgba(10,132,255,.26));
+  background:linear-gradient(135deg,rgba(var(--accent2-rgb),.42),rgba(var(--accent-rgb),.26));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6);opacity:0;transform:scale(.8);transition:.28s cubic-bezier(.34,1.4,.64,1)}
 .bottom-nav button.on::before{opacity:1;transform:scale(1)}
 .bottom-nav button:active{transform:scale(.94)}
@@ -357,7 +357,7 @@ body.night{
 .btn{transition:transform .15s,filter .15s}
 .btn:active{transform:scale(.95);filter:brightness(1.07) saturate(1.1)}
 .read-bar button:active,.side-tools button:active{transform:scale(.92);filter:brightness(1.08)}
-.btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%),linear-gradient(135deg,rgba(100,181,255,.95),rgba(10,132,255,.95));border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 20px rgba(10,132,255,.40),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%),linear-gradient(135deg,rgba(var(--accent2-rgb),.95),rgba(var(--accent-rgb),.95));border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 20px rgba(var(--accent-rgb),.40),inset 0 1px 0 rgba(255,255,255,.65)}
 .continue-banner{border-radius:24px}
 .stat-card,.mine-card{border-radius:24px}
 body.night .stat-card,body.night .mine-card{background:var(--glass-bg)}
@@ -413,7 +413,7 @@ body.night .shelf-head{background:linear-gradient(180deg,rgba(70,120,190,.20),rg
 body.night .shelf-title{color:#e8f1fb}
 .shelf-title .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:4px;
   background:linear-gradient(135deg,var(--accent2),var(--accent));color:transparent;font-size:0;vertical-align:2px;
-  box-shadow:0 2px 7px rgba(10,132,255,.45)}
+  box-shadow:0 2px 7px rgba(var(--accent-rgb),.45)}
 .shelf-sub{font-size:12.5px;line-height:1.65;color:#7d8aa0;margin-top:5px}
 body.night .shelf-sub{color:#9db2c8}
 .shelf-stats{line-height:1.65;color:#7d8aa0}
@@ -422,7 +422,7 @@ body.night .shelf-stats{color:#9db2c8}
 .shelf-actions .btn{padding:10px 17px;border-radius:999px}
 .search-row{margin-top:16px}
 .search-row input{padding:13px 18px 13px 42px;border-radius:999px;font-size:15px}
-.search-row input:focus{border-color:rgba(100,181,255,.85);box-shadow:0 0 0 4px rgba(100,181,255,.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.search-row input:focus{border-color:rgba(var(--accent2-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent2-rgb),.22),inset 0 1px 0 rgba(255,255,255,.7)}
 .search-ico{left:17px;opacity:.75}
 .shelf-sec{font-size:15.5px;font-weight:700;color:#40536b;letter-spacing:.4px}
 body.night .shelf-sec{color:#c6d6e8}
@@ -453,6 +453,226 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
 .mine-head{width:calc(100% - 28px);max-width:860px;margin:12px auto 0;border-radius:32px;
   padding:22px 24px 28px;border:1px solid rgba(255,255,255,.45)}
 @media(max-width:899px){.mine-head{width:calc(100% - 24px);border-radius:30px;padding:20px 20px 26px}}
+
+/* ================= v1.4.0 设计系统：苹果液态玻璃 =================
+   玻璃只在控件层（顶栏/导航/阅读菜单/设置/抽屉/弹窗/划线菜单/桌面工具栏），
+   正文纸面与封面保持干净；主题色由 --accent 系列变量统一驱动，可在设置里换。 */
+:root{
+  --accent:#0a84ff; --accent2:#64b5ff; --accent-deep:#0066cc;
+  --accent-rgb:10,132,255; --accent2-rgb:100,181,255; --on-accent:#fff;
+  --radius-card:28px; --radius-cover:14px; --radius-sheet:30px;
+  --spring:cubic-bezier(.32,1.28,.36,1); --ease:cubic-bezier(.25,.8,.25,1);
+  --ink:#22344a; --ink-sub:#71809a;
+}
+body.night{--ink:#e8f1fb;--ink-sub:#9db2c8}
+::selection{background:rgba(var(--accent-rgb),.28)}
+a{color:var(--accent-deep)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(var(--accent-rgb),.42);outline-offset:2px}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.ico svg{width:20px;height:20px;display:block}
+.btn .ico svg{width:17px;height:17px}
+.btn.primary{color:var(--on-accent)}
+body{
+  background:
+    radial-gradient(110% 46% at 88% -6%,rgba(var(--accent2-rgb),.34),transparent 62%),
+    radial-gradient(90% 42% at -10% 4%,rgba(var(--accent-rgb),.16),transparent 60%),
+    linear-gradient(180deg,#f2f7fc 0%,#f7f4ec 48%,#f6f1e7 100%)}
+body.night{
+  background:
+    radial-gradient(110% 46% at 88% -6%,rgba(var(--accent-rgb),.24),transparent 62%),
+    linear-gradient(180deg,#1c222c 0%,#211d18 55%,#1f1b16 100%)}
+/* 按压形变：所有玻璃控件统一 */
+.btn,.bar-btn,.bottom-nav button,.side-tools button,.chip,.theme-chip,.accent-swatch,
+.ch-nav-top,.reader-back,.ch-end-btn,.mine-back,.panel-close,.cal-nav button,
+.menu-list button,.mine-menu button,.toc-item,.next-ch-btn,.book-menu-btn{
+  transition:transform .18s var(--spring),background .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease)}
+.btn:active,.chip:active,.theme-chip:active,.accent-swatch:active,.ch-nav-top:active,
+.reader-back:active,.ch-end-btn:active,.mine-back:active,.panel-close:active,
+.cal-nav button:active,.next-ch-btn:active{transform:scale(.93);filter:brightness(1.07) saturate(1.12)}
+.bar-btn:active,.side-tools button:active,.bottom-nav button:active{transform:scale(.90)}
+.bar-btn:active .ico,.side-tools button:active .ico,.bottom-nav button:active .ico{transform:scale(.9)}
+.ico{transition:transform .18s var(--spring)}
+/* 滚动时顶栏玻璃加深（内容从玻璃下穿过） */
+.shelf-head{transition:background .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--spring)}
+body.scrolled .shelf-head{background:var(--glass-sheen),var(--glass-bg-strong);
+  box-shadow:0 20px 48px rgba(var(--accent-rgb),.20),0 3px 12px rgba(40,70,120,.14),
+  inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(var(--accent-rgb),.16);
+  transform:translateY(-2px) scale(.996)}
+body.scrolled .mine-head{box-shadow:0 22px 48px rgba(var(--accent-rgb),.36)}
+/* 页面切换 / 弹窗弹簧动效 */
+@keyframes view-in{from{opacity:0;transform:translateY(10px) scale(.996)}to{opacity:1;transform:none}}
+.view-enter{animation:view-in .42s var(--spring)}
+@keyframes modal-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.modal-wrap{animation:fade-in .24s var(--ease)}
+.modal{animation:modal-in .4s var(--spring);border-radius:var(--radius-card)}
+.drawer{transition:transform .44s var(--spring)}
+.sheet{transition:transform .46s var(--spring);border-radius:var(--radius-sheet)}
+.read-bar{transition:transform .42s var(--spring)}
+#toast{transition:opacity .28s var(--ease),transform .34s var(--spring)}
+.scrim{transition:opacity .3s var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  .view-enter,.modal,.modal-wrap{animation:none}
+  .drawer,.sheet,.read-bar{transition:none}
+}
+/* 书架：封面是主角，信息压到最少 */
+.shelf-body{max-width:1120px}
+.book-grid{gap:26px 18px}
+@media(min-width:700px){.book-grid{gap:34px 24px}}
+.cover{border-radius:var(--radius-cover)}
+.cb-cover{border-radius:10px}
+.book-card{transition:transform .22s var(--spring)}
+.book-card:hover .cover{box-shadow:0 18px 38px rgba(45,75,120,.26),0 3px 8px rgba(45,75,120,.14),inset 4px 0 10px rgba(0,0,0,.16)}
+.book-name{margin-top:11px;font-size:14.5px}
+.book-meta{font-size:12px;opacity:.9}
+.book-menu-btn{width:30px;height:30px;background:rgba(20,30,45,.34);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.book-menu-btn .ico svg{width:16px;height:16px}
+.cover-fmt{background:rgba(20,30,45,.34);border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.empty-shelf .big{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;
+  background:var(--glass-sheen),var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:var(--accent-deep)}
+.empty-shelf .big svg{width:42px;height:42px}
+.continue-banner{border-radius:var(--radius-card);padding:16px 18px;gap:18px}
+.cb-cover{width:58px}
+.cb-progress{height:5px;border-radius:99px;background:rgba(var(--accent-rgb),.16);margin-top:10px;overflow:hidden}
+.cb-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.continue-banner .btn{flex:none}
+/* 阅读控件：圆形玻璃钮 */
+.bar-btn{border-radius:50%;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 10px rgba(50,80,130,.10);color:var(--bar-text)}
+body.night .bar-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.bar-btn.on{background:linear-gradient(145deg,var(--accent2),var(--accent));color:var(--on-accent);border-color:rgba(255,255,255,.55)}
+.bar-btn .ico svg{width:21px;height:21px}
+#bar-top .bar-btn{width:46px;height:46px;min-width:46px}
+.bar-bottom-in .bar-btn{width:58px;height:58px;min-width:58px}
+.bar-bottom-in .bar-btn small{font-size:9.5px;opacity:.75}
+.bar-bottom-in .bar-btn .ico svg{width:20px;height:20px}
+.read-status{opacity:.72}
+.side-tools{gap:8px;padding:10px 8px;border-radius:28px;
+  background:var(--glass-sheen),var(--glass-bg);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%)}
+.side-tools button{width:52px;border-radius:18px;background:rgba(255,255,255,.30);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+body.night .side-tools button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.side-tools button.on{background:linear-gradient(145deg,var(--accent2),var(--accent));color:var(--on-accent)}
+.side-tools button.on small{color:var(--on-accent);opacity:.85}
+.reader-back .ico svg,.ch-nav-top .ico svg,.mine-back .ico svg{width:17px;height:17px}
+.reader-back:hover{background:rgba(var(--accent2-rgb),.42)}
+/* 抽屉分段控件 / 设置行 / 菜单图标片 */
+.tabs{gap:4px;margin-top:16px;padding:4px;border:none;border-radius:999px;
+  background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 1px 3px rgba(40,70,120,.10)}
+.tab{border:none;border-radius:999px;padding:9px 0}
+.tab.on{color:var(--accent-deep);background:var(--glass-bg-strong);border:none;
+  box-shadow:0 4px 14px rgba(var(--accent-rgb),.18),inset 0 1px 0 rgba(255,255,255,.85)}
+.toc-item{border-radius:14px;margin:2px 8px;width:calc(100% - 16px)}
+.toc-item.cur{background:rgba(var(--accent-rgb),.12);color:var(--accent-deep)}
+.note-item .n-note{color:var(--accent-deep);background:rgba(var(--accent-rgb),.12)}
+.set-row{border-bottom:1px solid rgba(var(--accent-rgb),.09)}
+.set-row:last-of-type{border-bottom:none}
+.chip.on{border-color:var(--accent);color:var(--accent-deep);background:rgba(var(--accent-rgb),.12)}
+.theme-chip.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.menu-list button{gap:13px}
+.menu-ico{width:34px;height:34px;border-radius:11px;color:var(--accent-deep);
+  background:rgba(var(--accent-rgb),.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.menu-ico svg{width:18px;height:18px}
+.menu-list .danger .menu-ico{color:#c92a2a;background:rgba(201,42,42,.10)}
+#sel-pop .pop-btn{display:inline-flex;align-items:center;gap:6px}
+#sel-pop .pop-btn .ico svg{width:15px;height:15px}
+.dim-ico svg{width:15px;height:15px;opacity:.55}
+.bright-ico svg{width:21px;height:21px;opacity:.8}
+.panel-close{display:flex;align-items:center;justify-content:center}
+.panel-close .ico svg{width:16px;height:16px}
+.cal-nav button{display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.10);color:var(--accent-deep)}
+/* 主题色选择 */
+.accent-picker{display:flex;gap:14px;flex-wrap:wrap}
+.accent-swatch{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-sub);font-weight:600}
+.accent-swatch .sw{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(45,75,120,.22),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(0,0,0,.14)}
+.accent-swatch .sw svg{width:20px;height:20px;opacity:0;transform:scale(.6);transition:.22s var(--spring)}
+.accent-swatch.on{color:var(--accent-deep)}
+.accent-swatch.on .sw{box-shadow:0 0 0 3px var(--glass-bg-strong),0 0 0 5.5px var(--accent),0 8px 20px rgba(var(--accent-rgb),.34),inset 0 1px 0 rgba(255,255,255,.7)}
+.accent-swatch.on .sw svg{opacity:1;transform:scale(1)}
+.accent-picker.compact{gap:11px}
+.accent-picker.compact .accent-swatch .sw{width:40px;height:40px}
+.mine-card-note{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:var(--shelf-sub)}
+/* 我的：iOS 设置式分组 + 小组件卡 */
+.mine-head{background:
+  radial-gradient(90% 130% at 92% -20%,rgba(255,255,255,.44),transparent 55%),
+  linear-gradient(155deg,var(--accent2) 0%,var(--accent) 58%,var(--accent-deep) 100%);
+  box-shadow:0 16px 38px rgba(var(--accent-rgb),.34);transition:box-shadow .3s var(--ease)}
+.mine-avatar{color:var(--accent-deep)}
+.stat-card{border-radius:var(--radius-card);padding:18px 8px}
+.stat-v{color:var(--accent-deep);font-size:20px}
+.mine-card{border-radius:var(--radius-card)}
+.mine-card h3{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.mine-card h3 .ico{width:30px;height:30px;border-radius:10px;color:var(--accent-deep);background:rgba(var(--accent-rgb),.13)}
+.mine-card h3 .ico svg{width:17px;height:17px}
+.mine-menu button{gap:13px;padding:14px 2px}
+.mine-menu .arr{margin-left:auto;color:var(--ink-sub)}
+.mine-menu .arr svg{width:16px;height:16px}
+.cal-cell.lv1{background:rgba(var(--accent2-rgb),.18)}
+.cal-cell.lv2{background:rgba(var(--accent2-rgb),.38)}
+.cal-cell.lv3{background:rgba(var(--accent-rgb),.62);color:#fff}
+.cal-cell.lv4{background:var(--accent);color:var(--on-accent)}
+.cal-cell.today{outline-color:var(--accent)}
+.cal-cell i{background:var(--accent)}
+/* 书签带：尽可能长的缎带（约 34% 视口高），跟随主题色，不挡正文操作 */
+#bookmark-ribbon{
+  --ribbon-len:clamp(190px,34vh,300px); --ribbon-len:clamp(190px,34dvh,300px);
+  right:24px;width:42px;height:var(--ribbon-len);padding-bottom:44px;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 5px,rgba(255,255,255,.34) 5px,rgba(255,255,255,.34) 6px,transparent 6px,transparent calc(100% - 6px),rgba(255,255,255,.28) calc(100% - 6px),rgba(255,255,255,.28) calc(100% - 5px),transparent calc(100% - 5px)),
+    linear-gradient(90deg,rgba(255,255,255,.42),rgba(255,255,255,0) 34%,rgba(255,255,255,.14) 52%,rgba(255,255,255,0) 70%,rgba(0,0,0,.22)),
+    linear-gradient(180deg,var(--accent2) 0%,var(--accent) 52%,var(--accent-deep) 100%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 27px),0 100%);
+  filter:drop-shadow(0 14px 18px rgba(var(--accent-rgb),.40));
+  transform:translateY(calc(-1 * var(--ribbon-len) - 10px));
+  transition:transform .55s cubic-bezier(.32,1.32,.36,1)}
+#bookmark-ribbon svg{width:19px;height:19px}
+#bookmark-ribbon.on{transform:translateY(0)}
+#bookmark-ribbon.pulling{transition:none}
+/* 自动封面四种版式（按书名哈希定版式，同一本书永远同一张） */
+.cover-auto{padding:14% 12% 11%}
+.cover-frame{position:absolute;inset:7% 8%;border:1px solid rgba(255,255,255,.42);border-radius:8px;pointer-events:none}
+.cover-ornament{position:absolute;pointer-events:none;color:rgba(255,255,255,.75)}
+.cover-rule{position:relative;width:34px;height:2px;border-radius:99px;background:rgba(255,255,255,.78);margin-top:12px}
+.cover-layout-spine{padding-left:21%;padding-top:23%}
+.cover-layout-spine::before{background:
+  linear-gradient(90deg,rgba(0,0,0,.34) 0 11%,rgba(255,255,255,.20) 11.5%,rgba(0,0,0,.10) 15%,transparent 24%),
+  radial-gradient(circle at 88% 8%,rgba(255,255,255,.26),transparent 44%)}
+.cover-layout-spine .cover-frame{display:none}
+.cover-layout-spine .cover-ornament{display:none}
+.cover-layout-texture::before{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 2px,transparent 2px 7px),
+  radial-gradient(circle at 50% 0%,rgba(255,255,255,.30),transparent 52%),
+  radial-gradient(circle at 8% 96%,rgba(0,0,0,.24),transparent 52%)}
+.cover-layout-texture{align-items:center;text-align:center;padding-top:25%}
+.cover-layout-texture .cover-title{margin-top:2%}
+.cover-layout-texture .cover-author{align-self:center}
+.cover-layout-texture .cover-ornament{top:12%;left:50%;transform:translateX(-50%)}
+.cover-layout-texture .cover-ornament svg{width:17px;height:17px}
+.cover-layout-vertical{padding:16% 15% 11%}
+.cover-layout-vertical::before{background:
+  linear-gradient(270deg,rgba(0,0,0,.20),transparent 30%),
+  radial-gradient(circle at 12% 8%,rgba(255,255,255,.24),transparent 44%)}
+.cover-layout-vertical .cover-frame{inset:6% 7%}
+.cover-layout-vertical .cover-title{display:block;writing-mode:vertical-rl;max-height:72%;margin:2% 4% 0 auto;
+  letter-spacing:.14em;line-height:1.55;-webkit-line-clamp:unset}
+.cover-layout-vertical .cover-rule{display:none}
+.cover-layout-vertical .cover-author{margin-top:auto;max-width:72%}
+.cover-layout-minimal{padding:16% 13% 12%;justify-content:flex-start}
+.cover-layout-minimal::before{background:
+  radial-gradient(circle at 92% 96%,rgba(255,255,255,.22),transparent 46%),
+  linear-gradient(180deg,rgba(255,255,255,.10),transparent 42%)}
+.cover-layout-minimal .cover-frame{display:none}
+.cover-layout-minimal .cover-title{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:800;letter-spacing:.02em;margin-top:8%}
+.cover-layout-minimal .cover-ornament{left:13%;top:9%;width:26px;height:5px;border-radius:99px;background:rgba(255,255,255,.85)}
+.cb-cover .cover-frame,.cb-cover .cover-ornament,.cb-cover .cover-rule{display:none}
+.cb-cover .cover-auto{padding:12% 11%}
+.cb-cover .cover-layout-spine{padding-left:19%}
+
 </style>
 </head>
 <body>
@@ -467,30 +687,30 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
         <div class="shelf-stats" id="shelf-stats"></div>
       </div>
       <div class="shelf-actions">
-        <button class="btn" id="btn-export">⬇ 导出备份</button>
-        <button class="btn" id="btn-import-backup">⬆ 导入备份</button>
-        <button class="btn primary" id="btn-import-book">＋ 导入书籍</button>
-        <button class="btn" id="btn-mine">👤 我的</button>
+        <button class="btn" id="btn-export"><span class="ico" data-icon="download"></span>导出备份</button>
+        <button class="btn" id="btn-import-backup"><span class="ico" data-icon="upload"></span>导入备份</button>
+        <button class="btn primary" id="btn-import-book"><span class="ico" data-icon="plus"></span>导入书籍</button>
+        <button class="btn" id="btn-mine"><span class="ico" data-icon="user"></span>我的</button>
       </div>
     </div>
-    <div class="search-row"><span class="search-ico">🔍</span><input id="shelf-search" type="text" placeholder="搜索书架（只搜你导入的书）"></div>
+    <div class="search-row"><span class="search-ico ico" data-icon="search"></span><input id="shelf-search" type="text" placeholder="搜索书架（只搜你导入的书）"></div>
   </div></header>
   <main class="shelf-body">
     <div class="continue-banner hidden" id="continue-banner"></div>
     <div class="shelf-sec" id="shelf-sec">我的书架</div>
     <div class="book-grid" id="book-grid"></div>
     <div class="empty-shelf hidden" id="empty-shelf">
-      <div class="big">📚</div>
+      <div class="big ico" data-icon="books"></div>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.3.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.4.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
 <!-- 我的 -->
 <div id="mine" class="hidden">
-  <div class="mine-head"><div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back">‹ 返回</button></div><div class="mine-head-in">
+  <div class="mine-head"><div style="max-width:860px;margin:0 auto"><button class="mine-back" id="mine-back"><span class="ico" data-icon="chevron-left"></span>返回</button></div><div class="mine-head-in">
     <div class="mine-avatar" id="mine-avatar" title="点我换头像">泰</div>
     <div>
       <div class="mine-name" id="mine-name" title="点我改昵称">泰英</div>
@@ -501,28 +721,33 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
     <div class="stat-grid" id="mine-stats"></div>
     <div class="mine-card">
       <div class="cal-nav">
-        <button id="cal-prev" title="上个月">‹</button>
+        <button id="cal-prev" title="上个月" aria-label="上个月"><span class="ico" data-icon="chevron-left"></span></button>
         <div class="cal-title" id="cal-title"></div>
-        <button id="cal-next" title="下个月">›</button>
+        <button id="cal-next" title="下个月" aria-label="下个月"><span class="ico" data-icon="chevron-right"></span></button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
       <div class="cal-detail" id="cal-detail">点任意一天，看那天读了多久。颜色越深，读得越久。</div>
     </div>
     <div class="mine-card"><div class="mine-menu">
-      <button id="mine-edit-name">✏️ 修改昵称<span class="arr">›</span></button>
-      <button id="mine-import-book">📥 导入书籍（TXT / EPUB）<span class="arr">›</span></button>
-      <button id="mine-export">⬇ 导出整库备份（一个 zip 包）<span class="arr">›</span></button>
-      <button id="mine-import-backup">⬆ 导入备份包<span class="arr">›</span></button>
-      <button id="mine-settings">Aa 阅读设置<span class="arr">›</span></button>
+      <button id="mine-edit-name"><span class="menu-ico ico" data-icon="edit"></span>修改昵称<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-import-book"><span class="menu-ico ico" data-icon="book-plus"></span>导入书籍（TXT / EPUB）<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-export"><span class="menu-ico ico" data-icon="download"></span>导出整库备份（一个 zip 包）<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-import-backup"><span class="menu-ico ico" data-icon="upload"></span>导入备份包<span class="arr ico" data-icon="chevron-right"></span></button>
+      <button id="mine-settings"><span class="menu-ico ico" data-icon="sliders"></span>阅读设置<span class="arr ico" data-icon="chevron-right"></span></button>
     </div></div>
     <div class="mine-card">
-      <h3>存储</h3>
+      <h3><span class="ico" data-icon="palette"></span>外观</h3>
+      <div class="accent-picker" data-accent-picker></div>
+      <p class="mine-card-note">主题色会用在按钮、导航、进度条和书签带上；默认浅蓝色。</p>
+    </div>
+    <div class="mine-card">
+      <h3><span class="ico" data-icon="database"></span>存储</h3>
       <p id="storage-info" style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">正在检查浏览器存储…</p>
     </div>
     <div class="mine-card">
-      <h3>关于</h3>
+      <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.3.0 · 青灵<br>
+      小说阅读器 v1.4.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -531,8 +756,8 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
   </div>
 </div>
 <nav class="bottom-nav">
-  <button data-view="shelf" class="on">📚<small>书架</small></button>
-  <button data-view="mine">👤<small>我的</small></button>
+  <button data-view="shelf" class="on"><span class="ico" data-icon="books"></span><small>书架</small></button>
+  <button data-view="mine"><span class="ico" data-icon="user"></span><small>我的</small></button>
 </nav>
 <input type="file" id="file-avatar" accept="image/*,*/*" class="hidden">
 
@@ -541,23 +766,23 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
   <div id="read-stage"></div>
   <div id="dim-overlay"></div>
   <div id="bookmark-ribbon"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.95)"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg></div>
-  <button class="reader-back" id="btn-reader-back" title="返回书架">‹ 返回书架</button>
-  <button class="ch-nav-top" id="btn-prev-ch-top" data-ch-dir="-1" title="上一章（←）">‹ 上一章</button>
-  <button class="ch-nav-top" id="btn-next-ch-top" data-ch-dir="1" title="下一章（→）">下一章 ›</button>
+  <button class="reader-back" id="btn-reader-back" title="返回书架"><span class="ico" data-icon="chevron-left"></span>返回书架</button>
+  <button class="ch-nav-top" id="btn-prev-ch-top" data-ch-dir="-1" title="上一章（←）"><span class="ico" data-icon="chevron-left"></span>上一章</button>
+  <button class="ch-nav-top" id="btn-next-ch-top" data-ch-dir="1" title="下一章（→）">下一章<span class="ico" data-icon="chevron-right"></span></button>
   <div class="side-tools" id="side-tools">
-    <button id="side-toc">☰<small>目录</small></button>
-    <button id="side-bookmark">🔖<small>书签</small></button>
-    <button id="side-search">🔍<small>搜索</small></button>
-    <button id="side-settings">Aa<small>设置</small></button>
-    <button id="side-night">🌙<small>夜间</small></button>
-    <button id="side-full">⛶<small>全屏</small></button>
+    <button id="side-toc"><span class="ico" data-icon="list"></span><small>目录</small></button>
+    <button id="side-bookmark"><span class="ico" data-icon="bookmark"></span><small>书签</small></button>
+    <button id="side-search"><span class="ico" data-icon="search"></span><small>搜索</small></button>
+    <button id="side-settings"><span class="ico" data-icon="sliders"></span><small>设置</small></button>
+    <button id="side-night"><span class="ico" data-icon="moon"></span><small>夜间</small></button>
+    <button id="side-full"><span class="ico" data-icon="expand"></span><small>全屏</small></button>
   </div>
   <div class="read-status"><span id="status-chapter"></span><span id="status-page"></span></div>
   <div class="read-bar" id="bar-top"><div class="bar-top-in">
-    <button class="bar-btn" id="btn-back" title="返回书架">‹</button>
+    <button class="bar-btn" id="btn-back" title="返回书架" aria-label="返回书架"><span class="ico" data-icon="chevron-left"></span></button>
     <div class="bar-title"><div class="bt" id="bar-book-title"></div><div class="bc" id="bar-chapter-title"></div></div>
-    <button class="bar-btn" id="btn-bookmark" title="书签">🔖<small>书签</small></button>
-    <button class="bar-btn" id="btn-more" title="更多">⋯<small>更多</small></button>
+    <button class="bar-btn" id="btn-bookmark" title="书签" aria-label="书签"><span class="ico" data-icon="bookmark"></span></button>
+    <button class="bar-btn" id="btn-more" title="更多" aria-label="更多"><span class="ico" data-icon="ellipsis"></span></button>
   </div></div>
   <div class="read-bar" id="bar-bottom">
     <div class="progress-row">
@@ -567,10 +792,10 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
       <button class="ch-btn" id="btn-next-ch">下一章</button>
     </div>
     <div class="bar-bottom-in">
-      <button class="bar-btn" id="btn-toc">☰<small>目录</small></button>
-      <button class="bar-btn" id="btn-night">🌙<small>夜间</small></button>
-      <button class="bar-btn" id="btn-settings">Aa<small>设置</small></button>
-      <button class="bar-btn" id="btn-more2">⋯<small>更多</small></button>
+      <button class="bar-btn" id="btn-toc"><span class="ico" data-icon="list"></span><small>目录</small></button>
+      <button class="bar-btn" id="btn-night"><span class="ico" data-icon="moon"></span><small>夜间</small></button>
+      <button class="bar-btn" id="btn-settings"><span class="ico" data-icon="sliders"></span><small>设置</small></button>
+      <button class="bar-btn" id="btn-more2"><span class="ico" data-icon="ellipsis"></span><small>更多</small></button>
     </div>
   </div>
 </div>
@@ -578,7 +803,7 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
 <!-- 目录抽屉 -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
-  <button class="panel-close" id="drawer-close" title="关闭">✕</button>
+  <button class="panel-close" id="drawer-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
   <div class="drawer-head">
     <div class="drawer-book" id="drawer-book"></div>
     <div class="drawer-meta" id="drawer-meta"></div>
@@ -593,7 +818,7 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
 
 <!-- 阅读设置 -->
 <section class="sheet" id="settings-sheet">
-  <button class="panel-close" id="settings-close" title="关闭">✕</button>
+  <button class="panel-close" id="settings-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
   <div class="sheet-grip"></div>
   <div class="set-row"><div class="set-label">字号</div><div class="set-ctrl">
     <div class="stepper"><button data-step="fontSize,-1">A−</button><span class="val" id="val-font"></span><button data-step="fontSize,1">A＋</button></div>
@@ -605,14 +830,21 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
     <div class="stepper"><button data-step="margin,-4">−</button><span class="val" id="val-margin"></span><button data-step="margin,4">＋</button></div>
   </div></div>
   <div class="set-row"><div class="set-label">背景</div><div class="set-ctrl chip-row" id="theme-row"></div></div>
+  <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:10px">主题色</div>
+    <div class="set-ctrl"><div class="accent-picker compact" data-accent-picker></div></div></div>
   <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:9px">翻页方式</div>
     <div class="set-ctrl"><div class="chip-row" id="mode-row"></div><div class="mode-note">电脑端为滚动阅读，翻页方式在手机上生效。</div></div></div>
-  <div class="set-row"><div class="set-label">震动反馈</div><div class="set-ctrl">
+  <div class="set-row"><div class="set-label">震动反馈</div><div class="set-ctrl" style="flex-wrap:wrap">
     <button class="chip" id="haptics-toggle">开</button>
-    <span style="font-size:12.5px;color:var(--shelf-sub)">翻页、书签、长按选文时轻震一下（手机浏览器支持才有效）</span>
+    <div class="chip-row" id="haptic-level-row">
+      <button class="chip" data-haptic-level="light">轻</button>
+      <button class="chip" data-haptic-level="standard">标准</button>
+      <button class="chip" data-haptic-level="strong">强</button>
+    </div>
+    <span style="font-size:12.5px;color:var(--shelf-sub);flex-basis:100%;line-height:1.6">不同操作震感不同，都是单次一下（手机浏览器支持才有效）</span>
   </div></div>
   <div class="set-row"><div class="set-label">亮度</div><div class="set-ctrl">
-    <span>🔅</span><input type="range" class="set-range" id="brightness" min="25" max="100" value="100"><span>🔆</span>
+    <span class="ico dim-ico" data-icon="sun"></span><input type="range" class="set-range" id="brightness" min="25" max="100" value="100"><span class="ico bright-ico" data-icon="sun"></span>
   </div></div>
   <div class="set-row desktop-only"><div class="set-label">阅读宽度</div><div class="set-ctrl chip-row" id="width-row"></div></div>
   <div class="set-row"><div class="set-label">自动阅读</div><div class="set-ctrl">
@@ -620,9 +852,9 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
       <option value="6">慢速</option><option value="4">较慢</option>
       <option value="3" selected>适中</option><option value="2">较快</option><option value="1.2">快速</option>
     </select>
-    <button class="btn primary" id="btn-auto-read">▶ 开始自动阅读</button>
+    <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.3.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.4.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -649,12 +881,52 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 const tick = () => new Promise(r => setTimeout(r, 0));
+
+/* 统一线条图标（SF Symbols 风格，内嵌 SVG，无外部资源，currentColor 跟随主题） */
+const ICONS = {
+  "download": '<path d="M12 3v11m0 0 4.5-4.5M12 14 7.5 9.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/>',
+  "upload": '<path d="M12 14V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/>',
+  "plus": '<path d="M12 5v14M5 12h14"/>',
+  "user": '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.4-3.4 4-5 7.2-5s5.8 1.6 7.2 5"/>',
+  "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  "books": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H9v18H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M9 3h4v18H9"/><path d="m15.6 4.2 3.9 1-4.3 16.4-3.9-1z"/>',
+  "book": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19"/>',
+  "book-plus": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M12 8v6M9 11h6"/>',
+  "edit": '<path d="M4 20h4.5L19.6 8.9a2.1 2.1 0 0 0-3-3L5.5 17z"/><path d="m14.8 7.6 3 3"/>',
+  "sliders": '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+  "list": '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="18" r="1" fill="currentColor" stroke="none"/>',
+  "bookmark": '<path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/>',
+  "moon": '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
+  "expand": '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
+  "ellipsis": '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  "chevron-left": '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  "chevron-right": '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+  "x": '<path d="m6 6 12 12M18 6 6 18"/>',
+  "play": '<path d="M8 5.5v13l11-6.5z"/>',
+  "refresh": '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4"/>',
+  "trash": '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/>',
+  "note": '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-5 4.5V15H5.5A1.5 1.5 0 0 1 4 13.5z"/>',
+  "copy": '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 4h8A1.5 1.5 0 0 1 14.5 5.5V6"/>',
+  "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  "palette": '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M12 21c4.5 0 9-3.4 9-8.2 0-.5-.4-.8-.9-.8H16a3 3 0 0 0-2.2 5c.3.6-.1 1.4-.8 1.6-.7.2-1 .8-1 1.4z"/>',
+  "database": '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+  "sparkle": '<path d="M12 3.5 13.8 10 20.5 12 13.8 14 12 20.5 10.2 14 3.5 12 10.2 10z"/>',
+};
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+function hydrateIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+}
+
 let toastTimer = null;
 function toast(msg, ms = 2400) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("on");
@@ -680,6 +952,7 @@ function reportSaveError(what, e) {
   _saveErrAt[what] = now;
   const reason = (e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || "")))
     ? "浏览器存储空间可能满了" : ((e && e.message) || "未知错误");
+  try { haptic("warning"); } catch(e) {}
   toast(`${what}保存失败：${reason}。建议先导出备份，或删几本书腾空间`, 5200);
 }
 function lsSet(key, val, what) {
@@ -698,11 +971,11 @@ const THEMES = {
   green:{name:"护眼绿", bg:"#dcead2", outside:"#b9cfa9", text:"#2f3d2a", sub:"#7d9070", chip:"#dcead2", chipText:"#4a6b3a"},
   night:{name:"夜间", bg:"#241e18", outside:"#14100c", text:"#d8cbb4", sub:"#8d7f6a", chip:"#241e18", chipText:"#d8cbb4"},
 };
-const MODES = {slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"}; // v1.3.0 起删仿真，滑动为默认
+const MODES = {slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"}; // v1.4.0 起删仿真，滑动为默认
 const WIDTHS = {narrow:{name:"窄", px:640}, standard:{name:"标准", px:760}, wide:{name:"宽", px:900}};
 const defaultSettings = () => ({
   fontSize: innerWidth >= 900 ? 20 : 19, lineHeight: 1.9, margin: innerWidth >= 900 ? 44 : 22,
-  theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true,
+  theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
 });
 let settings = (() => {
   try { return Object.assign(defaultSettings(), JSON.parse(localStorage.getItem("xs-settings") || "{}")); }
@@ -714,19 +987,73 @@ function normalizeMode() {
   if (!MODES[settings.mode]) { settings.mode = "slide"; saveSettings(); }
 }
 normalizeMode();
-/* 震动反馈：短震为主；不支持的浏览器（iOS Safari、部分 Via/vivo）静默跳过 */
+/* 震动反馈（按 Apple HIG 的触感分级映射，泰英定：全部单次一下，不连震）：
+   selection 选择刻度 = 页签/模式/主题切换、滑杆刻度；
+   light 轻触 = 开关、字号行距步进；
+   medium 中触 = 翻页成功、书签吸附、主要按钮；
+   heavy 深触 = 长按拾取、删除确认、边界顶住；
+   success 成功感 = 导入完成、备份导出、划线保存（较长顺滑单次）；
+   warning 警告感 = 保存失败、文件无效（钝而长）。
+   普通导航点按、滚动、每个按钮都不震，防疲劳。强度设置只缩放时长。
+   不支持的浏览器（iOS Safari、部分 Via/vivo）静默跳过。 */
+const HAPTIC_MS = {
+  selection: 10, tick: 14, light: 12,
+  page: 18, primary: 18, bookmark: 28, bookmarkOff: 18,
+  pickup: 22, selectionLong: 22, boundary: 35, danger: 40,
+  highlight: 24, success: 40, exported: 32, warning: 45,
+};
 function haptic(kind) {
   if (settings.haptics === false) return;
   if (!navigator.vibrate) return;
-  const patterns = {
-    tap: 10,            // 翻页完成
-    tick: 8,            // 下拉书签过阈值
-    selection: 15,      // 长按选文触发
-    highlight: 12,      // 划线保存
-    bookmark: [12, 45, 18], // 书签带吸附/收回
-    boundary: [18, 40, 18], // 到头了（第一/最后一页、章）
-  };
-  try { navigator.vibrate(patterns[kind] ?? 10); } catch(e) { /* 不支持就算了 */ }
+  const base = HAPTIC_MS[kind] ?? 12;
+  const scale = settings.hapticLevel === "light" ? 0.65 : settings.hapticLevel === "strong" ? 1.45 : 1;
+  const ms = Math.max(6, Math.min(65, Math.round(base * scale)));
+  try { navigator.vibrate(ms); } catch(e) { /* 不支持就算了 */ }
+}
+/* 主题色：默认浅蓝（泰英喜欢），可换；夜间自动亮一档保证对比 */
+const ACCENTS = {
+  blue:   {name:"浅蓝",   accent:"#0a84ff", accent2:"#64b5ff", deep:"#0066cc", night:"#4da3ff", night2:"#7cc4ff"},
+  mint:   {name:"薄荷绿", accent:"#0a9d76", accent2:"#3ed6ae", deep:"#087f5b", night:"#2fd3a3", night2:"#63e6c4"},
+  pink:   {name:"樱花粉", accent:"#e64980", accent2:"#ff8fab", deep:"#c2255c", night:"#ff87ab", night2:"#ffb3c6"},
+  purple: {name:"葡萄紫", accent:"#7048e8", accent2:"#9775fa", deep:"#5f3dc4", night:"#a78bfa", night2:"#c4b5fd"},
+  orange: {name:"暖橙",   accent:"#e8590c", accent2:"#ffa94d", deep:"#d9480f", night:"#ff9f43", night2:"#ffc078"},
+  grey:   {name:"石墨灰", accent:"#495057", accent2:"#868e96", deep:"#343a40", night:"#adb5bd", night2:"#ced4da"},
+};
+function hexRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+}
+function applyAccent() {
+  if (!ACCENTS[settings.accentColor]) settings.accentColor = "blue";
+  const a = ACCENTS[settings.accentColor];
+  const night = settings.theme === "night";
+  const accent = night ? a.night : a.accent;
+  const accent2 = night ? a.night2 : a.accent2;
+  const r = document.documentElement.style;
+  r.setProperty("--accent", accent);
+  r.setProperty("--accent2", accent2);
+  r.setProperty("--accent-deep", night ? a.night : a.deep);
+  r.setProperty("--accent-rgb", hexRgb(accent));
+  r.setProperty("--accent2-rgb", hexRgb(accent2));
+  document.documentElement.dataset.accent = settings.accentColor;
+  $$("[data-accent-picker] .accent-swatch").forEach(b => {
+    const on = b.dataset.accent === settings.accentColor;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function buildAccentPickers() {
+  $$("[data-accent-picker]").forEach(box => {
+    box.innerHTML = Object.entries(ACCENTS).map(([k, a]) =>
+      `<button class="accent-swatch" data-accent="${k}" aria-label="主题色 ${a.name}" aria-pressed="false">
+        <span class="sw" style="background:linear-gradient(145deg,${a.accent2},${a.accent} 62%,${a.deep})">${icon("check")}</span>${a.name}</button>`).join("");
+    box.querySelectorAll(".accent-swatch").forEach(b => b.onclick = () => {
+      if (settings.accentColor === b.dataset.accent) return;
+      settings.accentColor = b.dataset.accent;
+      saveSettings(); applyAccent(); haptic("selection");
+      toast("主题色：" + ACCENTS[settings.accentColor].name);
+    });
+  });
 }
 function applySettings() {
   const th = THEMES[settings.theme] || THEMES.paper;
@@ -744,8 +1071,9 @@ function applySettings() {
     r.setProperty("--bar-bg", "rgba(255,253,248,.97)"); r.setProperty("--bar-text", "#2b2118"); r.setProperty("--bar-line", "#e8ddcb");
     r.setProperty("--shelf-bg", "#f6f1e7"); r.setProperty("--shelf-text", "#2b2118"); r.setProperty("--shelf-sub", "#8a7a68"); r.setProperty("--shelf-line", "#e8ddcb");
   }
-  $("#btn-night").innerHTML = night ? "☀️<small>日间</small>" : "🌙<small>夜间</small>";
-  const sn = $("#side-night"); if (sn) sn.innerHTML = night ? "☀️<small>日间</small>" : "🌙<small>夜间</small>";
+  applyAccent();
+  $("#btn-night").innerHTML = `<span class="ico">${icon(night ? "sun" : "moon")}</span><small>${night ? "日间" : "夜间"}</small>`;
+  const sn = $("#side-night"); if (sn) sn.innerHTML = `<span class="ico">${icon(night ? "sun" : "moon")}</span><small>${night ? "日间" : "夜间"}</small>`;
   syncSettingsUI();
 }
 function syncSettingsUI() {
@@ -757,6 +1085,7 @@ function syncSettingsUI() {
   $$("#width-row .chip").forEach(c => c.classList.toggle("on", c.dataset.width === settings.width));
   const ht = $("#haptics-toggle");
   if (ht) { ht.textContent = settings.haptics === false ? "关" : "开"; ht.classList.toggle("on", settings.haptics !== false); }
+  $$("#haptic-level-row .chip").forEach(c => c.classList.toggle("on", c.dataset.hapticLevel === (settings.hapticLevel || "standard")));
 }
 
 /* ================= IndexedDB ================= */
@@ -904,9 +1233,9 @@ function coverTitleFit(title) {
   for (let pct = 22; pct >= 9; pct -= 0.5) {
     const perLine = Math.max(2, Math.floor(76 / (pct * 1.1)));
     const lines = Math.ceil(len / perLine);
-    if (lines <= 6 && (lines + 0.5) * pct * 1.42 <= 88) return {pct, lines: Math.min(6, lines + 1)};
+    if (lines <= 6 && (lines + 0.5) * pct * 1.42 <= 88) return {pct, lines: Math.min(6, lines + 1), len};
   }
-  return {pct: 9, lines: 6};
+  return {pct: 9, lines: 6, len};
 }
 function fitCoverTitles() {
   $$(".cover-title[data-pct]").forEach(el => {
@@ -919,14 +1248,26 @@ let coverFitTimer = null;
 window.addEventListener("resize", () => { clearTimeout(coverFitTimer); coverFitTimer = setTimeout(fitCoverTitles, 120); });
 function coverHTML(book) {
   if (book.cover) return `<img src="${book.cover}" alt="">`;
-  const [a, b] = PALETTES[titleHash(book.title) % PALETTES.length];
+  const hash = titleHash(book.title);
+  const [a, b] = PALETTES[hash % PALETTES.length];
   const author = book.author ? esc(book.author) : "佚名";
   const fit = coverTitleFit(book.title);
-  return `<div class="cover-auto" style="background:linear-gradient(160deg,${b},${a} 72%)">
-    <div class="cover-title" data-pct="${fit.pct}" style="--cover-lines:${fit.lines}">${esc(book.title)}</div>
+  // 版式按书名哈希定：书脊 / 纹理框 / 竖排 / 极简大字，同一本书永远同一张
+  const latin = (String(book.title).match(/[\x00-\xff]/g) || []).length > String(book.title).length * 0.6;
+  let layout = ["spine", "texture", "vertical", "minimal"][Math.floor(hash / PALETTES.length) % 4];
+  if (layout === "vertical" && latin) layout = "spine"; // 英文书名竖排不好看
+  const ornament = layout === "texture" ? `<div class="cover-ornament">${icon("sparkle")}</div>`
+    : layout === "spine" ? `<div class="cover-ornament">小说</div>`
+    : layout === "minimal" ? `<div class="cover-ornament"></div>` : "";
+  let pct = layout === "minimal" ? Math.min(24, fit.pct * 1.1) : fit.pct;
+  if (layout === "spine") pct *= 0.84; // 书脊版式可用宽更窄
+  if (layout === "vertical") pct = Math.min(pct, Math.max(8.5, Math.sqrt(1850 / Math.max(fit.len || 6, 1)))); // 竖排按列数反推字号防溢出
+  return `<div class="cover-auto cover-layout-${layout}" style="background:linear-gradient(160deg,${b},${a} 74%)">
+    <div class="cover-frame"></div>${ornament}
+    <div class="cover-title" data-pct="${pct}" style="--cover-lines:${fit.lines}">${esc(book.title)}</div>
+    <div class="cover-rule"></div>
     <div class="cover-author">${author} 著</div></div>`;
 }
-
 /* ================= 书架 ================= */
 let books = [];          // 全部书籍（含章节与原文件）
 let current = null;      // 正在阅读的书
@@ -953,20 +1294,21 @@ function renderShelf() {
     banner.innerHTML = `<div class="cb-cover">${coverHTML(recent)}</div>
       <div class="cb-info"><div class="cb-label">继续阅读</div>
       <div class="cb-title">${esc(recent.title)}</div>
-      <div class="cb-meta">${esc(ch ? ch.title : "")} · 已读 ${bookPercent(recent).toFixed(0)}%</div></div>
-      <button class="btn primary">继续读 ›</button>`;
+      <div class="cb-meta">${esc(ch ? ch.title : "")} · 已读 ${bookPercent(recent).toFixed(0)}%</div>
+      <div class="cb-progress"><i style="width:${bookPercent(recent)}%"></i></div></div>
+      <button class="btn primary">继续读<span class="ico">${icon("chevron-right")}</span></button>`;
     banner.classList.remove("hidden");
-    banner.onclick = () => openBook(recent.id);
+    banner.onclick = e => { if (!e.target.closest(".btn")) haptic("primary"); openBook(recent.id); };
   } else banner.classList.add("hidden");
   $("#book-grid").innerHTML = list.map(b => `
     <div class="book-card" data-id="${b.id}">
       <div class="cover">${coverHTML(b)}
         <span class="cover-fmt">${b.format.toUpperCase()}</span>
-        <button class="book-menu-btn" data-menu="${b.id}" title="更多操作">⋯</button>
+        <button class="book-menu-btn" data-menu="${b.id}" title="更多操作" aria-label="更多操作"><span class="ico">${icon("ellipsis")}</span></button>
         ${bookPercent(b) > 0 ? `<div class="cover-progress"><i style="width:${bookPercent(b)}%"></i></div>` : ""}
       </div>
       <div class="book-name">${esc(b.title)}</div>
-      <div class="book-meta">${b.author ? esc(b.author) + " · " : ""}${b.chapters.length}章 · ${fmtChars(b.totalChars)}${bookPercent(b) > 0 ? " · " + bookPercent(b).toFixed(0) + "%" : ""}</div>
+      <div class="book-meta">${b.author ? esc(b.author) : b.chapters.length + "章"}${bookPercent(b) > 0 ? " · 已读 " + bookPercent(b).toFixed(0) + "%" : " · " + fmtChars(b.totalChars)}</div>
     </div>`).join("");
   $$(".book-card").forEach(card => {
     card.addEventListener("click", e => {
@@ -986,7 +1328,7 @@ async function reloadBooks() { books = await idbAll(); await loadAvatar(); rende
 
 /* ================= 弹窗 ================= */
 function showModal(html) {
-  $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal"><button class="panel-close" onclick="closeModal()" title="关闭">✕</button>${html}</div></div>`;
+  $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal"><button class="panel-close" onclick="closeModal()" title="关闭" aria-label="关闭"><span class="ico">${icon("x")}</span></button>${html}</div></div>`;
   const wrap = $("#modal-root .modal-wrap");
   wrap.addEventListener("click", e => { if (e.target === wrap) closeModal(); });
   return wrap;
@@ -1015,7 +1357,7 @@ function promptModal(title, label, value = "", placeholder = "") {
 }
 function menuModal(title, items) { // items: [{icon,label,danger,fn}]
   const w = showModal(`<h3>${esc(title)}</h3><div class="menu-list">
-    ${items.map((it, i) => `<button data-i="${i}" class="${it.danger ? "danger" : ""}"><span>${it.icon || ""}</span>${esc(it.label)}</button>`).join("")}
+    ${items.map((it, i) => `<button data-i="${i}" class="${it.danger ? "danger" : ""}"><span class="menu-ico ico">${icon(it.icon || "book")}</span>${esc(it.label)}</button>`).join("")}
     </div>`);
   w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { closeModal(); items[+b.dataset.i].fn(); });
 }
@@ -1043,22 +1385,22 @@ async function deleteBookFully(b) {
 function bookMenu(id) {
   const b = bookById(id); if (!b) return;
   const items = [
-    {icon: "📖", label: "开始阅读", fn: () => openBook(id)},
-    {icon: "✏️", label: "重命名", fn: async () => {
+    {icon: "book", label: "开始阅读", fn: () => openBook(id)},
+    {icon: "edit", label: "重命名", fn: async () => {
       const v = await promptModal("重命名", "书名", b.title);
       if (v) { b.title = v; if (await idbPut(b)) toast("已重命名"); renderShelf(); }
     }},
-    {icon: "👤", label: "修改作者", fn: async () => {
+    {icon: "user", label: "修改作者", fn: async () => {
       const v = await promptModal("修改作者", "作者名（可留空）", b.author || "");
       if (v !== null) { b.author = v; await idbPut(b); renderShelf(); }
     }},
   ];
-  if (b.format === "txt") items.push({icon: "🔁", label: "重新识别章节", fn: () => reparseTxt(b)});
+  if (b.format === "txt") items.push({icon: "refresh", label: "重新识别章节", fn: () => reparseTxt(b)});
   items.push(
-    {icon: "⬇", label: "导出这本书（含进度）", fn: () => exportBackup([b])},
-    {icon: "🗑", label: "删除这本书", danger: true, fn: async () => {
+    {icon: "download", label: "导出这本书（含进度）", fn: () => exportBackup([b])},
+    {icon: "trash", label: "删除这本书", danger: true, fn: async () => {
       if (await confirmModal("删除书籍", `确定删除《${b.title}》吗？\n书文件和全部缓存数据（进度、书签、划线、阅读记录）都会从浏览器里删掉，无法恢复。`, "删除", true)) {
-        if (await deleteBookFully(b)) toast("已删除，缓存数据已清除");
+        if (await deleteBookFully(b)) { haptic("danger"); toast("已删除，缓存数据已清除"); }
       }
     }},
   );
@@ -1334,6 +1676,7 @@ async function importBookFiles(fileList) {
   let msg = ok ? `成功导入 ${ok} 本` : "";
   if (dup) msg += `${msg ? "，" : ""}${dup} 本已在书架跳过`;
   if (fails.length) msg += `${msg ? "。" : ""}失败：${fails.join("；")}`;
+  if (fails.length) haptic("warning"); else if (ok) haptic("success");
   toast(msg || "没有导入任何书", fails.length ? 5000 : 2600);
 }
 
@@ -1379,6 +1722,7 @@ async function exportBackup(list) {
       : `小说书架备份-${dateStamp()}.zip`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    haptic("exported");
     toast(`已导出 ${list.length} 本书（含原文件和阅读进度）`);
   } catch(e) { toast("导出失败：" + e.message, 4000); }
   loading(false);
@@ -1396,7 +1740,7 @@ async function importBackupFile(file) {
       if (!m || typeof m.title !== "string" || (m.format !== "txt" && m.format !== "epub") || !m.hash || !m.file)
         throw new Error("备份包内容不正确（有书的信息不完整）");
     }
-  } catch(e) { loading(false); toast("导入失败：" + e.message + "，现在的书架没有动", 5000); return; }
+  } catch(e) { loading(false); haptic("warning"); toast("导入失败：" + e.message + "，现在的书架没有动", 5000); return; }
   loading(false);
   const mode = await new Promise(res => {
     const w = showModal(`<h3>导入备份</h3>
@@ -1443,6 +1787,7 @@ async function importBackupFile(file) {
         stagedAvatar = await blobToDataUrl(await zip.file(meta.avatar).async("blob"));
       if (fails.length) {
         loading(false);
+        haptic("warning");
         toast(`覆盖导入已取消：${fails.join("；")}。现在的书架没有动`, 6000);
         return;
       }
@@ -1455,6 +1800,7 @@ async function importBackupFile(file) {
       if (fails.length) {
         for (const book of written) await idbDelete(book.id);
         loading(false);
+        haptic("warning");
         toast(`覆盖导入已取消：${fails.join("；")}。现在的书架没有动`, 6000);
         return;
       }
@@ -1515,6 +1861,7 @@ async function importBackupFile(file) {
   let msg = `导入完成：新增 ${added} 本`;
   if (updated) msg += `，更新 ${updated} 本的进度`;
   if (fails.length) msg += `。失败：${fails.join("；")}`;
+  if (fails.length) haptic("warning"); else if (added || updated) haptic("success");
   toast(msg, fails.length ? 5200 : 3000);
 }
 
@@ -1592,9 +1939,9 @@ function chapterHTML(book, chIdx, withEnd) {
   if (withEnd) {
     const last = chIdx >= book.chapters.length - 1;
     html += `<div class="chapter-end">— 本章完 —</div>`;
-    if (!last) html += `<button class="next-ch-btn" data-next-ch>下一章：${esc(book.chapters[chIdx + 1].title)} ›</button>`;
+    if (!last) html += `<button class="next-ch-btn" data-next-ch>下一章：${esc(book.chapters[chIdx + 1].title)}</button>`;
     else html += `<div class="chapter-end">— 全书完 —</div>`;
-    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1">‹ 上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn primary" data-ch-dir="1">下一章 ›</button></div>`;
+    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1"><span class="ico">${icon("chevron-left")}</span>上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn primary" data-ch-dir="1">下一章<span class="ico">${icon("chevron-right")}</span></button></div>`;
   }
   return html;
 }
@@ -1819,7 +2166,7 @@ function commitTurn(target) {
   R.anchorPara = firstParaOnPage(layer, R.page);
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
-  haptic("tap");
+  haptic("page");
 }
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
 const easeInOutCubic = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -1854,7 +2201,7 @@ function finishTurn(state, commit) {
     st.appendChild(state.nextLayer);
     R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
     bindChapterEndButtons(); updateReaderChrome(); saveProgress();
-    haptic("tap");
+    haptic("page");
   } else {
     st.appendChild(R.layer);
     updateStatusLine();
@@ -2011,7 +2358,7 @@ function startLongPress(g) {
   g.selecting = true; g.selParaEl = hit.paraEl; g.selAnchor = s;
   $("#reader").classList.add("selecting");
   setParaSelection(hit.paraEl, s, e);
-  haptic("selection");
+  haptic("pickup");
   setTimeout(checkSelection, 30);
 }
 function clearSelectionUI() {
@@ -2062,10 +2409,12 @@ function readerPointerMove(e) {
     e.preventDefault();
     const rib = $("#bookmark-ribbon");
     const pull = Math.max(0, dy);
-    const elastic = pull <= 90 ? pull * 1.05 : 94.5 + (pull - 90) * .35;
+    const elastic = pull <= 110 ? pull * 1.12 : 123.2 + (pull - 110) * .38;
     const sway = Math.max(-2.2, Math.min(2.2, dx * .03));
-    // 未加书签：缎带从顶部滑出，带尖大致跟手指；已加书签再拉：整条被拉长一点
-    const y = g.wasMarked ? Math.min(elastic * .45, 54) : -126 + elastic;
+    // 未加书签：长缎带从顶部滑出，带尖大致跟手指，松手弹到全长（约 34% 视口高）；
+    // 已加书签再拉：整条再被拉长一截，松手收回顶部
+    const len = rib.offsetHeight || 260;
+    const y = g.wasMarked ? Math.min(elastic * .5, 74) : -len - 10 + elastic;
     rib.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
     if (dy > 72 && !g.tickDone) { g.tickDone = true; haptic("tick"); }
     else if (dy < 58) g.tickDone = false;
@@ -2190,11 +2539,11 @@ function renderDrawerList() {
     list.innerHTML = items.length ? items.map(bm => `
       <div class="note-item" data-bm="${bm.id}">
         <button class="n-del" data-del-bm="${bm.id}">删除</button>
-        <div class="n-ch">🔖 ${esc(R.book.chapters[bm.chapter]?.title || "")}</div>
+        <div class="n-ch"><span class="ico" style="vertical-align:-3px">${icon("bookmark")}</span> ${esc(R.book.chapters[bm.chapter]?.title || "")}</div>
         <div class="n-quote">${esc(bm.quote || "")}</div>
         ${bm.note ? `<div class="n-note">${esc(bm.note)}</div>` : ""}
       </div>`).join("")
-      : `<div class="drawer-empty">还没有书签<br>阅读时点右上角 🔖 就能加书签</div>`;
+      : `<div class="drawer-empty">还没有书签<br>阅读时下拉页面，或点菜单里的书签按钮就能加</div>`;
     list.querySelectorAll("[data-bm]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-del-bm]")) return;
       const bm = R.book.bookmarks.find(x => x.id === el.dataset.bm);
@@ -2202,7 +2551,7 @@ function renderDrawerList() {
     });
     list.querySelectorAll("[data-del-bm]").forEach(b => b.onclick = async () => {
       R.book.bookmarks = R.book.bookmarks.filter(x => x.id !== b.dataset.delBm);
-      await idbPut(R.book); renderDrawerList(); updateReaderChrome(); toast("书签已删除");
+      await idbPut(R.book); renderDrawerList(); updateReaderChrome(); haptic("danger"); toast("书签已删除");
     });
   } else {
     const items = [...R.book.highlights].sort((a, b) => a.chapter - b.chapter || a.para - b.para || a.start - b.start);
@@ -2212,7 +2561,7 @@ function renderDrawerList() {
         <button class="n-del" data-del-hl="${h.id}">删除</button>
         <div class="n-ch"><span class="hl-dot" style="background:${colors[h.color]}"></span>${esc(R.book.chapters[h.chapter]?.title || "")}</div>
         <div class="n-quote">${esc(h.quote)}</div>
-        ${h.note ? `<div class="n-note">💭 ${esc(h.note)}</div>` : ""}
+        ${h.note ? `<div class="n-note">${esc(h.note)}</div>` : ""}
       </div>`).join("")
       : `<div class="drawer-empty">还没有划线<br>长按选中一段文字，就能划线、写想法</div>`;
     list.querySelectorAll("[data-hl-item]").forEach(el => el.onclick = e => {
@@ -2222,7 +2571,7 @@ function renderDrawerList() {
     });
     list.querySelectorAll("[data-del-hl]").forEach(b => b.onclick = async () => {
       R.book.highlights = R.book.highlights.filter(x => x.id !== b.dataset.delHl);
-      await idbPut(R.book); renderDrawerList(); renderReader(R.anchorPara); toast("划线已删除");
+      await idbPut(R.book); renderDrawerList(); renderReader(R.anchorPara); haptic("danger"); toast("划线已删除");
     });
   }
 }
@@ -2237,9 +2586,9 @@ async function toggleBookmark(quick) {
   const idx = R.book.bookmarks.findIndex(b => b.chapter === R.chapter && b.para === R.anchorPara);
   if (idx >= 0) {
     const [removed] = R.book.bookmarks.splice(idx, 1);
-    await idbPut(R.book); updateReaderChrome(); haptic("bookmark");
+    await idbPut(R.book); updateReaderChrome(); haptic("bookmarkOff");
     toastUndo("书签已取消", async () => {
-      R.book.bookmarks.push(removed); await idbPut(R.book); updateReaderChrome(); toast("书签已恢复 🔖");
+      R.book.bookmarks.push(removed); await idbPut(R.book); updateReaderChrome(); toast("书签已恢复");
     });
     return;
   }
@@ -2254,7 +2603,7 @@ async function toggleBookmark(quick) {
   R.book.bookmarks.push(bm);
   await idbPut(R.book); updateReaderChrome();
   haptic("bookmark");
-  toastUndo("书签已添加 🔖", async () => {
+  toastUndo("书签已添加", async () => {
     R.book.bookmarks = R.book.bookmarks.filter(b => b.id !== bm.id);
     await idbPut(R.book); updateReaderChrome(); toast("书签已取消");
   });
@@ -2271,9 +2620,9 @@ function openHighlightPop(hlId, x, y) {
   const colors = [["yellow", "#ffd43b"], ["green", "#69db7c"], ["blue", "#74c0fc"], ["pink", "#faa2c1"]];
   $("#sel-pop-row").innerHTML =
     colors.map(([c, hex]) => `<button class="hl-color" data-hl-recolor="${c}" style="background:${hex}${c === h.color ? ";outline:2.5px solid #fff;outline-offset:2px" : ""}" title="换颜色"></button>`).join("") +
-    `<button class="pop-btn" id="hl-note">💭 ${h.note ? "改想法" : "写想法"}</button>
-     <button class="pop-btn" id="hl-copy">复制</button>
-     <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)">删除划线</button>`;
+    `<button class="pop-btn" id="hl-note"><span class="ico">${icon("note")}</span>${h.note ? "改想法" : "写想法"}</button>
+     <button class="pop-btn" id="hl-copy"><span class="ico">${icon("copy")}</span>复制</button>
+     <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)"><span class="ico">${icon("trash")}</span>删除划线</button>`;
   const pop = $("#sel-pop");
   pop.classList.remove("hidden");
   pop.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px";
@@ -2289,11 +2638,11 @@ function openHighlightPop(hlId, x, y) {
     hideSelPop();
     const note = await promptModal("写想法", h.quote.slice(0, 120), h.note || "", "写下你的想法…");
     if (note === null) return;
-    h.note = note; await idbPut(R.book); renderReader(R.anchorPara); toast("想法已保存 💭");
+    h.note = note; await idbPut(R.book); renderReader(R.anchorPara); toast("想法已保存");
   };
   $("#hl-delete").onclick = async () => {
     R.book.highlights = R.book.highlights.filter(v => v.id !== h.id);
-    await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara);
+    await idbPut(R.book); hideSelPop(); renderReader(R.anchorPara); haptic("danger");
     toastUndo("划线已删除", async () => {
       R.book.highlights.push(h); await idbPut(R.book); renderReader(R.anchorPara); toast("划线已恢复");
     });
@@ -2332,13 +2681,13 @@ async function addHighlight(color, note) {
   hideSelPop(); pendingSelection = null;
   renderReader(R.anchorPara);
   haptic("highlight");
-  toast(note ? "想法已保存 💭" : "已划线");
+  toast(note ? "想法已保存" : "已划线");
 }
 function buildSelPop() {
   const colors = [["yellow", "#ffd43b"], ["green", "#69db7c"], ["blue", "#74c0fc"], ["pink", "#faa2c1"]];
   $("#sel-pop-row").innerHTML =
     colors.map(([c, hex]) => `<button class="hl-color" data-hl-color="${c}" style="background:${hex}" title="划线"></button>`).join("") +
-    `<button class="pop-btn" id="sel-note">💭 写想法</button><button class="pop-btn" id="sel-copy">复制</button>`;
+    `<button class="pop-btn" id="sel-note"><span class="ico">${icon("note")}</span>写想法</button><button class="pop-btn" id="sel-copy"><span class="ico">${icon("copy")}</span>复制</button>`;
   $$("[data-hl-color]").forEach(b => b.onclick = () => addHighlight(b.dataset.hlColor, ""));
   $("#sel-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(pendingSelection?.quote || ""); toast("已复制"); }
@@ -2575,6 +2924,8 @@ function pushNav(view) {
 function showView(view, fromPop) {
   $("#shelf").classList.toggle("hidden", view !== "shelf");
   $("#mine").classList.toggle("hidden", view !== "mine");
+  const shown = view === "mine" ? $("#mine") : $("#shelf");
+  shown.classList.remove("view-enter"); void shown.offsetWidth; shown.classList.add("view-enter");
   $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
   if (view === "mine") renderMine();
   window.scrollTo(0, 0);
@@ -2668,16 +3019,16 @@ function buildSettingsUI() {
   $$("#theme-row .theme-chip").forEach(c => c.onclick = () => {
     settings.theme = c.dataset.theme;
     if (settings.theme !== "night") settings.prevTheme = settings.theme;
-    saveSettings(); applySettings();
+    saveSettings(); applySettings(); haptic("selection");
   });
   $$("#mode-row .chip").forEach(c => c.onclick = () => {
     if (isDesktop()) return; // 电脑端滚动阅读，翻页方式只在手机生效（设置保留）
-    settings.mode = c.dataset.mode; saveSettings(); syncSettingsUI();
+    settings.mode = c.dataset.mode; saveSettings(); syncSettingsUI(); haptic("selection");
     if (R) renderReader(R.anchorPara);
     toast("翻页方式：" + MODES[settings.mode]);
   });
   $$("#width-row .chip").forEach(c => c.onclick = () => {
-    settings.width = c.dataset.width; saveSettings(); syncSettingsUI();
+    settings.width = c.dataset.width; saveSettings(); syncSettingsUI(); haptic("selection");
     if (R) renderReader(R.anchorPara);
   });
   $$("[data-step]").forEach(b => b.onclick = () => {
@@ -2686,21 +3037,30 @@ function buildSettingsUI() {
     if (key === "fontSize") settings.fontSize = Math.max(14, Math.min(30, settings.fontSize + d));
     if (key === "lineHeight") settings.lineHeight = Math.max(1.4, Math.min(2.6, Math.round((settings.lineHeight + d) * 10) / 10));
     if (key === "margin") settings.margin = Math.max(10, Math.min(64, settings.margin + d));
-    saveSettings(); applySettings();
+    saveSettings(); applySettings(); haptic("light");
     if (R) renderReader(R.anchorPara);
   });
   const hapticsBtn = $("#haptics-toggle");
   if (hapticsBtn) hapticsBtn.onclick = () => {
     settings.haptics = settings.haptics === false ? true : false;
     saveSettings(); syncSettingsUI();
-    if (settings.haptics) haptic("tap");
+    if (settings.haptics) haptic("light");
     toast("震动反馈：" + (settings.haptics ? "开" : "关"));
   };
+  $$("#haptic-level-row .chip").forEach(c => c.onclick = () => {
+    settings.hapticLevel = c.dataset.hapticLevel;
+    if (settings.haptics === false) settings.haptics = true;
+    saveSettings(); syncSettingsUI(); haptic("selection");
+    toast("震动强度：" + c.textContent);
+  });
   const bright = $("#brightness");
   if (bright) {
     bright.value = settings.brightness ?? 100;
+    let lastBrightDetent = Math.round((settings.brightness ?? 100) / 5);
     bright.addEventListener("input", () => {
       settings.brightness = +bright.value; saveSettings(); applyBrightness();
+      const detent = Math.round(settings.brightness / 5);
+      if (detent !== lastBrightDetent) { lastBrightDetent = detent; haptic("selection"); }
     });
   }
   const autoSpeed = $("#auto-speed");
@@ -2713,17 +3073,17 @@ function applyBrightness() {
 function toggleNight() {
   if (settings.theme === "night") settings.theme = settings.prevTheme || "paper";
   else { settings.prevTheme = settings.theme; settings.theme = "night"; }
-  saveSettings(); applySettings();
+  saveSettings(); applySettings(); haptic("light");
 }
 function readerMoreMenu() {
   if (!R) return;
   menuModal(`《${R.book.title}》`, [
-    {icon: "🔍", label: "搜索本书", fn: searchInBook},
-    {icon: "▶️", label: "自动阅读", fn: () => { closePanels(); startAutoRead(); }},
-    {icon: "🔖", label: "书签列表", fn: () => openDrawer("bookmarks")},
-    {icon: "✏️", label: "划线与想法", fn: () => openDrawer("highlights")},
-    {icon: "⛶", label: "全屏阅读", fn: toggleFullscreen},
-    {icon: "ℹ️", label: "本书信息", fn: () => {
+    {icon: "search", label: "搜索本书", fn: searchInBook},
+    {icon: "play", label: "自动阅读", fn: () => { closePanels(); startAutoRead(); }},
+    {icon: "bookmark", label: "书签列表", fn: () => openDrawer("bookmarks")},
+    {icon: "edit", label: "划线与想法", fn: () => openDrawer("highlights")},
+    {icon: "expand", label: "全屏阅读", fn: toggleFullscreen},
+    {icon: "info", label: "本书信息", fn: () => {
       const b = R.book;
       showModal(`<h3>《${esc(b.title)}》</h3><p>作者：${esc(b.author || "佚名")}
 格式：${b.format.toUpperCase()} · 共${b.chapters.length}章 · ${fmtChars(b.totalChars)}
@@ -2744,7 +3104,22 @@ function bindEvents() {
   $("#file-books").addEventListener("change", e => { importBookFiles(e.target.files); e.target.value = ""; });
   $("#file-backup").addEventListener("change", e => { if (e.target.files[0]) importBackupFile(e.target.files[0]); e.target.value = ""; });
   $("#shelf-search").addEventListener("input", renderShelf);
-  $$(".bottom-nav button").forEach(b => b.onclick = () => showView(b.dataset.view));
+  $$(".bottom-nav button").forEach(b => b.onclick = () => {
+    if (!b.classList.contains("on")) haptic("selection");
+    showView(b.dataset.view);
+  });
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(".btn.primary, .next-ch-btn, .ch-end-btn.primary");
+    if (btn && !btn.disabled) haptic("primary");
+  });
+  let scrollRaf = 0;
+  window.addEventListener("scroll", () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      document.body.classList.toggle("scrolled", window.scrollY > 10);
+    });
+  }, {passive: true});
   const mineBtn = $("#btn-mine"); if (mineBtn) mineBtn.onclick = () => showView("mine");
   $("#mine-edit-name").onclick = async () => {
     const v = await promptModal("修改昵称", "昵称", nickname());
@@ -2799,17 +3174,24 @@ function bindEvents() {
   $("#btn-prev-ch").onclick = () => gotoChapter(R.chapter - 1, 0);
   $("#btn-next-ch").onclick = () => gotoChapter(R.chapter + 1, 0);
   const slider = $("#progress-slider");
+  let lastProgressDetent = -1;
   slider.addEventListener("input", () => {
     const pct = slider.value / 10;
     slider.style.setProperty("--p", pct + "%");
     $("#progress-pct").textContent = pct.toFixed(1) + "%";
+    const detent = Math.round(pct / 5);
+    if (lastProgressDetent >= 0 && detent !== lastProgressDetent) haptic("selection");
+    lastProgressDetent = detent;
   });
   slider.addEventListener("change", () => {
     const pos = progressFromPercent(R.book, slider.value / 10);
     gotoChapter(pos.chapter, pos.para);
   });
   $("#scrim").onclick = closePanels;
-  $$("#drawer .tab").forEach(t => t.onclick = () => { drawerTab = t.dataset.tab; openDrawer(drawerTab); });
+  $$("#drawer .tab").forEach(t => t.onclick = () => {
+    if (drawerTab !== t.dataset.tab) haptic("selection");
+    drawerTab = t.dataset.tab; openDrawer(drawerTab);
+  });
 
   const reader = $("#reader");
   reader.addEventListener("wheel", () => { if (R) R.lastInteract = Date.now(); }, {passive: true});
@@ -2858,7 +3240,9 @@ function bindEvents() {
 /* ================= 启动 ================= */
 (async function init() {
   try { history.replaceState({view: "shelf"}, ""); } catch(e) {}
+  hydrateIcons();
   buildSettingsUI();
+  buildAccentPickers();
   buildSelPop();
   bindEvents();
   applySettings();
