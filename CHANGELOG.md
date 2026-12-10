@@ -6,6 +6,21 @@
 
 ---
 
+## v1.9.7 · 2026-12-10 · 青灵
+
+泰英录屏：按住/左右滑书架与「我的」时整页半透明双影重叠，快速连滑出 bug，帧率 60–116 飘。
+
+### 根因与修法
+- 横滑页框是径向渐变半透明底、内层 `.page-inner` 用 transform 平移显示滚动位并常驻 will-change 合成层，页框还带 contain:paint。安卓 WebView 对内层合成层分块光栅化跟不上，旧图块残留成半透明双影（录屏里同一页上下错位叠两层）。
+- 修法：页框与内层一律全不透明实底（浅色 #f4f6f2 / 夜间 #1d1915）；内层取消 transform 平移，改 margin-top 布局偏移、单次绘制；去掉 contain:paint 与 backface-visibility 图块缓存残留源；只剩页框一层 transform 平移，相邻接缝严丝合缝、按住不动画面干净。快速连滑状态机沿用 v1.9.6 单线化清理。入场审计：骨架屏 9 条 shimmer 无限动画在启动渲染时抢帧、整页 opacity 入场强制全屏合成，改骨架静态实底淡出 180ms、view-enter 只走 transform 小位移。
+
+### 验证
+headless Chrome 手机 390×844 真实触摸（`~/workspace/.xs-test/v197.js`）：按住横滑中途两页框+内层底色均为不透明 rgb(244,246,242)、内层 transform 为 none、接缝精确相接（230px）、松手落「我的」；16 次快速连滑打断吸附后页面满宽可见、无残留 swipe 类/内层偏移；零页面报错。截图：screenshots/v197-phone-swipe-hold.png、v197-phone-after-rapid.png。
+
+已知限制：headless≠真机 GPU，双影消除与帧率待泰英真机录屏确认。
+
+---
+
 ## v1.9.6 · 2026-12-10 · 青灵
 
 泰英反馈两件：「已是最新版本」这类提示框太透明、字看不清；快速反复左右滑会出 bug，突然整屏空白没画面。

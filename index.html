@@ -1865,6 +1865,24 @@ body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb
   box-shadow:0 10px 30px rgba(0,0,0,.50),0 2px 8px rgba(0,0,0,.36),
     inset 0 1px 0 rgba(200,232,255,.30)}
 #toast .undo-btn{color:var(--accent-deep);font-weight:800}
+
+/* v1.9.7 横滑重影根治（泰英录屏）：页框+内层全不透明实底，内层不再
+   transform 平移（安卓 WebView 对内层合成层分块光栅残留旧块=半透明
+   双影），改 margin-top 布局偏移单次绘制；去掉 contain:paint 与
+   backface-visibility（图块缓存残留源），只页框一层 transform。 */
+.tab-swipe-page{background:#f4f6f2;contain:none;backface-visibility:visible;box-shadow:none}
+body.night .tab-swipe-page{background:#1d1915}
+.tab-swipe-page>.page-inner{background:#f4f6f2;will-change:auto;backface-visibility:visible}
+body.night .tab-swipe-page>.page-inner{background:#1d1915}
+.tab-swipe-armed>.page-inner{will-change:auto}
+
+/* v1.9.7 入场审计：骨架屏 9 条 shimmer 无限动画在启动渲染书架时抢帧，
+   整页 opacity 入场强制全屏合成。骨架改静态实底、淡出 180ms；
+   view-enter 只走 transform 小位移。 */
+#boot-skeleton{background:#f2f7fc;transition:opacity .18s ease}
+.sk-line::after{animation:none;display:none}
+@keyframes view-in{from{transform:translateY(6px)}to{transform:none}}
+.view-enter{animation:view-in .24s var(--ease)}
 </style>
 
 </head>
@@ -1911,7 +1929,7 @@ body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.9.6 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.9.7 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -1973,12 +1991,12 @@ body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.9.6 · 青灵<br>
+      小说阅读器 v1.9.7 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.6</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.9.7</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -2105,7 +2123,7 @@ body.night #toast{background:var(--glass-sheen),rgba(30,40,54,.97);color:#e8f1fb
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.6 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.9.7 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -2136,7 +2154,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.9.6";
+const APP_VERSION = "1.9.7";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6197,8 +6215,8 @@ function tabSwipeBegin(from, to, meta) {
     fromBaseY: baseY(from), toBaseY: baseY(to), dx: 0, rawDx: 0, raf: 0,
     x0: meta.x0, samples: meta.samples || []};
   // 内层只做纵向滚动位偏移，横向平移交给页框（相邻分页）
-  inners[from].style.transform = `translate3d(0,${tabSwipe.fromBaseY}px,0)`;
-  inners[to].style.transform = `translate3d(0,${tabSwipe.toBaseY}px,0)`;
+  inners[from].style.marginTop = tabSwipe.fromBaseY + "px";
+  inners[to].style.marginTop = tabSwipe.toBaseY + "px";
   tabSwipeApply(0);
 }
 function tabSwipeApply(rawDx) {
@@ -6234,7 +6252,7 @@ function tabSwipeFinish(commit) {
     if (s.raf) cancelAnimationFrame(s.raf);
     [s.inners[s.from], s.inners[s.to], s.fromEl, s.toEl].forEach(el => {
       try { el.getAnimations().forEach(a => { a.onfinish = null; a.oncancel = null; a.cancel(); }); } catch(err) {}
-      el.style.transform = "";
+      el.style.transform = ""; el.style.marginTop = "";
     });
     [s.fromEl, s.toEl].forEach(el => {
       el.classList.remove("tab-swipe-page", "tab-swipe-armed");
@@ -7242,7 +7260,7 @@ function registerServiceWorker() {
   renderStats();
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const sk = document.getElementById("boot-skeleton");
-    if (sk) { sk.classList.add("done"); setTimeout(() => sk.remove(), 380); }
+    if (sk) { sk.classList.add("done"); setTimeout(() => sk.remove(), 220); }
   }));
   loadCustomFont(); // 自定义字体异步加载，不挡书架先出来
   syncFpsMeter();
