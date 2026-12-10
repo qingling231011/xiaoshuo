@@ -138,9 +138,9 @@ body.night mark.hl-blue{background:rgba(116,192,252,.32)} body.night mark.hl-pin
 /* 抽屉 / 面板 */
 .scrim{position:fixed;inset:0;background:rgba(30,20,8,.42);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,380px);background:var(--bar-bg);color:var(--bar-text);z-index:70;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(82vw,348px);background:var(--bar-bg);color:var(--bar-text);z-index:70;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:var(--shadow)}
 .drawer.on{transform:translateX(0)}
-.drawer-head{padding:calc(16px + env(safe-area-inset-top)) 18px 0}
+.drawer-head{padding:calc(14px + env(safe-area-inset-top)) 64px 0 16px}
 .drawer-book{font-weight:800;font-size:17px}
 .drawer-meta{color:var(--shelf-sub);font-size:12.5px;margin-top:3px}
 .tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--bar-line)}
@@ -158,11 +158,11 @@ body.night mark.hl-blue{background:rgba(116,192,252,.32)} body.night mark.hl-pin
 .hl-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .drawer-empty{text-align:center;color:var(--shelf-sub);padding:44px 24px;font-size:14px;line-height:1.8}
 
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bar-bg);color:var(--bar-text);border-radius:22px 22px 0 0;transform:translateY(108%);transition:transform .26s ease;box-shadow:var(--shadow);padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--bar-bg);color:var(--bar-text);border-radius:22px 22px 0 0;transform:translateY(108%);transition:transform .26s ease;box-shadow:var(--shadow);padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:72vh;overflow-y:auto}
 .sheet.on{transform:translateY(0)}
-@media(min-width:700px){.sheet{left:50%;right:auto;width:560px;margin-left:-280px}}
+@media(min-width:700px){.sheet{left:50%;right:auto;width:480px;margin-left:-240px}}
 .sheet-grip{width:42px;height:4.5px;border-radius:99px;background:#d8c9ae;margin:2px auto 14px}
-.set-row{display:flex;align-items:center;gap:12px;padding:11px 0}
+.set-row{display:flex;align-items:center;gap:10px;padding:8px 0}
 .set-label{font-size:14.5px;font-weight:600;min-width:74px}
 .set-ctrl{flex:1;display:flex;align-items:center;gap:10px}
 .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--bar-line);border-radius:999px;overflow:hidden}
@@ -182,14 +182,18 @@ body.night .stepper button{background:#2a2622}
 #sel-pop{position:fixed;z-index:90;background:#2b2118;color:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 12px;transform:translate(-50%,-100%)}
 #sel-pop .row{display:flex;align-items:center;gap:9px}
 .hl-color{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.65)}
+#sel-pop .pop-close{width:40px;height:40px;min-width:40px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+#sel-pop .pop-close .ico svg{width:17px;height:17px}
+.img-zoom-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.img-zoom-close .ico svg{width:20px;height:20px}
 #sel-pop .pop-btn{font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.14);color:#fff}
-.modal-wrap{position:fixed;inset:0;z-index:100;background:rgba(30,20,8,.45);display:flex;align-items:center;justify-content:center;padding:22px}
-.modal{background:var(--bar-bg);color:var(--bar-text);border-radius:20px;width:100%;max-width:420px;padding:22px;box-shadow:var(--shadow);max-height:86vh;overflow-y:auto}
+.modal-wrap{position:fixed;inset:0;z-index:100;background:rgba(30,20,8,.45);display:flex;align-items:center;justify-content:center;padding:26px}
+.modal{background:var(--bar-bg);color:var(--bar-text);border-radius:24px;width:100%;max-width:372px;padding:18px 18px 16px;box-shadow:var(--shadow);max-height:78vh;overflow-y:auto}
 /* 弹窗/抽屉/设置面板滚动不穿透到背景页（泰英反馈：菜单拉到底背景跟着动） */
 .modal-wrap,.modal,.drawer,.drawer-list,.sheet,.scrim,.img-zoom-wrap,#loading{overscroll-behavior:contain}
 .modal,.drawer-list,.sheet{-webkit-overflow-scrolling:touch}
 body.overlay-lock{overflow:hidden}
-.modal h3{margin:0 0 10px;font-size:17px}
+.modal h3{margin:2px 52px 10px 0;font-size:16.5px}
 .modal p{font-size:14.5px;line-height:1.75;color:#5c4a36;margin:0 0 14px;white-space:pre-line}
 body.night .modal p{color:#cbbfa9}
 .modal input[type=text],.modal textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bar-line);border-radius:12px;font-size:15px;background:transparent;color:inherit;outline:none;margin-bottom:14px}
@@ -374,7 +378,7 @@ body.night{
 @media(max-width:899px){.shelf-body{padding-bottom:104px}#mine{padding-bottom:104px}.shelf-foot{padding-bottom:118px}}
 /* 抽屉 / 设置 / 弹窗 */
 .drawer{top:10px;bottom:10px;left:10px;border-radius:28px}
-.sheet{left:8px;right:8px;bottom:8px;border-radius:30px;transform:translateY(115%)}
+.sheet{left:14px;right:14px;bottom:12px;border-radius:30px;transform:translateY(115%)}
 .sheet.on{transform:translateY(0)}
 @media(min-width:700px){.sheet{left:50%;right:auto;width:560px;margin-left:-280px;bottom:18px}}
 .modal{border-radius:28px}
@@ -424,7 +428,7 @@ mark.hl{cursor:pointer}
   background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:15px;font-weight:700;
   -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .mine-back:active{transform:scale(.95)}
-.panel-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:50%;font-size:16px;z-index:5;
+.panel-close{position:absolute;top:10px;right:12px;width:44px;height:44px;min-width:44px;min-height:44px;box-shadow:0 4px 14px rgba(30,50,90,.18),inset 0 1px 0 rgba(255,255,255,.7);border-radius:50%;font-size:16px;z-index:5;
   background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--bar-text);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .drawer{position:fixed}
@@ -616,7 +620,7 @@ body.night .side-tools button{background:rgba(255,255,255,.07);border-color:rgba
 .dim-ico svg{width:15px;height:15px;opacity:.55}
 .bright-ico svg{width:21px;height:21px;opacity:.8}
 .panel-close{display:flex;align-items:center;justify-content:center}
-.panel-close .ico svg{width:16px;height:16px}
+.panel-close .ico svg{width:19px;height:19px}
 .cal-nav button{display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.10);color:var(--accent-deep)}
 /* 主题色选择 */
 .accent-picker{display:flex;gap:14px;flex-wrap:wrap}
@@ -1067,7 +1071,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.8.2 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.3 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -1117,12 +1121,12 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.8.2 · 青灵<br>
+      小说阅读器 v1.8.3 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.2</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.3</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
       <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
@@ -1248,7 +1252,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.2 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1278,7 +1282,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.8.2";
+const APP_VERSION = "1.8.3";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2028,10 +2032,10 @@ function openGroupManager() {
       const w2 = showModal(`<h3>分组「${esc(g)}」</h3><p>改名会把组里的书一起改；删除分组只取消归类，书不会被删。</p>
         <div class="modal-btns"><button class="btn" data-x="cancel">取消</button>
         <button class="btn" data-x="del" style="color:#c92a2a">删除分组</button>
-        <button class="btn primary" data-x="rename">改名</button></div>`);
-      w2.querySelector('[data-x="cancel"]').onclick = () => { closeModal(); res(null); };
-      w2.querySelector('[data-x="del"]').onclick = () => { closeModal(); res("del"); };
-      w2.querySelector('[data-x="rename"]').onclick = () => { closeModal(); res("rename"); };
+        <button class="btn primary" data-x="rename">改名</button></div>`, () => res(null));
+      w2.querySelector('[data-x="cancel"]').onclick = () => closeModal();
+      w2.querySelector('[data-x="del"]').onclick = () => { _modalCancel = null; closeModal(); res("del"); };
+      w2.querySelector('[data-x="rename"]').onclick = () => { _modalCancel = null; closeModal(); res("rename"); };
     });
     if (act === "rename") {
       const v = await promptModal("分组改名", "新名字", g);
@@ -2126,18 +2130,18 @@ function renderShelf() {
     if (inTrash) return;
     card.addEventListener("click", e => {
       if (e.target.closest("[data-menu]")) return;
-      openBook(card.dataset.id);
+      haptic("primary"); openBook(card.dataset.id);
     });
     card.addEventListener("keydown", e => {
       if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-menu]")) { e.preventDefault(); openBook(card.dataset.id); }
     });
-    card.addEventListener("contextmenu", e => { e.preventDefault(); bookMenu(card.dataset.id); });
+    card.addEventListener("contextmenu", e => { e.preventDefault(); haptic("pickup"); bookMenu(card.dataset.id); });
     let pressTimer = null;
-    card.addEventListener("touchstart", () => { pressTimer = setTimeout(() => bookMenu(card.dataset.id), 550); }, {passive: true});
+    card.addEventListener("touchstart", () => { pressTimer = setTimeout(() => { haptic("pickup"); bookMenu(card.dataset.id); }, 550); }, {passive: true});
     card.addEventListener("touchend", () => clearTimeout(pressTimer));
     card.addEventListener("touchmove", () => clearTimeout(pressTimer));
   });
-  $$("[data-menu]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); bookMenu(btn.dataset.menu); }));
+  $$("[data-menu]").forEach(btn => btn.addEventListener("click", e => { e.stopPropagation(); haptic("light"); bookMenu(btn.dataset.menu); }));
   $$("[data-restore]").forEach(btn => btn.onclick = async () => {
     const b = bookById(btn.dataset.restore);
     if (b && await restoreFromTrash(b)) { haptic("success"); toast(`《${b.title}》已恢复到书架`); }
@@ -2206,7 +2210,9 @@ document.addEventListener("wheel", e => {
   if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) e.preventDefault();
 }, {passive: false});
 let _modalReturnFocus = null;
-function showModal(html) {
+let _modalCancel = null; // 点外部/×/Esc/返回 = 取消，Promise 必须有着落（破坏性确认点外部绝不执行）
+function showModal(html, onCancel) {
+  _modalCancel = onCancel || null;
   pulseAnimating(480);
   pushOverlayGuard();
   _modalReturnFocus = document.activeElement;
@@ -2235,7 +2241,11 @@ function showModal(html) {
   return wrap;
 }
 function closeModal() {
+  const cancel = _modalCancel; _modalCancel = null;
+  const had = !!$("#modal-root").innerHTML;
   $("#modal-root").innerHTML = "";
+  if (had) haptic("light");
+  if (cancel) cancel();
   syncOverlayLock();
   if (_modalReturnFocus && document.contains(_modalReturnFocus)) _modalReturnFocus.focus?.();
   _modalReturnFocus = null;
@@ -2244,9 +2254,9 @@ function confirmModal(title, text, okText = "确定", danger = false) {
   return new Promise(res => {
     const w = showModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p>
       <div class="modal-btns"><button class="btn" data-x="no">取消</button>
-      <button class="btn ${danger ? "" : "primary"}" data-x="yes" ${danger ? 'style="background:#c92a2a;color:#fff;border:none"' : ""}>${esc(okText)}</button></div>`);
-    w.querySelector('[data-x="no"]').onclick = () => { closeModal(); res(false); };
-    w.querySelector('[data-x="yes"]').onclick = () => { closeModal(); res(true); };
+      <button class="btn ${danger ? "" : "primary"}" data-x="yes" ${danger ? 'style="background:#c92a2a;color:#fff;border:none"' : ""}>${esc(okText)}</button></div>`, () => res(false));
+    w.querySelector('[data-x="no"]').onclick = () => closeModal();
+    w.querySelector('[data-x="yes"]').onclick = () => { _modalCancel = null; haptic(danger ? "danger" : "primary"); closeModal(); res(true); };
   });
 }
 function promptModal(title, label, value = "", placeholder = "", maxLength = 0) {
@@ -2254,18 +2264,19 @@ function promptModal(title, label, value = "", placeholder = "", maxLength = 0) 
     const w = showModal(`<h3>${esc(title)}</h3><p>${esc(label)}</p>
       <input type="text" id="pm-input" value="${esc(value)}" placeholder="${esc(placeholder)}"${maxLength ? ` maxlength="${maxLength}"` : ""}>
       <div class="modal-btns"><button class="btn" data-x="no">取消</button>
-      <button class="btn primary" data-x="yes">保存</button></div>`);
+      <button class="btn primary" data-x="yes">保存</button></div>`, () => res(null));
     const input = w.querySelector("#pm-input"); input.focus(); input.select();
-    w.querySelector('[data-x="no"]').onclick = () => { closeModal(); res(null); };
-    w.querySelector('[data-x="yes"]').onclick = () => { const v = input.value.trim(); closeModal(); res(v); };
+    w.querySelector('[data-x="no"]').onclick = () => closeModal();
+    w.querySelector('[data-x="yes"]').onclick = () => { const v = input.value.trim(); _modalCancel = null; haptic("primary"); closeModal(); res(v); };
     input.addEventListener("keydown", e => { if (e.key === "Enter") w.querySelector('[data-x="yes"]').click(); });
   });
 }
 function menuModal(title, items) { // items: [{icon,label,danger,fn}]
+  haptic("light");
   const w = showModal(`<h3>${esc(title)}</h3><div class="menu-list">
     ${items.map((it, i) => `<button data-i="${i}" class="${it.danger ? "danger" : ""}"><span class="menu-ico ico">${icon(it.icon || "book")}</span>${esc(it.label)}</button>`).join("")}
     </div>`);
-  w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { closeModal(); items[+b.dataset.i].fn(); });
+  w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { haptic(items[+b.dataset.i].danger ? "danger" : "selection"); closeModal(); items[+b.dataset.i].fn(); });
 }
 /* 删书 = 删干净：IndexedDB 整条记录（原文件/章节/进度/书签/划线）+
    阅读日历里按书名记的条目（保留每日/累计总时长，统计不回退）+
@@ -3127,10 +3138,10 @@ async function importBackupFile(file) {
       <p>备份包里有 ${meta.books.length} 本书。\n合并：保留现在的书架，补上没有的书；同一本书进度取最近读的那份，书签划线合并，删过的书和划线不会复活。\n覆盖：先把备份全部解析好，确认没问题才换掉现在的书架；解析失败现在的书架不会动。</p>
       <div class="modal-btns"><button class="btn" data-x="cancel">取消</button>
       <button class="btn" data-x="overwrite">覆盖</button>
-      <button class="btn primary" data-x="merge">合并导入</button></div>`);
-    w.querySelector('[data-x="cancel"]').onclick = () => { closeModal(); res(null); };
-    w.querySelector('[data-x="overwrite"]').onclick = () => { closeModal(); res("overwrite"); };
-    w.querySelector('[data-x="merge"]').onclick = () => { closeModal(); res("merge"); };
+      <button class="btn primary" data-x="merge">合并导入</button></div>`, () => res(null));
+    w.querySelector('[data-x="cancel"]').onclick = () => closeModal();
+    w.querySelector('[data-x="overwrite"]').onclick = () => { _modalCancel = null; haptic("primary"); closeModal(); res("overwrite"); };
+    w.querySelector('[data-x="merge"]').onclick = () => { _modalCancel = null; haptic("primary"); closeModal(); res("merge"); };
   });
   if (!mode) return;
   loading(true, "正在导入备份…"); await tick();
@@ -4118,7 +4129,7 @@ function readerPointerCancel() {
 /* ================= 目录 / 书签 / 划线抽屉 ================= */
 let drawerTab = "toc";
 function openDrawer(tab) {
-  pulseAnimating(520);
+  pulseAnimating(520); haptic("light");
   drawerTab = tab || drawerTab;
   $("#drawer-book").textContent = R.book.title;
   $("#drawer-meta").textContent = `${R.book.author ? R.book.author + " · " : ""}共${R.book.chapters.length}章 · ${fmtChars(R.book.totalChars)} · 已读${percentAt(R.book, R.chapter, R.anchorPara).toFixed(1)}% · 阅读${fmtDuration(R.book.readSeconds || 0)}`;
@@ -4164,7 +4175,7 @@ function renderTocWindow() {
       <span class="toc-words">${fmtChars(chapterWordCount(R.book, i))}</span>
       <span class="toc-read">${i === R.chapter ? "●" : read ? "✓" : ""}</span></button>`;
   }).join("") || `<div class="drawer-empty">目录里没找到「${esc(tocQuery)}」</div>`;
-  spacer.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { closePanels(); gotoChapter(+b.dataset.ch, 0); });
+  spacer.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { haptic("selection"); closePanels(); gotoChapter(+b.dataset.ch, 0); });
 }
 function renderDrawerList() {
   const list = $("#drawer-list");
@@ -4189,7 +4200,7 @@ function renderDrawerList() {
     list.querySelectorAll("[data-bm]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-del-bm]")) return;
       const bm = R.book.bookmarks.find(x => x.id === el.dataset.bm);
-      closePanels(); gotoChapter(bm.chapter, bm.para);
+      haptic("selection"); closePanels(); gotoChapter(bm.chapter, bm.para);
     });
     list.querySelectorAll("[data-del-bm]").forEach(b => b.onclick = async () => {
       recordDeletedNote(R.book, b.dataset.delBm);
@@ -4210,7 +4221,7 @@ function renderDrawerList() {
     list.querySelectorAll("[data-hl-item]").forEach(el => el.onclick = e => {
       if (e.target.closest("[data-del-hl]")) return;
       const h = R.book.highlights.find(x => x.id === el.dataset.hlItem);
-      closePanels(); gotoChapter(h.chapter, h.para);
+      haptic("selection"); closePanels(); gotoChapter(h.chapter, h.para);
     });
     list.querySelectorAll("[data-del-hl]").forEach(b => b.onclick = async () => {
       recordDeletedNote(R.book, b.dataset.delHl);
@@ -4220,13 +4231,14 @@ function renderDrawerList() {
   }
 }
 function openSettings() {
-  pulseAnimating(520);
+  pulseAnimating(520); haptic("light");
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
   syncSettingsUI(); syncOverlayLock();
 }
 function closePanels() {
   pulseAnimating(480);
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on")) haptic("light");
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
@@ -4277,7 +4289,7 @@ function openHighlightPop(hlId, x, y) {
     colors.map(([c, hex]) => `<button class="hl-color" data-hl-recolor="${c}" style="background:${hex}${c === h.color ? ";outline:2.5px solid #fff;outline-offset:2px" : ""}" title="换颜色"></button>`).join("") +
     `<button class="pop-btn" id="hl-note"><span class="ico">${icon("note")}</span>${h.note ? "改想法" : "写想法"}</button>
      <button class="pop-btn" id="hl-copy"><span class="ico">${icon("copy")}</span>复制</button>
-     <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)"><span class="ico">${icon("trash")}</span>删除划线</button>`;
+     <button class="pop-btn" id="hl-delete" style="background:rgba(224,49,49,.55)"><span class="ico">${icon("trash")}</span>删除划线</button><button class="pop-close" id="pop-close" aria-label="关闭"><span class="ico">${icon("x")}</span></button>`;
   const pop = $("#sel-pop");
   pop.classList.remove("hidden");
   pop.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px";
@@ -4359,7 +4371,7 @@ function buildSelPop() {
   const colors = [["yellow", "#ffd43b"], ["green", "#69db7c"], ["blue", "#74c0fc"], ["pink", "#faa2c1"]];
   $("#sel-pop-row").innerHTML =
     colors.map(([c, hex]) => `<button class="hl-color" data-hl-color="${c}" style="background:${hex}" title="划线"></button>`).join("") +
-    `<button class="pop-btn" id="sel-note"><span class="ico">${icon("note")}</span>写想法</button><button class="pop-btn" id="sel-copy"><span class="ico">${icon("copy")}</span>复制</button>`;
+    `<button class="pop-btn" id="sel-note"><span class="ico">${icon("note")}</span>写想法</button><button class="pop-btn" id="sel-copy"><span class="ico">${icon("copy")}</span>复制</button><button class="pop-close" id="pop-close" aria-label="关闭"><span class="ico">${icon("x")}</span></button>`;
   $$("[data-hl-color]").forEach(b => b.onclick = () => addHighlight(b.dataset.hlColor, ""));
   $("#sel-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(pendingSelection?.quote || ""); toast("已复制"); }
@@ -4420,7 +4432,7 @@ async function searchInBook() {
       <span style="font-size:14px;line-height:1.6">${r.inTitle ? "" : "…"}${markKw(r.snippet)}${r.inTitle ? "" : "…"}</span></button>`).join("")}</div>`);
   w.querySelectorAll("[data-r]").forEach(btn => btn.onclick = () => {
     const r = results[+btn.dataset.r];
-    closeModal();
+    haptic("selection"); closeModal();
     gotoChapter(r.chapter, Math.max(0, r.para));
     highlightSearchHit(kw, r.para);
   });
@@ -4892,9 +4904,9 @@ async function toggleFullscreen() {
   syncFullscreenLabels();
 }
 function bindEvents() {
-  $("#btn-import-book").onclick = () => $("#file-books").click();
-  $("#btn-import-backup").onclick = () => $("#file-backup").click();
-  $("#btn-export").onclick = () => exportBackup();
+  $("#btn-import-book").onclick = () => { haptic("light"); $("#file-books").click(); };
+  $("#btn-import-backup").onclick = () => { haptic("light"); $("#file-backup").click(); };
+  $("#btn-export").onclick = () => { haptic("light"); exportBackup(); };
   $("#file-books").addEventListener("change", e => { importBookFiles(e.target.files); e.target.value = ""; });
   $("#file-backup").addEventListener("change", e => { if (e.target.files[0]) importBackupFile(e.target.files[0]); e.target.value = ""; });
   let searchTimer = 0;
@@ -5011,7 +5023,7 @@ function bindEvents() {
     if (v) { if (lsSet("xs-nickname", v, "昵称")) renderMine(); }
   };
   $("#mine-import-book").onclick = () => $("#file-books").click();
-  $("#mine-export").onclick = () => exportBackup();
+  $("#mine-export").onclick = () => { haptic("light"); exportBackup(); };
   $("#mine-import-backup").onclick = () => $("#file-backup").click();
   const mineNotes = $("#mine-export-notes");
   if (mineNotes) mineNotes.onclick = () => exportNotes(activeBooks());
@@ -5033,17 +5045,17 @@ function bindEvents() {
     deferredInstallPrompt = null;
     updateInstallInfo();
   };
-  $("#cal-prev").onclick = () => renderCalendar(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1);
-  $("#cal-next").onclick = () => renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1);
+  $("#cal-prev").onclick = () => { haptic("selection"); renderCalendar(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1); };
+  $("#cal-next").onclick = () => { haptic("selection"); renderCalendar(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1); };
 
-  $("#btn-back").onclick = () => closeReader(false);
-  $("#btn-reader-back").onclick = () => closeReader(false);
+  $("#btn-back").onclick = () => { haptic("light"); closeReader(false); };
+  $("#btn-reader-back").onclick = () => { haptic("light"); closeReader(false); };
   $("#mine-back").onclick = goBack;
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
   $("#btn-bookmark").onclick = () => toggleBookmark(false);
-  $("#btn-more").onclick = readerMoreMenu;
-  const more2 = $("#btn-more2"); if (more2) more2.onclick = readerMoreMenu;
+  $("#btn-more").onclick = () => { haptic("light"); readerMoreMenu(); };
+  const more2 = $("#btn-more2"); if (more2) more2.onclick = () => { haptic("light"); readerMoreMenu(); };
   const autoBtn = $("#btn-auto-read");
   if (autoBtn) autoBtn.onclick = () => { closePanels(); if (!R) { toast("先打开一本书再自动阅读"); return; } startAutoRead(); };
   $("#mine-avatar").onclick = () => $("#file-avatar").click();
@@ -5087,8 +5099,8 @@ function bindEvents() {
     "side-settings": () => $("#btn-settings").click(), "side-night": toggleNight,
     "side-search": searchInBook, "side-full": toggleFullscreen };
   Object.entries(side).forEach(([id, fn]) => { const el = document.getElementById(id); if (el) el.onclick = fn; });
-  $("#btn-prev-ch").onclick = () => gotoChapter(R.chapter - 1, 0);
-  $("#btn-next-ch").onclick = () => gotoChapter(R.chapter + 1, 0);
+  $("#btn-prev-ch").onclick = () => { haptic("selection"); gotoChapter(R.chapter - 1, 0); };
+  $("#btn-next-ch").onclick = () => { haptic("selection"); gotoChapter(R.chapter + 1, 0); };
   const slider = $("#progress-slider");
   let lastProgressDetent = -1;
   slider.addEventListener("input", () => {
@@ -5104,6 +5116,13 @@ function bindEvents() {
     gotoChapter(pos.chapter, pos.para);
   });
   $("#scrim").onclick = closePanels;
+  document.addEventListener("pointerdown", e => {
+    const pop = $("#sel-pop");
+    if (!pop.classList.contains("hidden") && !e.target.closest("#sel-pop")) hideSelPop();
+  }, true);
+  $("#sel-pop").addEventListener("click", e => {
+    if (e.target.closest("#pop-close")) { haptic("light"); hideSelPop(); window.getSelection()?.removeAllRanges(); }
+  });
   $$("#drawer .tab").forEach(t => t.onclick = () => {
     if (drawerTab !== t.dataset.tab) haptic("selection");
     drawerTab = t.dataset.tab; openDrawer(drawerTab);
@@ -5124,8 +5143,8 @@ function bindEvents() {
       e.stopPropagation();
       const wrap = document.createElement("div");
       wrap.className = "img-zoom-wrap";
-      wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}" decoding="async">`;
-      wrap.onclick = () => { wrap.remove(); syncOverlayLock(); };
+      wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}" decoding="async"><button class="img-zoom-close" aria-label="关闭"><span class="ico">${icon("x")}</span></button>`;
+      wrap.onclick = () => { haptic("light"); wrap.remove(); syncOverlayLock(); };
       document.body.appendChild(wrap);
       syncOverlayLock();
       haptic("light");
