@@ -30,6 +30,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.widget.TextView;
+import android.os.Handler;
+import android.os.Looper;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -60,17 +65,122 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private boolean fallbackShown = false;
 
+    // ---- crash log + breadcrumbs (vivo crash-on-launch diagnosis) ----
+    private void crumb(String stage) {
+        try {
+            File f = new File(getFilesDir(), "breadcrumbs.log");
+            try (FileOutputStream out = new FileOutputStream(f, true)) {
+                out.write((System.currentTimeMillis() + " " + stage + "\n").getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void writeCrashLog(String text) {
+        try {
+            File f = new File(getFilesDir(), "last-crash.log");
+            try (FileOutputStream out = new FileOutputStream(f)) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) { }
+        // Also drop a copy in Downloads so the user can send it without a cable.
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, "xiaoshuo-crash.log");
+                v.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri != null) {
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        out.write(text.getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+            } else {
+                File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (dir != null) {
+                    try (FileOutputStream out = new FileOutputStream(new File(dir, "xiaoshuo-crash.log"))) {
+                        out.write(text.getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void installCrashHandler() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, err) -> {
+            try {
+                StringWriter sw = new StringWriter();
+                err.printStackTrace(new PrintWriter(sw));
+                String crumbs = "";
+                try {
+                    File f = new File(getFilesDir(), "breadcrumbs.log");
+                    if (f.exists()) crumbs = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                } catch (Throwable ignored) { }
+                writeCrashLog("小说阅读器崩溃日志\n设备: " + Build.MANUFACTURER + " " + Build.MODEL
+                        + "\nAndroid: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
+                        + "\nWebView: " + safeWebViewVersion()
+                        + "\n--- 启动阶段 ---\n" + crumbs
+                        + "\n--- 异常 ---\n" + sw);
+            } catch (Throwable ignored) { }
+            if (prev != null) prev.uncaughtException(thread, err);
+        });
+    }
+
+    private String safeWebViewVersion() {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                android.content.pm.PackageInfo pi = WebView.getCurrentWebViewPackage();
+                if (pi != null) return pi.packageName + " " + pi.versionName;
+            }
+        } catch (Throwable ignored) { }
+        return "unknown";
+    }
+
+    private void showPreviousCrashIfAny() {
+        try {
+            File f = new File(getFilesDir(), "last-crash.log");
+            if (!f.exists()) return;
+            String text = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            f.delete();
+            String summary = text.length() > 900 ? text.substring(0, 900) : text;
+            new AlertDialog.Builder(this)
+                    .setTitle("上次打开崩溃了")
+                    .setMessage("崩溃日志已存到下载文件夹 xiaoshuo-crash.log，发给青灵就能定位。\n\n" + summary)
+                    .setPositiveButton("知道了", null)
+                    .show();
+        } catch (Throwable ignored) { }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        applyImmersive();
+        installCrashHandler();
+        crumb("onCreate start");
+        try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) { }
+        try { applyImmersive(); crumb("immersive ok"); }
+        catch (Throwable e) { crumb("immersive failed: " + e); }
 
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0a84ff"));
+        try {
+            webView = new WebView(this);
+            crumb("webview created");
+        } catch (Throwable e) {
+            crumb("webview failed: " + e);
+            TextView tv = new TextView(this);
+            tv.setText("小说阅读器\n\n这台手机的 WebView 组件打不开，所以应用启动失败。\n错误：" + e
+                    + "\n\n请到应用商店更新「Android System WebView」或系统浏览器后重试。");
+            tv.setTextSize(17);
+            tv.setPadding(56, 120, 56, 56);
+            setContentView(tv);
+            return;
+        }
+        try { webView.setBackgroundColor(Color.parseColor("#0a84ff")); } catch (Throwable ignored) { }
         setContentView(webView);
+        crumb("content view set");
 
-        WebSettings s = webView.getSettings();
+        WebSettings s;
+        try { s = webView.getSettings(); } catch (Throwable e) { crumb("settings failed: " + e); s = null; }
+        if (s != null) {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
@@ -78,8 +188,10 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.0");
-        WebView.setWebContentsDebuggingEnabled(false);
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.1");
+        }
+        try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
+        crumb("settings ok");
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebChromeClient(new WebChromeClient() {
@@ -148,15 +260,25 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl(HOME_URL);
+        try {
+            if (savedInstanceState != null) {
+                webView.restoreState(savedInstanceState);
+            } else {
+                webView.loadUrl(HOME_URL);
+            }
+            crumb("loadUrl ok");
+        } catch (Throwable e) {
+            crumb("loadUrl failed: " + e);
+            try { webView.loadUrl(HOME_URL); } catch (Throwable ignored) { }
         }
-        maybeCheckUpdate(false);
+        showPreviousCrashIfAny();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try { maybeCheckUpdate(false); } catch (Throwable ignored) { }
+        }, 6000);
     }
 
     private void applyImmersive() {
+        try {
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
@@ -174,6 +296,7 @@ public class MainActivity extends Activity {
                             | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
+        } catch (Throwable ignored) { }
     }
 
     @Override
@@ -239,7 +362,7 @@ public class MainActivity extends Activity {
         public void toast(String msg) { MainActivity.this.toast(msg); }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.0"; }
+        public String appVersion() { return "1.0.1"; }
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
@@ -290,7 +413,7 @@ public class MainActivity extends Activity {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.0");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.1");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
                 if (conn.getResponseCode() != 200) {
@@ -321,7 +444,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 }
-                if (apkUrl != null && compareVersions(remote, "1.0.0") > 0) {
+                if (apkUrl != null && compareVersions(remote, "1.0.1") > 0) {
                     final String url = apkUrl;
                     runOnUiThread(() -> new AlertDialog.Builder(this)
                             .setTitle("发现新版应用 v" + remote)
@@ -361,7 +484,7 @@ public class MainActivity extends Activity {
                 if (!dir.exists()) dir.mkdirs();
                 File apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.0");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.1");
                 conn.setInstanceFollowRedirects(true);
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {
