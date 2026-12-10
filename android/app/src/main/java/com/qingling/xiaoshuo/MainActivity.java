@@ -175,7 +175,14 @@ public class MainActivity extends Activity {
             return;
         }
         try { webView.setBackgroundColor(Color.parseColor("#0a84ff")); } catch (Throwable ignored) { }
+        try {
+            webView.setFitsSystemWindows(false);
+            webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        } catch (Throwable ignored) { }
         setContentView(webView);
+        applyImmersive();
         crumb("content view set");
 
         WebSettings s;
@@ -188,7 +195,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.2");
+        s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/1.0.3");
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
@@ -280,12 +287,34 @@ public class MainActivity extends Activity {
     private void applyImmersive() {
         try {
         Window w = getWindow();
+        // Edge-to-edge into the punch-hole cutout area (Android 15/16 black-bar fix):
+        // without shortEdges the system letterboxes content below the cutout.
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
+            }
+        } catch (Throwable ignored) { }
+        try {
+            w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            w.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                    | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+            w.setStatusBarColor(Color.TRANSPARENT);
+            w.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 29) {
+                w.setStatusBarContrastEnforced(false);
+                w.setNavigationBarContrastEnforced(false);
+            }
+        } catch (Throwable ignored) { }
+        try { w.getDecorView().setFitsSystemWindows(false); } catch (Throwable ignored) { }
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
             WindowInsetsController c = w.getInsetsController();
             if (c != null) {
-                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
                 c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
             }
         } else {
             w.getDecorView().setSystemUiVisibility(
@@ -297,6 +326,13 @@ public class MainActivity extends Activity {
                             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
         } catch (Throwable ignored) { }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyImmersive();
+        try { getWindow().getDecorView().post(this::applyImmersive); } catch (Throwable ignored) { }
     }
 
     @Override
@@ -362,7 +398,7 @@ public class MainActivity extends Activity {
         public void toast(String msg) { MainActivity.this.toast(msg); }
 
         @JavascriptInterface
-        public String appVersion() { return "1.0.2"; }
+        public String appVersion() { return "1.0.3"; }
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
@@ -413,7 +449,7 @@ public class MainActivity extends Activity {
             try {
                 HttpURLConnection conn = (HttpURLConnection) new URL(RELEASE_API).openConnection();
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.2");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.3");
                 conn.setConnectTimeout(10000);
                 conn.setReadTimeout(10000);
                 if (conn.getResponseCode() != 200) {
@@ -444,7 +480,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 }
-                if (apkUrl != null && compareVersions(remote, "1.0.2") > 0) {
+                if (apkUrl != null && compareVersions(remote, "1.0.3") > 0) {
                     final String url = apkUrl;
                     runOnUiThread(() -> new AlertDialog.Builder(this)
                             .setTitle("发现新版应用 v" + remote)
@@ -484,7 +520,7 @@ public class MainActivity extends Activity {
                 if (!dir.exists()) dir.mkdirs();
                 File apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.2");
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/1.0.3");
                 conn.setInstanceFollowRedirects(true);
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {
