@@ -880,6 +880,48 @@ body.night{background:#1f1b16}
 body.night::before{background:
     radial-gradient(110% 46% at 88% -6%,rgba(var(--accent-rgb),.24),transparent 62%),
     linear-gradient(180deg,#1c222c 0%,#211d18 55%,#1f1b16 100%)}
+
+/* ================= v1.8.0 冲 120 帧 + 自定义字体 =================
+   120 帧每帧预算 8.3ms：动画期间把大控件玻璃模糊 16→6px（背景同步加实补偿，
+   观感几乎不变），动画结束恢复；翻页/手势只走 transform/opacity 合成层；
+   书卡 contain 隔离布局样式，滚动不互相牵连。设备/浏览器锁 60 时自动按 60 跑，
+   不做人为限帧（全部 rAF 驱动，刷新率多高就跟多高）。 */
+body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animating .drawer,
+body.animating .modal,body.animating .bottom-nav,body.animating .side-tools,
+body.animating .continue-banner,body.animating .stat-card,body.animating .mine-card,
+body.animating #toast,body.animating .shelf-head,body.animating #update-banner{
+  -webkit-backdrop-filter:blur(6px) saturate(135%);backdrop-filter:blur(6px) saturate(135%)}
+.book-card{contain:layout style}
+#read-stage.turning .page-layer{will-change:transform}
+.page-layer{transform:translateZ(0)}
+#bookmark-ribbon{will-change:transform}
+#fps-meter{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:300;
+  background:rgba(20,28,40,.82);color:#7CFC9A;font:600 13px/1.5 ui-monospace,Menlo,monospace;
+  padding:5px 12px;border-radius:999px;pointer-events:none;letter-spacing:.02em}
+#fps-meter.warn{color:#ffd166}#fps-meter.bad{color:#ff8fa3}
+.font-custom-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.font-custom-row .fname{font-size:13px;color:var(--shelf-sub);flex-basis:100%;line-height:1.6}
+body.custom-ui-font{font-family:var(--ui-font)}
+body.custom-ui-font button,body.custom-ui-font input,body.custom-ui-font select{font-family:inherit}
+/* 悬停封面被切一刀修复：content-visibility 带 paint containment 会裁掉上浮的
+   封面顶部和阴影。给卡片留内边距安全区、负外边距抵消，布局零位移，
+   上浮 5px + 阴影完整落在安全区内（含顶栏下第一行）。 */
+.book-card{padding:14px 8px 4px;margin:-14px -8px -4px}
+.book-grid{overflow:visible}
+.shelf-body{overflow:visible}
+@media(hover:hover) and (min-width:900px){
+  .book-card:hover{z-index:2}
+  .book-card:hover .cover{transform:translateY(-5px)}
+  .cover{transition:transform .22s var(--spring),box-shadow .22s var(--ease)}
+}
+/* 弹窗动画去掉 scale（整块重绘），只位移+淡入，合成器友好 */
+@keyframes modal-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.modal{animation:modal-in .32s var(--spring)}
+/* 封面作者署名：长名字不许半个字被切。宽度封顶 + 省略号兜底，
+   字号由 fitCoverTitles 按实际宽度自动缩小（最小 8px），实在放不下才省略号。 */
+.cover-author{max-width:100%;box-sizing:border-box;letter-spacing:.12em;padding-right:.12em}
+.cover-layout-texture .cover-author{max-width:92%}
+.cover-layout-vertical .cover-author{max-width:88%}
 </style>
 </head>
 <body>
@@ -921,7 +963,7 @@ body.night::before{background:
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT 或 EPUB 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v1.7.3 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v1.8.0 · 青灵<br>支持 TXT / EPUB 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div>
 
 
@@ -970,12 +1012,13 @@ body.night::before{background:
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v1.7.3 · 青灵<br>
+      小说阅读器 v1.8.0 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
-      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.7.3</b></span><button class="btn" id="btn-check-update">检测新版本</button></div>
+      <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v1.8.0</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <p class="mine-card-note">帧率显示打开后，屏幕右上角实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
   </div>
 </div>
@@ -1082,6 +1125,12 @@ body.night::before{background:
       <option value="serif">宋体（书感）</option><option value="sans">黑体（清爽）</option>
       <option value="kai">楷体</option><option value="fangsong">仿宋</option><option value="system">系统默认</option>
     </select>
+    <div class="font-custom-row">
+      <span class="fname" id="custom-font-name">还没导入自定义字体（ttf / otf / woff / woff2，存在这台设备浏览器里）</span>
+      <button class="btn" id="btn-import-font">导入自定义字体</button>
+      <button class="btn hidden" id="btn-delete-font">删除字体</button>
+      <button class="chip hidden" id="font-ui-toggle">界面也用</button>
+    </div>
   </div></div>
   <div class="set-row"><div class="set-label">亮度</div><div class="set-ctrl">
     <span class="ico dim-ico" data-icon="sun"></span><input type="range" class="set-range" id="brightness" aria-label="亮度" min="25" max="100" value="100"><span class="ico bright-ico" data-icon="sun"></span>
@@ -1094,7 +1143,7 @@ body.night::before{background:
     </select>
     <button class="btn primary" id="btn-auto-read"><span class="ico" data-icon="play"></span>开始自动阅读</button>
   </div></div>
-  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.7.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v1.8.0 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -1104,6 +1153,8 @@ body.night::before{background:
 <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">处理中…</div></div>
 <input type="file" id="file-books" accept="*/*" multiple class="hidden">
 <input type="file" id="file-backup" accept="*/*" class="hidden">
+<input type="file" id="file-font" accept=".ttf,.otf,.woff,.woff2,font/*,*/*" class="hidden">
+<div id="fps-meter" class="hidden" aria-hidden="true"></div>
 
 <script>
 /*!
@@ -1122,7 +1173,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.7.3";
+const APP_VERSION = "1.8.0";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1217,7 +1268,7 @@ const WIDTHS = {narrow:{name:"窄", px:640}, standard:{name:"标准", px:760}, w
 const defaultSettings = () => ({
   fontSize: innerWidth >= 900 ? 20 : 19, lineHeight: 1.9, margin: innerWidth >= 900 ? 44 : 22,
   theme: "paper", prevTheme: "paper", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
-  paraGap: 0.72, letterSpacing: 0, indent: true, align: "justify", fontFamily: "serif",
+  paraGap: 0.72, letterSpacing: 0, indent: true, align: "justify", fontFamily: "serif", fontForUI: false, fpsMeter: false,
 });
 let settings = (() => {
   try { return Object.assign(defaultSettings(), JSON.parse(localStorage.getItem("xs-settings") || "{}")); }
@@ -1310,8 +1361,12 @@ function applySettings() {
   r.setProperty("--letter-spacing", (settings.letterSpacing || 0) + "em");
   r.setProperty("--para-align", settings.align === "left" ? "left" : "justify");
   const FONTS = {serif:'"Songti SC","STSong","SimSun",serif', sans:'"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif',
-    kai:'"Kaiti SC","STKaiti","KaiTi",serif', fangsong:'"STFangsong","FangSong",serif', system:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif'};
+    kai:'"Kaiti SC","STKaiti","KaiTi",serif', fangsong:'"STFangsong","FangSong",serif', system:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+    // 自定义字体排第一，缺字自动落到宋体/系统字体，不出豆腐块
+    custom:'"XS Custom Font","Songti SC","STSong","SimSun","PingFang SC","Microsoft YaHei",serif'};
   r.setProperty("--read-font", FONTS[settings.fontFamily] || FONTS.serif);
+  r.setProperty("--ui-font", FONTS.custom);
+  document.body.classList.toggle("custom-ui-font", !!(settings.fontForUI && customFontMeta));
   const night = settings.theme === "night";
   document.body.classList.toggle("night", night);
   if (night) {
@@ -1337,7 +1392,24 @@ function syncSettingsUI() {
   const vl = $("#val-letter"); if (vl) vl.textContent = Number(settings.letterSpacing || 0).toFixed(2);
   const it = $("#indent-toggle"); if (it) { it.textContent = settings.indent === false ? "关" : "开"; it.classList.toggle("on", settings.indent !== false); }
   $$("#align-row .chip").forEach(c => c.classList.toggle("on", c.dataset.align === (settings.align || "justify")));
-  const ff = $("#font-family"); if (ff) ff.value = settings.fontFamily || "serif";
+  const ff = $("#font-family");
+  if (ff) {
+    let opt = ff.querySelector('option[value="custom"]');
+    if (customFontMeta && !opt) { opt = document.createElement("option"); opt.value = "custom"; ff.appendChild(opt); }
+    if (opt) { opt.textContent = customFontMeta ? `自定义：${customFontMeta.name}` : "自定义字体"; opt.disabled = !customFontMeta; }
+    ff.value = settings.fontFamily || "serif";
+    if (ff.value !== settings.fontFamily) ff.value = "serif";
+  }
+  const cfn = $("#custom-font-name");
+  if (cfn) cfn.textContent = customFontMeta
+    ? `当前自定义字体：${customFontMeta.name}（${fmtBytes(customFontMeta.size)}，存在这台设备浏览器里，随备份包一起走）`
+    : "还没导入自定义字体（ttf / otf / woff / woff2，存在这台设备浏览器里）";
+  const delF = $("#btn-delete-font"); if (delF) delF.classList.toggle("hidden", !customFontMeta);
+  const uiT = $("#font-ui-toggle");
+  if (uiT) { uiT.classList.toggle("hidden", !customFontMeta); uiT.classList.toggle("on", !!settings.fontForUI);
+    uiT.textContent = settings.fontForUI ? "界面也用：开" : "界面也用：关"; }
+  const fpsT = $("#fps-toggle");
+  if (fpsT) { fpsT.classList.toggle("on", !!settings.fpsMeter); fpsT.textContent = settings.fpsMeter ? "帧率显示：开" : "帧率显示"; }
   const ht = $("#haptics-toggle");
   if (ht) { ht.textContent = settings.haptics === false ? "关" : "开"; ht.classList.toggle("on", settings.haptics !== false); }
   $$("#haptic-level-row .chip").forEach(c => c.classList.toggle("on", c.dataset.hapticLevel === (settings.hapticLevel || "standard")));
@@ -1516,6 +1588,103 @@ async function kvSet(key, val) {
     return true;
   } catch(e) { reportSaveError(key === "avatar" ? "头像" : "本地数据", e); return false; }
 }
+async function kvDel(key) {
+  try { await idbTx(["kv"], "readwrite", tx => tx.objectStore("kv").delete(key)); return true; }
+  catch(e) { reportSaveError("本地数据", e); return false; }
+}
+/* ================= 自定义字体（v1.8.0） =================
+   字体文件存 IndexedDB kv（Blob），启动用 FontFace 加载；正文缺字落到系统字体。
+   随整库备份 zip 一起走（font/ 目录），旧备份没有字体字段照常导入。 */
+let customFontMeta = null; // {name, fileName, size}
+const CUSTOM_FONT_MAX = 30 * 1024 * 1024;
+async function applyCustomFontBlob(blob, meta) {
+  const buf = await blob.arrayBuffer();
+  const face = new FontFace("XS Custom Font", buf);
+  await face.load();
+  for (const f of [...document.fonts]) if (f.family === "XS Custom Font") document.fonts.delete(f);
+  document.fonts.add(face);
+  customFontMeta = meta;
+}
+async function loadCustomFont() {
+  try {
+    const rec = await kvGet("customFont");
+    if (rec && rec.blob) {
+      await applyCustomFontBlob(rec.blob, {name: rec.name, fileName: rec.fileName, size: rec.size});
+      applySettings();
+    } else if (settings.fontFamily === "custom") {
+      settings.fontFamily = "serif"; saveSettings(); applySettings();
+    }
+  } catch(e) { /* 字体坏了不挡阅读，正文自动落系统字体 */ customFontMeta = null; }
+  syncSettingsUI();
+}
+async function importCustomFontFile(file) {
+  if (!file) return;
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name) && !/^font\//.test(file.type || "")) {
+    haptic("warning"); toast("这不是字体文件，请选 ttf / otf / woff / woff2", 4000); return;
+  }
+  if (file.size > CUSTOM_FONT_MAX) {
+    haptic("warning"); toast(`字体文件 ${fmtBytes(file.size)} 太大了（上限 30 MB），换个小一点的`, 5000); return;
+  }
+  loading(true, "正在加载字体…"); await tick();
+  try {
+    const name = file.name.replace(/\.[^.]+$/, "");
+    const meta = {name, fileName: file.name, size: file.size};
+    await applyCustomFontBlob(file, meta); // 先验证能加载，再存
+    if (!await kvSet("customFont", {...meta, blob: file})) throw new Error("保存失败");
+    settings.fontFamily = "custom"; saveSettings(); applySettings();
+    invalidateChapterCache();
+    if (R) renderReader(R.anchorPara);
+    haptic("success");
+    toast(`自定义字体「${name}」已导入（${fmtBytes(file.size)}）${file.size > 10 * 1024 * 1024 ? "，文件较大，备份包也会跟着变大" : ""}`, 4200);
+  } catch(e) {
+    haptic("warning"); toast("这个字体加载不了，换一个试试：" + e.message, 4500);
+  }
+  loading(false); syncSettingsUI();
+}
+async function deleteCustomFont() {
+  if (!customFontMeta) return;
+  const ok = await confirmModal("删除自定义字体", `确定删除「${customFontMeta.name}」吗？正文会切回宋体，备份包里已有的字体不受影响。`, "删除", true);
+  if (!ok) return;
+  await kvDel("customFont");
+  for (const f of [...document.fonts]) if (f.family === "XS Custom Font") document.fonts.delete(f);
+  customFontMeta = null;
+  if (settings.fontFamily === "custom") settings.fontFamily = "serif";
+  settings.fontForUI = false;
+  saveSettings(); applySettings(); invalidateChapterCache();
+  if (R) renderReader(R.anchorPara);
+  haptic("danger"); toast("自定义字体已删除"); syncSettingsUI();
+}
+/* ================= 帧率显示（v1.8.0，调试用，默认关） =================
+   rAF 驱动不设上限：屏幕/浏览器给多高刷新率就显示多高（120Hz+Chrome 可到 120，
+   Via/vivo 可能锁 60）。只在打开时跑 rAF，关掉立刻停，不耗电。 */
+let fpsRaf = 0;
+function syncFpsMeter() {
+  const el = $("#fps-meter"); if (!el) return;
+  cancelAnimationFrame(fpsRaf); fpsRaf = 0;
+  el.classList.toggle("hidden", !settings.fpsMeter);
+  if (!settings.fpsMeter) return;
+  let last = performance.now(), frames = 0, acc = 0, worst = 0;
+  const loop = now => {
+    const dt = now - last; last = now;
+    if (dt > 0 && dt < 1000) { frames++; acc += dt; worst = Math.max(worst, dt); }
+    if (acc >= 500) {
+      const fps = Math.round(frames * 1000 / acc), ms = acc / frames;
+      el.textContent = `${fps} fps · ${ms.toFixed(1)}ms`;
+      el.className = fps >= 100 ? "" : fps >= 50 ? "warn" : "bad";
+      frames = 0; acc = 0; worst = 0;
+    }
+    fpsRaf = requestAnimationFrame(loop);
+  };
+  fpsRaf = requestAnimationFrame(loop);
+}
+/* 动画期间降玻璃模糊（v1.8.0）：给 body 加 .animating 一小段时间，
+   大控件 backdrop blur 16→6px，帧预算让给动画本身；结束自动恢复。 */
+let animatingTimer = 0;
+function pulseAnimating(ms) {
+  document.body.classList.add("animating");
+  clearTimeout(animatingTimer);
+  animatingTimer = setTimeout(() => document.body.classList.remove("animating"), ms || 450);
+}
 /* 防丢书：申请持久存储，浏览器在存储压力下不再静默回收书架 */
 let persistState = null;
 async function requestPersist() {
@@ -1609,7 +1778,7 @@ function fitCoverTitles() {
   // 封面宽只随视口宽变化：同宽重复调用（重渲染/滚动）直接跳过，避免逐卡量 DOM
   const vw = innerWidth;
   const els = $$(".cover-title[data-pct]");
-  if (vw === coverFitWidth && els.every(el => el.style.fontSize)) return;
+  if (vw === coverFitWidth && els.every(el => el.style.fontSize)) { fitCoverAuthors(); return; }
   coverFitWidth = vw;
   let w = 0;
   els.forEach(el => {
@@ -1619,11 +1788,23 @@ function fitCoverTitles() {
     if (!box.clientWidth) return;
     el.style.fontSize = Math.max(7, box.clientWidth * parseFloat(el.dataset.pct) / 100) + "px";
   });
+  fitCoverAuthors();
+}
+function fitCoverAuthors() {
+  // 作者名长：先缩字号塞进封面宽（11→8px），还放不下靠 CSS 省略号干净截断
+  $$(".cover .cover-author").forEach(el => {
+    el.style.fontSize = "";
+    let size = 11;
+    while (size > 8 && el.scrollWidth > el.clientWidth) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
+  });
 }
 let coverFitTimer = null;
 window.addEventListener("resize", () => { clearTimeout(coverFitTimer); coverFitTimer = setTimeout(fitCoverTitles, 120); });
 function coverHTML(book) {
-  if (book.cover) return `<img src="${book.cover}" alt="">`;
+  if (book.cover) return `<img src="${book.cover}" alt="" decoding="async" loading="lazy">`;
   const hash = titleHash(book.title);
   const [a, b] = PALETTES[hash % PALETTES.length];
   const author = book.author ? esc(book.author) : "佚名";
@@ -1917,6 +2098,7 @@ document.addEventListener("wheel", e => {
 }, {passive: false});
 let _modalReturnFocus = null;
 function showModal(html) {
+  pulseAnimating(480);
   pushOverlayGuard();
   _modalReturnFocus = document.activeElement;
   $("#modal-root").innerHTML = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><button class="panel-close" onclick="closeModal()" title="关闭" aria-label="关闭"><span class="ico">${icon("x")}</span></button>${html}</div></div>`;
@@ -2139,7 +2321,7 @@ function displayPara(book, raw) {
   return t;
 }
 let chapterHTMLCache = new Map();
-function invalidateChapterCache() { chapterHTMLCache.clear(); }
+function invalidateChapterCache() { chapterHTMLCache.clear(); if (typeof prebuiltLayers !== "undefined") prebuiltLayers.clear(); }
 
 /* 划线/书签引文重锚：重新分章或净化变化后按原文找回，找不到标失效，绝不画到错文字上 */
 function reanchorNotes(book) {
@@ -2160,6 +2342,38 @@ function reanchorNotes(book) {
     return null;
   };
   for (const h of book.highlights || []) {
+    if ((h.endPara ?? h.para) > h.para) { // 跨段划线：逐段拼回校验，失效则按首行找新位置
+      const lines = String(h.quote || "").split("\n");
+      const joinedAt = (ch, startPara) => {
+        const parts = [];
+        for (let j = 0; j < lines.length; j++) {
+          const rawJ = book.chapters[ch]?.paras[startPara + j];
+          if (typeof rawJ !== "string") return null;
+          const dj = displayPara(book, rawJ);
+          parts.push(dj.slice(j === 0 ? h.start : 0, j === lines.length - 1 ? h.end : dj.length));
+        }
+        return parts.join("\n");
+      };
+      if (joinedAt(h.chapter, h.para) === h.quote) { h.orphaned = false; continue; }
+      let fixed = false;
+      outer: for (let i = 0; i < book.chapters.length; i++) {
+        const paras = book.chapters[i].paras;
+        for (let j = 0; j + lines.length - 1 < paras.length; j++) {
+          if (typeof paras[j] !== "string") continue;
+          const at = displayPara(book, paras[j]).indexOf(lines[0]);
+          if (at < 0) continue;
+          const saveStart = h.start; h.start = at;
+          if (joinedAt(i, j) === h.quote) {
+            if (i !== h.chapter || j !== h.para) moved++;
+            h.chapter = i; h.para = j; h.endPara = j + lines.length - 1;
+            h.orphaned = false; fixed = true; break outer;
+          }
+          h.start = saveStart;
+        }
+      }
+      if (!fixed && !h.orphaned) { h.orphaned = true; orphaned++; }
+      continue;
+    }
     const cur = book.chapters[h.chapter]?.paras[h.para];
     const curDisp = typeof cur === "string" ? displayPara(book, cur) : "";
     if (curDisp.slice(h.start, h.end) === h.quote) { h.orphaned = false; continue; }
@@ -2214,7 +2428,7 @@ function notesMarkdown(book) {
   let lastCh = -1;
   for (const h of hls) {
     if (h.chapter !== lastCh) { lastCh = h.chapter; lines.push(`## ${book.chapters[h.chapter]?.title || "未知章节"}`, ""); }
-    lines.push(`> ${h.quote}`, "");
+    String(h.quote).split("\n").forEach(l => lines.push(`> ${l}`)); lines.push("");
     if (h.note) lines.push(`想法：${h.note}`, "");
     if (h.orphaned) lines.push("（这条划线在当前版本里找不到原文位置）", "");
     if (h.createdAt) lines.push(`<sub>${new Date(h.createdAt).toLocaleString()}</sub>`, "");
@@ -2739,7 +2953,16 @@ async function exportBackup(list) {
       settings, nickname: nickname(), signature: signature(), readStats: readStats(),
       replaceRules: globalReplace, tombstones: loadTombstones(), groups: allGroups(),
       avatar: avatarDataUrl ? "avatar.png" : null, books: [],
+      customFont: null, // 下面填：自定义字体随备份走（默认包含，大小写在 meta 里）
     };
+    try {
+      const frec = await kvGet("customFont");
+      if (frec && frec.blob) {
+        const ext = (frec.fileName.match(/\.[^.]+$/) || [".ttf"])[0];
+        meta.customFont = {name: frec.name, fileName: frec.fileName, size: frec.size, file: "font/custom" + ext};
+        zip.file(meta.customFont.file, frec.blob);
+      }
+    } catch(e) { /* 字体读不到不挡整库备份 */ }
     if (avatarDataUrl) {
       const bin = atob(avatarDataUrl.split(",")[1]);
       const bytes = new Uint8Array(bin.length);
@@ -2771,7 +2994,7 @@ async function exportBackup(list) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     haptic("exported");
-    toast(`已导出 ${list.length} 本书（含原文件、进度、分组/状态/回收站）`);
+    toast(`已导出 ${list.length} 本书（含原文件、进度、分组/状态/回收站${meta.customFont ? "、自定义字体 " + fmtBytes(meta.customFont.size) : ""}）`);
   } catch(e) { toast("导出失败：" + e.message, 4000); }
   loading(false);
 }
@@ -2840,6 +3063,14 @@ async function importBackupFile(file) {
       let stagedAvatar = null;
       if (meta.avatar && zip.file(meta.avatar))
         stagedAvatar = await blobToDataUrl(await zip.file(meta.avatar).async("blob"));
+      // 自定义字体也先读出来（旧备份没有此字段 = 没有字体，照常导入）
+      let stagedFont = null;
+      if (meta.customFont && meta.customFont.file && zip.file(meta.customFont.file)) {
+        const fblob = await zip.file(meta.customFont.file).async("blob");
+        if (fblob.size <= CUSTOM_FONT_MAX)
+          stagedFont = {blob: fblob, name: meta.customFont.name || "自定义字体",
+                        fileName: meta.customFont.fileName || "custom.ttf", size: fblob.size};
+      }
       if (fails.length) {
         loading(false);
         haptic("warning");
@@ -2880,6 +3111,17 @@ async function importBackupFile(file) {
       if (Array.isArray(meta.tombstones)) saveTombstones(meta.tombstones);
       saveGroups(Array.isArray(meta.groups) ? meta.groups.filter(x => typeof x === "string") : []);
       if (stagedAvatar) { avatarDataUrl = stagedAvatar; await saveAvatarDual(stagedAvatar); }
+      // 覆盖导入：字体以备份为准（备份没字体就清掉本机字体，和设置一起恢复）
+      if (stagedFont) {
+        try {
+          await applyCustomFontBlob(stagedFont.blob, {name: stagedFont.name, fileName: stagedFont.fileName, size: stagedFont.size});
+          await kvSet("customFont", stagedFont);
+        } catch(e) { customFontMeta = null; }
+      } else if (!("customFont" in meta) || !meta.customFont) {
+        await kvDel("customFont"); customFontMeta = null;
+        if (settings.fontFamily === "custom") { settings.fontFamily = "serif"; saveSettings(); }
+      }
+      applySettings();
     } else {
       // 备份里带的删除记录：那边删掉的书，这边也删（删除时间晚于这本书加入时间才算）
       if (Array.isArray(meta.tombstones)) {
@@ -2943,6 +3185,18 @@ async function importBackupFile(file) {
           if (tomb) saveTombstones(loadTombstones().filter(t => t.hash !== m.hash));
           books.push(book); added++;
         } catch(e) { fails.push(`${m.title}：${e.message}`); }
+      }
+      // 合并导入字体：本机没有才用备份的（和昵称/头像一样保留本机优先）
+      if (!customFontMeta && meta.customFont && meta.customFont.file && zip.file(meta.customFont.file)) {
+        try {
+          const fblob = await zip.file(meta.customFont.file).async("blob");
+          if (fblob.size <= CUSTOM_FONT_MAX) {
+            const fm = {name: meta.customFont.name || "自定义字体", fileName: meta.customFont.fileName || "custom.ttf", size: fblob.size};
+            await applyCustomFontBlob(fblob, fm);
+            await kvSet("customFont", {...fm, blob: fblob});
+            applySettings();
+          }
+        } catch(e) { /* 字体坏了不挡合并导入 */ }
       }
       if (meta.readStats) {
         // 合并：阅读时长按天取较大值，避免重复计算；昵称/头像/设置保留本机的
@@ -3021,13 +3275,32 @@ function percentAt(book, chIdx, paraIdx) {
 }
 function paraHTML(book, chIdx, paraIdx) {
   const raw = book.chapters[chIdx].paras[paraIdx];
-  if (typeof raw !== "string") return `<p class="para" data-ch="${chIdx}" data-para="${paraIdx}"><img class="zoomable" src="${raw.img}" alt="${esc(raw.alt || "")}" title="点按放大"></p>`;
+  if (typeof raw !== "string") return `<p class="para" data-ch="${chIdx}" data-para="${paraIdx}"><img class="zoomable" src="${raw.img}" alt="${esc(raw.alt || "")}" title="点按放大" decoding="async"></p>`;
   const p = displayPara(book, raw);
   if (!p.trim()) return `<p class="para para-purified" data-ch="${chIdx}" data-para="${paraIdx}" style="display:none"></p>`;
-  // 划线引文校验：位置对不上就在段内按原文找；找不到标失效，绝不画到错文字上
+  // 划线引文校验：单段位置对不上就在段内按原文找；跨段（endPara>para）逐段校验
+  // 拼回引文，全部对上才画；找不到标失效，绝不画到错文字上
   const hls = [];
   for (const h of book.highlights) {
-    if (h.chapter !== chIdx || h.para !== paraIdx) continue;
+    const endPara = h.endPara ?? h.para;
+    if (h.chapter !== chIdx || paraIdx < h.para || paraIdx > endPara) continue;
+    if (endPara > h.para) { // 跨段划线：本段只画属于本段的那截
+      const segStart = paraIdx === h.para ? h.start : 0;
+      const segEnd = paraIdx === endPara ? h.end : p.length;
+      const joined = [];
+      let valid = true;
+      for (let j = h.para; j <= endPara; j++) {
+        const rawJ = book.chapters[chIdx].paras[j];
+        if (typeof rawJ !== "string") { valid = false; break; }
+        const dj = displayPara(book, rawJ);
+        joined.push(dj.slice(j === h.para ? h.start : 0, j === endPara ? h.end : dj.length));
+      }
+      if (valid && joined.join("\n") === h.quote) {
+        h.orphaned = false;
+        if (segEnd > segStart) hls.push({...h, start: segStart, end: segEnd});
+      } else h.orphaned = true;
+      continue;
+    }
     if (p.slice(h.start, h.end) === h.quote) { h.orphaned = false; hls.push(h); continue; }
     const at = p.indexOf(h.quote);
     if (at >= 0) { h.start = at; h.end = at + h.quote.length; h.orphaned = false; hls.push(h); }
@@ -3051,7 +3324,7 @@ function paraHTML(book, chIdx, paraIdx) {
   return `<p class="para${indent}" data-ch="${chIdx}" data-para="${paraIdx}">${html}</p>`;
 }
 function chapterHTML(book, chIdx, withEnd) {
-  const hlSig = book.highlights.filter(h => h.chapter === chIdx).map(h => h.id + h.color + h.start + (h.note || "").length).join(",");
+  const hlSig = book.highlights.filter(h => h.chapter === chIdx).map(h => h.id + h.color + h.start + (h.endPara ?? h.para) + h.end + (h.note || "").length).join(",");
   const cacheKey = withEnd ? `${book.id}|${chIdx}|${hlSig}|${book.replaceEnabled === false ? 0 : 1}|${JSON.stringify(globalReplace)}|${JSON.stringify(book.replaceRules || [])}|${settings.indent === false ? 0 : 1}` : null;
   if (cacheKey && chapterHTMLCache.has(cacheKey)) return chapterHTMLCache.get(cacheKey);
   const ch = book.chapters[chIdx];
@@ -3172,6 +3445,7 @@ function renderReader(anchorPara) {
   positionSideTools();
   updateReaderChrome();
   saveProgress();
+  prebuildAdjacent();
 }
 function isDesktop() { return innerWidth >= 900; }
 function isScrollView() { return isDesktop() || settings.mode === "scroll"; } // 电脑端永远滚动阅读，翻页方式只在手机生效
@@ -3189,14 +3463,25 @@ function updateChapterNavButtons() {
   $$('[data-ch-dir="-1"]').forEach(b => b.disabled = R.chapter <= 0);
   $$('[data-ch-dir="1"]').forEach(b => b.disabled = R.chapter >= R.book.chapters.length - 1);
 }
+let scrollProgRaf = 0, paraOffsetsCache = null;
 function onScrollProgress() {
-  if (!R || !isScrollView()) return;
-  const wrap = $("#scroll-wrap"); if (!wrap) return;
-  const top = wrap.scrollTop + 90;
-  let para = 0;
-  wrap.querySelectorAll("[data-para]").forEach(el => { if (el.offsetTop <= top) para = +el.dataset.para; });
-  if (para !== R.anchorPara) { R.anchorPara = para; updateReaderChrome(); saveProgressThrottled(); }
-  else { updateStatusLine(); updateChapterNavButtons(); }
+  if (!R || !isScrollView() || scrollProgRaf) return;
+  scrollProgRaf = requestAnimationFrame(() => {
+    scrollProgRaf = 0;
+    if (!R || !isScrollView()) return;
+    const wrap = $("#scroll-wrap"); if (!wrap) return;
+    // 段落偏移只量一次缓存（章节/宽度变化才失效），滚动时二分查找，不逐帧量 DOM
+    const cacheKey = R.book.id + "|" + R.chapter + "|" + wrap.clientWidth + "|" + settings.fontSize + "|" + settings.fontFamily;
+    if (!paraOffsetsCache || paraOffsetsCache.key !== cacheKey) {
+      const els = [...wrap.querySelectorAll("[data-para]")];
+      paraOffsetsCache = {key: cacheKey, offs: els.map(el => el.offsetTop), idx: els.map(el => +el.dataset.para)};
+    }
+    const top = wrap.scrollTop + 90, offs = paraOffsetsCache.offs;
+    let lo = 0, hi = offs.length - 1, para = 0;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (offs[mid] <= top) { para = paraOffsetsCache.idx[mid]; lo = mid + 1; } else hi = mid - 1; }
+    if (para !== R.anchorPara) { R.anchorPara = para; updateReaderChrome(); saveProgressThrottled(); }
+    else updateStatusLine();
+  });
 }
 function updateStatusLine() {
   if (!R) return;
@@ -3294,6 +3579,7 @@ function commitTurn(target) {
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
   haptic("page");
+  prebuildAdjacent();
 }
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
 const easeInOutCubic = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -3302,18 +3588,52 @@ function paperRect() {
   const W = pageWidth(), pw = paperWidth();
   return {L: (W - pw) / 2, R: (W + pw) / 2, pw, W, H: stage().clientHeight};
 }
+/* 相邻章预渲染（v1.8.0）：空闲时把下一章/上一章的分页层先建好，
+   翻页/拖动开始时直接拿来用，不在手势第一帧现建整章 DOM（旧版翻页长任务来源）。
+   签名含书/章/字号/边距/宽度/字体/划线数，任一变化自动失效。 */
+let prebuiltLayers = new Map();
+function layerSig(chIdx) {
+  return [R.book.id, chIdx, settings.fontSize, settings.lineHeight, settings.margin,
+          settings.width, settings.fontFamily, customFontMeta ? customFontMeta.name : "",
+          R.book.highlights.length, innerWidth].join("|");
+}
+function prebuildAdjacent() {
+  if (!R || isScrollView() || R.animating) return;
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
+  idle(() => {
+    if (!R || isScrollView() || R.animating) return;
+    for (const ch of [R.chapter + 1, R.chapter - 1]) {
+      if (ch < 0 || ch >= R.book.chapters.length) continue;
+      const sig = layerSig(ch);
+      if (prebuiltLayers.has(sig)) continue;
+      const layer = buildPagedLayer(ch);
+      const pages = layerPages(layer); // 挂舞台量页数后摘下（visibility 隐藏期间）
+      layer.remove();
+      if (prebuiltLayers.size > 4) prebuiltLayers.clear();
+      prebuiltLayers.set(sig, {layer, pages});
+    }
+  }, {timeout: 900});
+}
+function takePrebuilt(chIdx) {
+  const sig = layerSig(chIdx);
+  const hit = prebuiltLayers.get(sig);
+  if (hit) prebuiltLayers.delete(sig);
+  return hit || null;
+}
 function buildTurn(dir) {
   const target = turnTarget(dir);
   if (!target) return null;
-  const nextLayer = buildPagedLayer(target.chapter);
-  const nextPages = layerPages(nextLayer);
+  const pre = target.chapter !== R.chapter ? takePrebuilt(target.chapter) : null;
+  const nextLayer = pre ? pre.layer : buildPagedLayer(target.chapter);
+  const nextPages = pre ? pre.pages : layerPages(nextLayer);
   const nextPageIdx = target.page < 0 ? nextPages - 1 : target.page;
   setLayerPage(nextLayer, nextPageIdx);
-  return {dir, target, nextLayer, nextPages, nextPageIdx};
+  return {dir, target, nextLayer, nextPages, nextPageIdx, pw: paperWidth()};
 }
 function finishTurn(state, commit) {
   turnAnim = null;
   R.animating = false;
+  stage().classList.remove("turning");
   [R.layer, state.nextLayer].forEach(l => {
     if (!l) return;
     l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = ""; l.style.visibility = "";
@@ -3333,9 +3653,12 @@ function finishTurn(state, commit) {
     st.appendChild(R.layer);
     updateStatusLine();
   }
+  prebuildAdjacent();
 }
 function runTurnAnim(state, dur, ease, apply, commit) {
   R.animating = true;
+  stage().classList.add("turning");
+  pulseAnimating(dur + 80);
   const t0 = performance.now();
   let raf = 0, done = false;
   const step = now => {
@@ -3355,6 +3678,8 @@ function runTurnAnim(state, dur, ease, apply, commit) {
 
 /* ---------- 滑动 / 覆盖 ---------- */
 function setupSlideCover(state) {
+  stage().classList.add("turning");
+  pulseAnimating(500);
   const st = stage();
   const {L, R: Rr, W, pw} = paperRect();
   const clip = `inset(0 ${W - Rr}px 0 ${L}px)`;
@@ -3379,7 +3704,7 @@ function setupSlideCover(state) {
   }
 }
 function setSlideCover(state, dx) {
-  const {pw} = paperRect();
+  const pw = state.pw || paperWidth(); // 手势/动画期间不重复量 DOM
   const progress = Math.min(1, Math.abs(dx) / pw);
   if (settings.mode === "slide") {
     R.layer.style.transform = `translateX(${dx}px)`;
@@ -3401,8 +3726,7 @@ function animateTurn(dir) {
   if (settings.mode === "none") { commitTurn(target); return true; }
   const state = buildTurn(dir);
   setupSlideCover(state);
-  const {pw} = paperRect();
-  runTurnAnim(state, reducedMotion() ? 1 : 360, easeOutCubic, k => setSlideCover(state, -dir * pw * k), true);
+  runTurnAnim(state, reducedMotion() ? 1 : 360, easeOutCubic, k => setSlideCover(state, -dir * state.pw * k), true);
   return true;
 }
 function nextPage() {
@@ -3465,6 +3789,29 @@ function setParaSelection(paraEl, a, b) {
   const sel = window.getSelection();
   sel.removeAllRanges(); sel.addRange(range);
 }
+function rangePoint(paraEl, offset) {
+  const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT);
+  let pos = 0, node, last = null;
+  while ((node = walker.nextNode())) {
+    last = node;
+    if (offset <= pos + node.textContent.length) return {node, off: offset - pos};
+    pos += node.textContent.length;
+  }
+  return last ? {node: last, off: last.textContent.length} : null;
+}
+function setCrossSelection(g, hit) {
+  // 锚点在起始段，终点可到任意段（同章）：DOM Range 直接跨段
+  const a = rangePoint(g.selParaEl, g.selAnchor);
+  const b = rangePoint(hit.paraEl, hit.offset);
+  if (!a || !b) return;
+  const range = document.createRange();
+  const anchorFirst = (+g.selParaEl.dataset.para < +hit.paraEl.dataset.para) ||
+    (g.selParaEl === hit.paraEl && g.selAnchor <= hit.offset);
+  if (anchorFirst) { range.setStart(a.node, a.off); range.setEnd(b.node, b.off); }
+  else { range.setStart(b.node, b.off); range.setEnd(a.node, a.off); }
+  const sel = window.getSelection();
+  sel.removeAllRanges(); sel.addRange(range);
+}
 function sentenceBounds(text, at) {
   const stops = "。！？!?；;…\n";
   let s = at, e = at;
@@ -3486,7 +3833,7 @@ function startLongPress(g) {
   $("#reader").classList.add("selecting");
   setParaSelection(hit.paraEl, s, e);
   haptic("pickup");
-  setTimeout(checkSelection, 30);
+  // 不弹菜单：手指还按着，松手后 readerPointerUp 才 checkSelection
 }
 function clearSelectionUI() {
   window.getSelection()?.removeAllRanges();
@@ -3494,6 +3841,7 @@ function clearSelectionUI() {
   $("#reader").classList.remove("selecting");
 }
 function readerPointerDown(e) {
+  selPointerDown = true; hideSelPop(); // 开始拖动/点按：先收菜单，选完松手再弹
   if (!R || R.animating) return;
   if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,.side-tools,button,input,a")) return;
   if (e.button != null && e.button !== 0) return;
@@ -3521,30 +3869,35 @@ function readerPointerDown(e) {
 function readerPointerMove(e) {
   if (!gesture || !R) return;
   const g = gesture;
-  if (g.selecting) { // 长按后拖动扩展选区（锚点为句首）
-    const hit = caretAt(e.clientX, e.clientY);
-    if (hit && hit.paraEl === g.selParaEl) {
-      setParaSelection(g.selParaEl, g.selAnchor, hit.offset);
-      setTimeout(checkSelection, 30);
-    }
+  if (g.selecting) { // 长按后拖动扩展选区：rAF 合并，120Hz 触摸也不逐事件算选区
     e.preventDefault();
+    g.selX = e.clientX; g.selY = e.clientY;
+    if (!g.selRaf) g.selRaf = requestAnimationFrame(() => {
+      g.selRaf = 0;
+      if (gesture !== g || !g.selecting) return;
+      const hit = caretAt(g.selX, g.selY);
+      if (hit) setCrossSelection(g, hit); // 长按拖动可跨段扩展，松手才弹菜单
+    });
     return;
   }
   if (g.altSelect || g.dismissed || g.scroll || isScrollView()) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y;
-  if (g.pulling) { // 下拉书签带：长缎带跟手伸长，越拉阻力越大（弹性感）
+  if (g.pulling) { // 下拉书签带：rAF 合并只写 transform，带长手势开始时量一次缓存
     e.preventDefault();
-    const rib = $("#bookmark-ribbon");
-    const pull = Math.max(0, dy);
-    const elastic = pull <= 110 ? pull * 1.12 : 123.2 + (pull - 110) * .38;
-    const sway = Math.max(-2.2, Math.min(2.2, dx * .03));
-    // 未加书签：长缎带从顶部滑出，带尖大致跟手指，松手弹到全长（约 34% 视口高）；
-    // 已加书签再拉：整条再被拉长一截，松手收回顶部
-    const len = rib.offsetHeight || 260;
-    const y = g.wasMarked ? Math.min(elastic * .5, 74) : -len - 10 + elastic;
-    rib.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
     if (dy > 72 && !g.tickDone) { g.tickDone = true; haptic("tick"); }
     else if (dy < 58) g.tickDone = false;
+    g.pullDx = dx; g.pullDy = dy;
+    if (!g.pullRaf) g.pullRaf = requestAnimationFrame(() => {
+      g.pullRaf = 0;
+      if (gesture !== g || !g.pulling) return;
+      const rib = $("#bookmark-ribbon");
+      const pull = Math.max(0, g.pullDy);
+      const elastic = pull <= 110 ? pull * 1.12 : 123.2 + (pull - 110) * .38;
+      const sway = Math.max(-2.2, Math.min(2.2, g.pullDx * .03));
+      const len = g.ribbonLen || 260;
+      const y = g.wasMarked ? Math.min(elastic * .5, 74) : -len - 10 + elastic;
+      rib.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
+    });
     return;
   }
   if (!g.dragging) {
@@ -3553,6 +3906,7 @@ function readerPointerMove(e) {
     if (dy > 16 && dy > Math.abs(dx) * 1.35) { // 纵向下拉 = 书签带
       g.pulling = true; g.wasMarked = !!currentBookmark();
       const rib = $("#bookmark-ribbon");
+      g.ribbonLen = rib.offsetHeight || 260;
       rib.classList.add("pulling");
       try { $("#reader").setPointerCapture(e.pointerId); } catch(err) {}
       return;
@@ -3573,11 +3927,15 @@ function readerPointerMove(e) {
   if (g.dragging && !g.dead) {
     R.lastInteract = Date.now();
     e.preventDefault();
-    const {pw} = paperRect();
     if (settings.mode !== "none") {
+      const pw = g.state.pw;
       g.dx = g.dir > 0 ? Math.max(-pw, Math.min(0, dx)) : Math.max(0, Math.min(pw, dx));
-      setSlideCover(g.state, g.dx);
       g.samples.push({t: performance.now(), v: g.dx});
+      // 120Hz 触摸事件比帧还密：合并到 rAF 只写一次 transform，不逐事件算
+      if (!g.dragRaf) g.dragRaf = requestAnimationFrame(() => {
+        g.dragRaf = 0;
+        if (gesture === g && g.dragging && !g.dead) setSlideCover(g.state, g.dx);
+      });
     } else g.dx = dx;
     if (g.samples.length > 24) g.samples.shift();
   }
@@ -3594,7 +3952,8 @@ function gestureVelocity(g) { // px/ms，朝完成方向为正
   return g.dir > 0 ? -v : v;
 }
 function readerPointerUp(e) {
-  if (!gesture || !R) { gesture = null; return; }
+  selPointerDown = false;
+  if (!gesture || !R) { gesture = null; setTimeout(checkSelection, 30); return; }
   const g = gesture; gesture = null;
   clearTimeout(g.longTimer);
   if (g.dismissed) return;
@@ -3604,8 +3963,9 @@ function readerPointerUp(e) {
     if (e.clientY - g.y > 72) toggleBookmark(true); else syncRibbon();
     return;
   }
-  if (g.selecting) { setTimeout(checkSelection, 30); return; } // 保留选区与划线弹窗
+  if (g.selecting) { setTimeout(checkSelection, 30); return; } // 松手了，这时才弹划线菜单
   if (g.altSelect) { setTimeout(checkSelection, 60); return; }
+  if (g.scroll) { setTimeout(checkSelection, 30); return; } // 电脑拖动选字松手后弹菜单
   const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Date.now() - g.t;
   if (g.dragging) {
     if (g.dead) { haptic("boundary"); toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
@@ -3613,8 +3973,9 @@ function readerPointerUp(e) {
       if (Math.abs(dx) > 46) animateTurn(g.dir);
       return;
     }
+    if (g.dragRaf) { cancelAnimationFrame(g.dragRaf); g.dragRaf = 0; }
     const state = g.state, vel = gestureVelocity(g);
-    const {pw} = paperRect();
+    const pw = state.pw;
     const progress = Math.abs(g.dx || 0) / pw;
     const commit = progress > .25 || (vel > .45 && progress > .04);
     const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
@@ -3637,6 +3998,7 @@ function readerPointerUp(e) {
   else $("#reader").classList.toggle("bars-on");
 }
 function readerPointerCancel() {
+  selPointerDown = false;
   if (!gesture) return;
   const g = gesture; gesture = null;
   clearTimeout(g.longTimer);
@@ -3647,6 +4009,7 @@ function readerPointerCancel() {
 /* ================= 目录 / 书签 / 划线抽屉 ================= */
 let drawerTab = "toc";
 function openDrawer(tab) {
+  pulseAnimating(520);
   drawerTab = tab || drawerTab;
   $("#drawer-book").textContent = R.book.title;
   $("#drawer-meta").textContent = `${R.book.author ? R.book.author + " · " : ""}共${R.book.chapters.length}章 · ${fmtChars(R.book.totalChars)} · 已读${percentAt(R.book, R.chapter, R.anchorPara).toFixed(1)}% · 阅读${fmtDuration(R.book.readSeconds || 0)}`;
@@ -3748,11 +4111,13 @@ function renderDrawerList() {
   }
 }
 function openSettings() {
+  pulseAnimating(520);
   $("#scrim").classList.add("on");
   $("#settings-sheet").classList.add("on");
   syncSettingsUI(); syncOverlayLock();
 }
 function closePanels() {
+  pulseAnimating(480);
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
@@ -3792,6 +4157,7 @@ async function toggleBookmark(quick) {
 /* ================= 划线选文 ================= */
 let pendingSelection = null;
 let selPopMode = "selection";
+let selPointerDown = false; // 拖动选字过程中不弹划线菜单，松手/选定后才弹（泰英）
 function hideSelPop() { $("#sel-pop").classList.add("hidden"); }
 function openHighlightPop(hlId, x, y) {
   const h = R?.book.highlights.find(v => v.id === hlId);
@@ -3832,21 +4198,36 @@ function openHighlightPop(hlId, x, y) {
 }
 function checkSelection() {
   if (!R || gesture?.dragging) return;
+  if (selPointerDown) { hideSelPop(); return; } // 还在拖动选字：不弹，松手再说
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !String(sel).trim()) { hideSelPop(); return; }
   const range = sel.getRangeAt(0);
   const startEl = range.startContainer.parentElement?.closest?.("[data-para]");
   const endEl = range.endContainer.parentElement?.closest?.("[data-para]");
-  if (!startEl || startEl !== endEl) { hideSelPop(); return; }
+  if (!startEl || !endEl) { hideSelPop(); return; }
   const ch = +startEl.dataset.ch, para = +startEl.dataset.para;
-  const text = R.book.chapters[ch].paras[para];
-  if (typeof text !== "string") { hideSelPop(); return; }
-  const pre = document.createRange();
-  pre.selectNodeContents(startEl);
-  pre.setEnd(range.startContainer, range.startOffset);
-  const start = pre.toString().length;
-  const quote = String(sel);
-  pendingSelection = {chapter: ch, para, start, end: start + quote.length, quote};
+  const endCh = +endEl.dataset.ch, endPara = +endEl.dataset.para;
+  if (endCh !== ch || endPara < para) { hideSelPop(); return; } // 跨章不划（同章跨段可以）
+  const offsetIn = (el, node, off) => {
+    const pre = document.createRange();
+    pre.selectNodeContents(el);
+    pre.setEnd(node, off);
+    return pre.toString().length;
+  };
+  const start = offsetIn(startEl, range.startContainer, range.startOffset);
+  const end = offsetIn(endEl, range.endContainer, range.endOffset);
+  // 引文按显示文本逐段拼（与渲染校验同一口径），图片段跳过
+  const parts = [];
+  for (let j = para; j <= endPara; j++) {
+    const rawJ = R.book.chapters[ch].paras[j];
+    if (typeof rawJ !== "string") { if (j === para || j === endPara) { hideSelPop(); return; } parts.push(""); continue; }
+    const dj = displayPara(R.book, rawJ);
+    parts.push(dj.slice(j === para ? start : 0, j === endPara ? end : dj.length));
+  }
+  const quote = parts.join("\n");
+  if (!quote.trim()) { hideSelPop(); return; }
+  pendingSelection = {chapter: ch, para, start, end, quote};
+  if (endPara > para) pendingSelection.endPara = endPara;
   if (selPopMode !== "selection") { selPopMode = "selection"; buildSelPop(); }
   const rect = range.getBoundingClientRect();
   const pop = $("#sel-pop");
@@ -4143,6 +4524,7 @@ function pushOverlayGuard() {
   }
 }
 function showView(view, fromPop) {
+  pulseAnimating(420);
   $("#shelf").classList.toggle("hidden", view !== "shelf");
   $("#mine").classList.toggle("hidden", view !== "mine");
   const shown = view === "mine" ? $("#mine") : $("#shelf");
@@ -4274,6 +4656,24 @@ function buildSettingsUI() {
     if (R) renderReader(R.anchorPara);
     toast("正文字体已换");
   };
+  const fontFile = $("#file-font");
+  const importFontBtn = $("#btn-import-font");
+  if (importFontBtn && fontFile) importFontBtn.onclick = () => fontFile.click();
+  if (fontFile) fontFile.addEventListener("change", e => { importCustomFontFile(e.target.files[0]); e.target.value = ""; });
+  const deleteFontBtn = $("#btn-delete-font");
+  if (deleteFontBtn) deleteFontBtn.onclick = deleteCustomFont;
+  const fontUiBtn = $("#font-ui-toggle");
+  if (fontUiBtn) fontUiBtn.onclick = () => {
+    settings.fontForUI = !settings.fontForUI;
+    saveSettings(); applySettings(); haptic("light");
+    toast(settings.fontForUI ? "界面也用自定义字体" : "界面恢复系统字体");
+  };
+  const fpsBtn = $("#fps-toggle");
+  if (fpsBtn) fpsBtn.onclick = () => {
+    settings.fpsMeter = !settings.fpsMeter;
+    saveSettings(); syncSettingsUI(); syncFpsMeter(); haptic("light");
+    toast(settings.fpsMeter ? "帧率显示已开（右上角）" : "帧率显示已关");
+  };
   $$("[data-step]").forEach(b => b.onclick = () => {
     const [key, delta] = b.dataset.step.split(",");
     const d = parseFloat(delta);
@@ -4390,7 +4790,7 @@ function bindEvents() {
     const dx = firstRect.left - lastRect.left, dy = firstRect.top - lastRect.top;
     const sx = lastRect.width ? firstRect.width / lastRect.width : 1;
     const sy = lastRect.height ? firstRect.height / lastRect.height : 1;
-    shelfHead.classList.add("is-morphing");
+    shelfHead.classList.add("is-morphing"); pulseAnimating(600);
     clearTimeout(setHeadState._t);
     if (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01 || Math.abs(dx) > 1 || Math.abs(dy) > 1) {
       const floating = shelfHead.classList.contains("is-floating");
@@ -4560,7 +4960,7 @@ function bindEvents() {
       e.stopPropagation();
       const wrap = document.createElement("div");
       wrap.className = "img-zoom-wrap";
-      wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}">`;
+      wrap.innerHTML = `<img src="${img.src}" alt="${esc(img.alt || "")}" decoding="async">`;
       wrap.onclick = () => { wrap.remove(); syncOverlayLock(); };
       document.body.appendChild(wrap);
       syncOverlayLock();
@@ -4577,7 +4977,15 @@ function bindEvents() {
     if (!isScrollView() && !reader.classList.contains("selecting")) e.preventDefault();
   });
   reader.addEventListener("dragstart", e => e.preventDefault());
-  document.addEventListener("selectionchange", () => setTimeout(checkSelection, 60));
+  let selChangeTimer = 0;
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selChangeTimer);
+    if (selPointerDown) { hideSelPop(); return; } // 拖动中绝不弹
+    selChangeTimer = setTimeout(checkSelection, 320); // 键盘选字等选定稳定后才弹
+  });
+  document.addEventListener("pointerup", () => {
+    if (selPointerDown) { selPointerDown = false; setTimeout(checkSelection, 40); }
+  }, true);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !R) {
       if ($("#modal-root").innerHTML) closeModal();
@@ -4746,6 +5154,8 @@ function registerServiceWorker() {
   }
   renderShelf();
   renderStats();
+  loadCustomFont(); // 自定义字体异步加载，不挡书架先出来
+  syncFpsMeter();
   updateInstallInfo();
   registerServiceWorker();
   setInterval(updateStatusLine, 30000);
