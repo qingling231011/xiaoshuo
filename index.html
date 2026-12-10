@@ -2712,6 +2712,94 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
   .sheet{transform:translateY(115%)}.sheet.on{transform:translateY(0)}
   .drawer{transform:translateX(-108%)}.drawer.on{transform:translateX(0)}
 }
+
+/* ================= v2.1.4 帧率优化 + 我的页凸起玻璃卡（泰英） =================
+   先量后改（headless 390×844、CPU 4x 限速、60 本书）：基线最贵
+   是底栏拖动 p95 49.9ms、设置打开 p95 49.9ms、书架/我的滑动与
+   灵动岛形变 p95 33.3ms。A/B 把悬浮玻璃真模糊 16/18px 降到
+   12px（材质语言不变：同一主题晕染+饱和+镜面边，只是模糊半径
+   小一档）后书架/我的滑动、岛展开 p95 33.3→16.8ms，底栏拖动
+   49.9→33.3ms。恒定玻璃保留、滚动/收起不消失不闪，只降成本。
+   分类（泰英确认）：底下真有内容滑动的悬浮层用真模糊——灵动岛、
+   底栏、阅读菜单、sheet/抽屉、toast；底下是纯色背景的大卡片
+   （我的页统计/日历/功能/关于卡）真模糊看不出东西，用主题色
+   染玻璃贴图模拟凸起玻璃实体，不加 backdrop-filter。 */
+#shelf-head,#mine-head,.bottom-nav,.read-bar,.sheet,.drawer,.modal,
+#toast,#update-banner,.side-tools,.panel-close{
+  -webkit-backdrop-filter:blur(12px) saturate(160%)!important;
+  backdrop-filter:blur(12px) saturate(160%)!important}
+.nav-pill{-webkit-backdrop-filter:blur(8px) saturate(160%)!important;
+  backdrop-filter:blur(8px) saturate(160%)!important}
+/* 悬浮玻璃投影收一档（原 18/44px 大投影滑动期重绘贵，A/B 后
+   sheet 拖拽/抽屉打开 p95 33.3→16.7ms）；镜面内高光保留。 */
+#shelf-head,#mine-head,.bottom-nav,.read-bar,.sheet,.drawer,.modal,#toast,#update-banner{
+  box-shadow:0 12px 28px rgba(30,60,110,.18),0 3px 10px rgba(40,70,120,.10),
+    inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(var(--accent-rgb),.14),
+    inset 1px 0 0 rgba(255,255,255,.42),inset -1px 0 0 rgba(255,255,255,.42)!important}
+body.night #shelf-head,body.night #mine-head,body.night .bottom-nav,body.night .read-bar,
+body.night .sheet,body.night .drawer,body.night .modal,body.night #toast,body.night #update-banner{
+  box-shadow:0 12px 28px rgba(0,0,0,.36),0 3px 10px rgba(0,0,0,.24),
+    inset 0 1px 0 rgba(200,232,255,.34),inset 0 -1px 0 rgba(var(--accent-rgb),.16),
+    inset 1px 0 0 rgba(200,232,255,.14),inset -1px 0 0 rgba(200,232,255,.14)!important}
+
+/* 我的页大卡片：凸起来的玻璃实体（贴图模拟，无真模糊）。
+   体积感渐变上亮下略深+主题色淡染，顶部镜面高光带+上边缘亮线，
+   边缘亮边描边+内发光，下方柔和投影浮起，大圆角；换主题色
+   跟随（全部走 accent 变量），夜间高光/投影减弱但保留凸起感。
+   投影面积克制（14/28px 一档）防滑动重绘伤帧。 */
+.mine-card,.mine-card.cal-card,.stat-card{
+  position:relative;overflow:hidden;border-radius:28px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.38) 16%,rgba(255,255,255,0) 42%)!important;
+  background-color:transparent!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.38) 16%,rgba(255,255,255,0) 42%),
+    radial-gradient(120% 90% at 88% -20%,rgba(var(--accent2-rgb),.34),rgba(var(--accent2-rgb),0) 55%),
+    radial-gradient(90% 80% at -10% 115%,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),0) 60%),
+    linear-gradient(165deg,rgba(var(--accent2-rgb),.20) 0%,rgba(252,253,255,.94) 38%,rgba(252,253,255,.88) 68%,rgba(var(--accent-rgb),.16) 100%)!important;
+  border:1px solid rgba(var(--accent-rgb),.30)!important;
+  box-shadow:
+    0 14px 28px rgba(var(--accent-rgb),.16),
+    0 3px 8px rgba(40,70,120,.10),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -14px 26px rgba(var(--accent-rgb),.10),
+    inset 1px 0 0 rgba(255,255,255,.55),
+    inset -1px 0 0 rgba(255,255,255,.40)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mine-card::before,.stat-card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 26%),
+    radial-gradient(70% 34% at 50% -6%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)!important}
+.mine-card::after,.stat-card::after{
+  content:"";position:absolute;top:0;left:7%;right:7%;height:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 22%,rgba(255,255,255,.95) 78%,transparent)!important}
+.mine-card>*,.stat-card>*{position:relative;z-index:1}
+body.night .mine-card,body.night .mine-card.cal-card,body.night .stat-card{
+  background-image:
+    linear-gradient(180deg,rgba(200,232,255,.20) 0%,rgba(200,232,255,.06) 16%,rgba(200,232,255,0) 42%),
+    radial-gradient(120% 90% at 88% -20%,rgba(var(--accent2-rgb),.26),rgba(var(--accent2-rgb),0) 55%),
+    radial-gradient(90% 80% at -10% 115%,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),0) 60%),
+    linear-gradient(165deg,rgba(var(--accent-rgb),.22) 0%,rgba(30,40,54,.94) 38%,rgba(30,40,54,.92) 68%,rgba(var(--accent-rgb),.14) 100%)!important;
+  border-color:rgba(var(--accent2-rgb),.34)!important;
+  box-shadow:
+    0 12px 24px rgba(0,0,0,.34),
+    0 2px 6px rgba(0,0,0,.26),
+    inset 0 1px 0 rgba(200,232,255,.42),
+    inset 0 -14px 26px rgba(0,0,0,.22),
+    inset 1px 0 0 rgba(200,232,255,.16),
+    inset -1px 0 0 rgba(200,232,255,.10)!important}
+body.night .mine-card::before,body.night .stat-card::before{
+  background:
+    linear-gradient(180deg,rgba(200,232,255,.16),rgba(200,232,255,0) 26%),
+    radial-gradient(70% 34% at 50% -6%,rgba(200,232,255,.30),rgba(200,232,255,0) 70%)!important}
+body.night .mine-card::after,body.night .stat-card::after{
+  background:linear-gradient(90deg,transparent,rgba(200,232,255,.55) 22%,rgba(200,232,255,.55) 78%,transparent)!important}
+@media(prefers-reduced-transparency:reduce){
+  .mine-card,.mine-card.cal-card,.stat-card{background-image:none!important;background-color:rgb(252,253,255)!important}
+  body.night .mine-card,body.night .mine-card.cal-card,body.night .stat-card{background-color:rgb(30,40,54)!important}
+  .mine-card::before,.stat-card::before,.mine-card::after,.stat-card::after{display:none}
+}
 </style>
 
 </head>
@@ -2760,7 +2848,7 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.3 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.4 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -2822,7 +2910,7 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.3 · 青灵<br>
+      小说阅读器 v2.1.4 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -2956,7 +3044,7 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.3 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.4 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -2996,7 +3084,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.3";
+const APP_VERSION = "2.1.4";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7003,7 +7091,12 @@ function navPillSet(frac, stretch) {
   navPillFrac = frac;
   // v2.1.1 按压放大浮起：按下胶囊 scaleY 放大、上浮，高光随位置走
   const lift = navPillPressed ? 1 : 0;
-  pill.style.setProperty("--pill-shine-x", (18 + frac * 64).toFixed(1) + "%");
+  // v2.1.4 高光位置写 CSS 变量会让胶囊逐帧重绘，位置变化
+  // 超过 2% 才更新（视觉无差），transform 本身走合成层。
+  if (Math.abs(frac - (navPillSet._shineFrac ?? -1)) > .02) {
+    navPillSet._shineFrac = frac;
+    pill.style.setProperty("--pill-shine-x", (18 + frac * 64).toFixed(1) + "%");
+  }
   pill.style.transform = `translate3d(${(frac * 100).toFixed(2)}%,${(-4 * lift).toFixed(1)}px,0) scaleX(${((stretch || 1) * (1 + .045 * lift)).toFixed(3)}) scaleY(${(1 + .20 * lift).toFixed(3)})`;
 }
 function navPillSpring(view) {
@@ -7092,17 +7185,29 @@ function initPager() {
     navPillSet(pagerIndex(view));
     commitPagerView(view, {haptic: Date.now() < _pagerGestureUntil});
   };
+  // v2.1.4 横滑帧率：scroll 事件可比帧更密，原来每次都读
+  // clientWidth、查 DOM 切类、重置定时器；改 rAF 合并到每帧
+  // 最多处理一次，按钮缓存、选中态只在跨页时切。
+  let pagerScrollRaf = 0, pagerNear = null;
+  const navBtns = $$(".bottom-nav button");
   pager.addEventListener("scroll", () => {
-    if (!pagerMode()) return;
-    const w = pager.clientWidth; if (!w) return;
-    const frac = Math.max(0, Math.min(1, pager.scrollLeft / w));
-    const vel = Math.abs(pager.scrollLeft - _pagerLastLeft);
-    _pagerLastLeft = pager.scrollLeft;
-    navPillSet(frac, 1 + Math.min(.14, vel / w * .9)); // 胶囊跟随+轻拉伸
-    const near = frac > .5 ? "mine" : "shelf";
-    $$(".bottom-nav button").forEach(b => b.classList.toggle("on", b.dataset.view === near));
-    clearTimeout(_pagerSettleTimer);
-    _pagerSettleTimer = setTimeout(settle, 90);
+    if (pagerScrollRaf) return;
+    pagerScrollRaf = requestAnimationFrame(() => {
+      pagerScrollRaf = 0;
+      if (!pagerMode()) return;
+      const w = pager.clientWidth; if (!w) return;
+      const frac = Math.max(0, Math.min(1, pager.scrollLeft / w));
+      const vel = Math.abs(pager.scrollLeft - _pagerLastLeft);
+      _pagerLastLeft = pager.scrollLeft;
+      navPillSet(frac, 1 + Math.min(.14, vel / w * .9)); // 胶囊跟随+轻拉伸
+      const near = frac > .5 ? "mine" : "shelf";
+      if (near !== pagerNear) {
+        pagerNear = near;
+        navBtns.forEach(b => b.classList.toggle("on", b.dataset.view === near));
+      }
+      clearTimeout(_pagerSettleTimer);
+      _pagerSettleTimer = setTimeout(settle, 90);
+    });
   }, {passive: true});
   pager.addEventListener("scrollend", settle, {passive: true});
   let resizeTimer = 0;
@@ -7587,7 +7692,9 @@ function bindEvents() {
       if (!pagerMode() || R || overlayIsOpen() || !$("#reader").classList.contains("hidden")) return;
       const pt = localPoint(e), pager = pagerEl();
       navDrag = {id: e.pointerId, x0: pt.x, y0: pt.y, locked: false,
-        startLeft: pager.scrollLeft, samples: [{x: pt.x, t: performance.now()}]};
+        startLeft: pager.scrollLeft, pagerW: pager.clientWidth,
+        factor: pager.clientWidth / Math.max(1, bottomNav.clientWidth / 2),
+        samples: [{x: pt.x, t: performance.now()}]};
       navPillPressed = true;
       bottomNav.classList.add("nav-pressing");
       haptic("selection");
@@ -7609,8 +7716,8 @@ function bindEvents() {
       }
       const pager = pagerEl();
       // 胶囊行程=导航半宽，对应一整页：按比例放大到轨道位移
-      const factor = pager.clientWidth / Math.max(1, bottomNav.clientWidth / 2);
-      pager.scrollLeft = Math.max(0, Math.min(pager.clientWidth, d.startLeft + dx * factor));
+      // （v2.1.4 宽度/比例在拖动开始时缓存，move 里不读布局）
+      pager.scrollLeft = Math.max(0, Math.min(d.pagerW, d.startLeft + dx * d.factor));
     });
     const navDragEnd = (e, cancelled) => {
       const d = navDrag;
