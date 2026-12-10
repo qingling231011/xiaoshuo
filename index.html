@@ -2990,7 +2990,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.13 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.14 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3052,7 +3052,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.13 · 青灵<br>
+      小说阅读器 v2.1.14 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3186,7 +3186,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.13 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.14 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3226,7 +3226,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.13";
+const APP_VERSION = "2.1.14";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3444,30 +3444,52 @@ if (reducedMotion() && !localStorage.getItem("xs-settings") && !storedSettingsPr
    常静默无-op（泰英真机：设置开+标准、手机震动正常，App 内却没震感），
    原生 Vibrator 单次脉冲才可靠。浏览器走 navigator.vibrate，
    不支持的（iOS Safari、部分 Via/vivo）静默跳过。 */
+/* 基准时长（标准档，v2.1.14 泰英真机：三档没区别、翻页震动顿一下）：
+   旧表 selection 10ms × 0.65/1/1.45 = 7/10/15ms，个位数毫秒差马达
+   还没转起来就停了，人手确实分不出。现基准整体抬高让标准档有存在感，
+   三档倍率拉开到轻 0.55× / 标准 1× / 强 2×（强弱比约 3.6 倍），
+   如 selection 9/16/32、page 14/26/52、boundary 26/48/96ms，
+   一摸就能分。仍全部单次一下不连震，上限 110ms 强档不拖。 */
 const HAPTIC_MS = {
-  selection: 10, tick: 14, light: 12,
-  page: 18, primary: 18, bookmark: 28, bookmarkOff: 18,
-  pickup: 22, selectionLong: 22, boundary: 35, danger: 40,
-  highlight: 24, success: 40, exported: 32, warning: 45,
+  selection: 16, tick: 20, light: 18,
+  page: 26, primary: 26, bookmark: 38, bookmarkOff: 24,
+  pickup: 32, selectionLong: 32, boundary: 48, danger: 55,
+  highlight: 34, success: 55, exported: 44, warning: 60,
 };
 let _lastHapticAt = 0;
-function haptic(kind) {
+let _earlyHapticKind = null, _earlyHapticUntil = 0;
+function haptic(kind, opts) {
   if (settings.haptics === false) return;
   const bridge = window.AndroidBridge;
   const useBridge = !!(bridge && typeof bridge.vibrate === "function");
   if (!useBridge && !navigator.vibrate) return;
-  // 去重：中央处理器与各按钮自带震动可能同点触发，70ms 内只震一次
   const now = performance.now();
+  // 提前震（pointerdown 已震）：同一手势 click 时按钮自带/中央处理器的
+  // 同种震动在 500ms 内不再重复，避免按下震一次、松手又震一次。
+  if (!opts?.early && kind === _earlyHapticKind && now < _earlyHapticUntil) return;
+  // 去重：中央处理器与各按钮自带震动可能同点触发，70ms 内只震一次
   if (now - _lastHapticAt < 70) return;
   _lastHapticAt = now;
-  const base = HAPTIC_MS[kind] ?? 12;
-  const scale = settings.hapticLevel === "light" ? 0.65 : settings.hapticLevel === "strong" ? 1.45 : 1;
-  const ms = Math.max(6, Math.min(65, Math.round(base * scale)));
+  if (opts?.early) { _earlyHapticKind = kind; _earlyHapticUntil = now + 500; }
+  const base = HAPTIC_MS[kind] ?? 18;
+  const scale = settings.hapticLevel === "light" ? 0.55 : settings.hapticLevel === "strong" ? 2 : 1;
+  const ms = Math.max(8, Math.min(110, Math.round(base * scale)));
   try {
     if (useBridge) bridge.vibrate(ms); // App 内原生单次脉冲
     else navigator.vibrate(ms);
   } catch(e) { /* 不支持就算了 */ }
 }
+/* 阅读菜单按钮提前震（v2.1.14）：顶/底栏是固定栏、不参与滚动，
+   pointerdown 立即震跟手，不等松手 click；书签钮除外（添加要先弹
+   备注框、可能取消，震动留到真正加/取消时）。书架/「我的」列表与
+   抽屉/设置/弹窗在可滚动区，pointerdown 震会在滚动起手时误震，
+   仍走 click；底栏本来就是 pointerdown 震。 */
+document.addEventListener("pointerdown", e => {
+  const btn = e.target.closest?.(".read-bar button");
+  if (!btn || btn.disabled || btn.id === "btn-bookmark") return;
+  const kind = (btn.id === "btn-prev-ch" || btn.id === "btn-next-ch") ? "selection" : "light";
+  haptic(kind, {early: true});
+}, true);
 
 /* 中央震动处理器（v1.8.4）：所有可点控件统一分级单次震动，
    含「我的」左上返回、导航、筛选/设置 chip、列表行、开关、步进、
@@ -6148,7 +6170,7 @@ function turnTarget(dir) { // 返回 {chapter,page} 或 null
   }
   return null;
 }
-function commitTurn(target) {
+function commitTurn(target, hapticFired) {
   R.chapter = target.chapter;
   R.anchorPara = 0;
   const layer = buildPagedLayer(R.chapter);
@@ -6159,7 +6181,7 @@ function commitTurn(target) {
   R.anchorPara = firstParaOnPage(layer, R.page);
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
-  haptic("page");
+  if (!hapticFired) haptic("page"); // 点按已在 pointerdown 震过的不重复
   prebuildAdjacent();
 }
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
@@ -6229,7 +6251,7 @@ function finishTurn(state, commit) {
     st.appendChild(state.nextLayer);
     R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
     bindChapterEndButtons(); updateReaderChrome(); saveProgress();
-    haptic("page");
+    if (!state.hapticFired) haptic("page"); // 已在触摸/阈值瞬间震过的不重复
   } else {
     st.appendChild(R.layer);
     updateStatusLine();
@@ -6299,18 +6321,26 @@ function setSlideCover(state, dx) {
   }
 }
 
-function animateTurn(dir) {
+function animateTurn(dir, opts) {
   if (!R || isScrollView()) return false;
   if (R.animating && turnAnim) turnAnim.finish(); // 快速连翻：先收尾再翻
   const target = turnTarget(dir);
-  if (!target) { haptic("boundary"); toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false; }
-  if (settings.mode === "none") { commitTurn(target); return true; }
+  if (!target) {
+    if (!opts?.hapticFired) haptic("boundary"); // 点按已在 pointerdown 钝震过
+    toast(dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return false;
+  }
+  // v2.1.14 震动时机：点按在 pointerdown 已震（opts.hapticFired）；
+  // 键盘/自动阅读/无动画拖拽等其余入口在翻页启动瞬间震，
+  // 不再等 360ms 动画结束才震（旧版「顿一下」根源）。
+  if (!opts?.hapticFired) haptic("page");
+  if (settings.mode === "none") { commitTurn(target, true); return true; }
   const state = buildTurn(dir);
+  state.hapticFired = true;
   setupSlideCover(state);
   runTurnAnim(state, reducedMotion() ? 1 : 360, easeOutCubic, k => setSlideCover(state, -dir * state.pw * k), true);
   return true;
 }
-function nextPage() {
+function nextPage(opts) {
   if (!R) return;
   if (!autoRead.on) R.lastInteract = Date.now(); // 自动阅读翻页不算用户活跃
   if (isScrollView()) {
@@ -6318,9 +6348,9 @@ function nextPage() {
     if (w.scrollTop + w.clientHeight >= w.scrollHeight - 30) {
       if (R.chapter < R.book.chapters.length - 1) gotoChapter(R.chapter + 1, 0); else toast("已经是最后一章了");
     } else w.scrollBy({top: w.clientHeight * .88, behavior: reducedMotion() ? "auto" : "smooth"});
-  } else animateTurn(1);
+  } else animateTurn(1, opts);
 }
-function prevPage() {
+function prevPage(opts) {
   if (!R) return;
   if (!autoRead.on) R.lastInteract = Date.now();
   if (isScrollView()) {
@@ -6329,7 +6359,7 @@ function prevPage() {
       if (R.chapter > 0) { gotoChapter(R.chapter - 1, 0); requestAnimationFrame(() => { const nw = $("#scroll-wrap"); if (nw) nw.scrollTop = nw.scrollHeight; }); }
       else toast("已经是第一章了");
     } else w.scrollBy({top: -w.clientHeight * .88, behavior: reducedMotion() ? "auto" : "smooth"});
-  } else animateTurn(-1);
+  } else animateTurn(-1, opts);
 }
 
 /* ================= 手势：拖动翻页 / 长按选文 / Alt 拖选 =================
@@ -6447,6 +6477,24 @@ function readerPointerDown(e) {
              markId: e.target.closest?.("mark.hl")?.dataset.hl || null,
              samples: [], pointerId: e.pointerId};
   gesture.longTimer = setTimeout(() => startLongPress(gesture), 420);
+  /* v2.1.14 点按翻页震动提前到触摸瞬间（泰英：点击后立马震，不要
+     顿一下）：旧版要等松手 pointerup 判定点按、再等 360ms 翻页
+     动画结束 finishTurn 才震。现手指落在左右翻页区即震 page，
+     到头无页即钝震 boundary；同手势提交翻页不再震第二次
+     （g.earlyHaptic 标记贯穿点按/拖拽提交）。划线标记、图片/脚注、
+     自动阅读中（点按是停自动）不预震，各走原反馈。中间区不预震：
+     可能长按选文/拖拽，菜单开关在松手 toggle 瞬间震。
+     侧区起手拖拽回弹取消时已给过一次按下反馈，不再补震。 */
+  if (!isDesktop() && !autoRead.on && !gesture.markId &&
+      !e.target.closest?.(".para img.zoomable,.footnote-ref")) {
+    const W = localWidth();
+    const dir = lp.x < W * .3 ? -1 : lp.x > W * .7 ? 1 : 0;
+    if (dir) {
+      gesture.earlyDir = dir;
+      gesture.earlyHaptic = true;
+      haptic(turnTarget(dir) ? "page" : "boundary");
+    }
+  }
 }
 function readerPointerMove(e) {
   if (!gesture || !R) return;
@@ -6499,7 +6547,12 @@ function readerPointerMove(e) {
       return;
     }
     g.dir = dx < 0 ? 1 : -1;
-    if (!turnTarget(g.dir)) { g.dead = true; g.dragging = true; return; }
+    if (!turnTarget(g.dir)) {
+      g.dead = true; g.dragging = true;
+      // 拖到头顶住：方向明确瞬间钝震，不等松手（侧区按下已钝震过的不重复）
+      if (!g.earlyHaptic || g.earlyDir !== g.dir) { g.earlyHaptic = true; g.earlyDir = g.dir; haptic("boundary"); }
+      return;
+    }
     if (settings.mode === "none") { g.dragging = true; g.dx = dx; return; }
     g.state = buildTurn(g.dir);
     setupSlideCover(g.state);
@@ -6520,6 +6573,14 @@ function readerPointerMove(e) {
         if (gesture === g && g.dragging && !g.dead) setSlideCover(g.state, g.dx);
       });
     } else g.dx = dx;
+    // v2.1.14 拖拽翻页越过提交阈值瞬间震（滑动/覆盖 progress>25%、
+    // 无动画 |dx|>46px，与松手提交判定同阈值）；没越过就松手回弹
+    // 取消不震（侧区起手已在 pointerdown 给过按下反馈的不重复）。
+    if (!g.earlyHaptic) {
+      const crossed = settings.mode === "none" ? Math.abs(g.dx || 0) > 46
+        : Math.abs(g.dx || 0) / (g.state?.pw || paperWidth()) > .25;
+      if (crossed) { g.earlyHaptic = true; g.earlyDir = g.dir; haptic("page"); }
+    }
     if (g.samples.length > 24) g.samples.shift();
   }
 }
@@ -6561,9 +6622,12 @@ function readerPointerUp(e) {
   if (g.scroll) { setTimeout(checkSelection, 30); return; } // 电脑拖动选字松手后弹菜单
   const lp = localPoint(e), dx = lp.x - g.x, dy = lp.y - g.y, dt = Date.now() - g.t;
   if (g.dragging) {
-    if (g.dead) { haptic("boundary"); toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return; }
+    if (g.dead) {
+      if (!g.earlyHaptic) haptic("boundary"); // 一般已在按下/拖动明确方向时钝震
+      toast(g.dir > 0 ? "已经是最后一页了" : "已经是第一页了"); return;
+    }
     if (settings.mode === "none") {
-      if (Math.abs(dx) > 46) animateTurn(g.dir);
+      if (Math.abs(dx) > 46) animateTurn(g.dir, {hapticFired: !!g.earlyHaptic});
       return;
     }
     if (g.dragRaf) { cancelAnimationFrame(g.dragRaf); g.dragRaf = 0; }
@@ -6571,6 +6635,10 @@ function readerPointerUp(e) {
     const pw = state.pw;
     const progress = Math.abs(g.dx || 0) / pw;
     const commit = progress > .25 || (vel > .45 && progress > .04);
+    // 快速甩页靠速度提交、没越过 25% 阈值的，松手提交瞬间震，
+    // 不等回弹/完成动画结束；回弹取消（commit=false）不震。
+    if (commit && !g.earlyHaptic) { g.earlyHaptic = true; haptic("page"); }
+    state.hapticFired = !!g.earlyHaptic;
     const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
     const dur = Math.max(140, Math.min(320, Math.abs(to - from) / Math.max(vel, 1.2)));
     runTurnAnim(state, dur, easeOutCubic, k => setSlideCover(state, from + (to - from) * k), commit);
@@ -6580,15 +6648,15 @@ function readerPointerUp(e) {
   if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || dt > 450) return;
   const sel = window.getSelection();
   if (sel && !sel.isCollapsed && String(sel).length) return;
-  if (autoRead.on) { stopAutoRead(true); return; }
+  if (autoRead.on) { haptic("light"); stopAutoRead(true); return; }
   if (document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".para img.zoomable,.footnote-ref")) return;
   const markId = g.markId || document.elementFromPoint(e.clientX, e.clientY)?.closest?.("mark.hl")?.dataset.hl;
-  if (markId) { openHighlightPop(markId, lp.x, lp.y); return; }
+  if (markId) { haptic("light"); openHighlightPop(markId, lp.x, lp.y); return; }
   const x = lp.x, W = localWidth();
-  if (isDesktop()) $("#reader").classList.toggle("bars-on"); // 电脑端点按只开关菜单，不翻页
-  else if (x < W * .3) prevPage();
-  else if (x > W * .7) nextPage();
-  else $("#reader").classList.toggle("bars-on");
+  if (isDesktop()) { haptic("light"); $("#reader").classList.toggle("bars-on"); } // 电脑端点按只开关菜单，不翻页
+  else if (x < W * .3) prevPage({hapticFired: !!g.earlyHaptic});
+  else if (x > W * .7) nextPage({hapticFired: !!g.earlyHaptic});
+  else { haptic("light"); $("#reader").classList.toggle("bars-on"); } // 中间点按：菜单开关瞬间震（按下时不能预震，可能长按/拖拽）
 }
 function readerPointerCancel() {
   selPointerDown = false;
