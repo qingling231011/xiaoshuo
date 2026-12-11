@@ -2626,6 +2626,30 @@ body.night .sheet-grip{background:rgba(var(--night-sheen-rgb),.65)}
 #more-sheet .menu-list{display:flex;flex-direction:column;gap:6px}
 @media(min-width:900px){.sheet{max-height:min(72dvh,640px)}}
 
+/* ================= v2.1.16 APK 更新改玻璃 sheet（泰英） =================
+   旧版更新流程全是原生界面：壳 AlertDialog 提示新版、下载只有 toast、
+   安装确认/未知来源全是系统样式，与设置 sheet 完全不搭。现改成：
+   壳只负责查版本/下载/拉起安装，所有 App 内界面都由网页玻璃 sheet
+   渲染（与设置/更多同款矮 sheet：玻璃材质、圆角、主题色、日夜、
+   抓杠下拉/遮罩/返回关闭、震动一致），壳通过 __onApkUpdate 实时推
+   状态（检测中/有新版/下载进度/已下载/已是最新/失败/需开权限）。
+   唯一改不了的是最后一步：拉起的系统安装器和未知来源授权页是
+   安卓系统自己的界面，App 改不了，sheet 文案里如实说明。 */
+#apk-update-sheet .apk-body{padding:2px 4px 8px}
+#apk-update-sheet .apk-ver{font-size:15px;line-height:1.6}
+#apk-update-sheet .apk-note{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--shelf-sub)}
+#apk-update-sheet .apk-actions{display:flex;gap:10px;margin-top:16px}
+#apk-update-sheet .apk-actions .btn{flex:1;padding:11px 0;font-size:15px}
+#apk-update-sheet .apk-progress{height:10px;border-radius:99px;margin:14px 0 8px;
+  background:rgba(var(--accent-rgb),.16);overflow:hidden}
+#apk-update-sheet .apk-progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .18s linear}
+#apk-update-sheet .apk-meta{font-size:13px;color:var(--shelf-sub);line-height:1.6}
+#apk-update-sheet .apk-spin{width:26px;height:26px;border-radius:50%;margin:6px auto 12px;
+  border:3px solid rgba(var(--accent-rgb),.25);border-top-color:var(--accent);
+  animation:apk-spin .8s linear infinite}
+@keyframes apk-spin{to{transform:rotate(360deg)}}
+
 /* ================= v2.1.3 交互收敛（泰英批准审计 1-6） =================
    手机端设置/更多 sheet 去掉 ×（抓杠下拉/点遮罩/返回键关闭已够，
    × 与抓杠重复），桌面端保留 ×（鼠标拖抓杠不顺手）；全屏转正同手机。
@@ -3005,7 +3029,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.15 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.16 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3067,7 +3091,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.15 · 青灵<br>
+      小说阅读器 v2.1.16 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3201,7 +3225,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.15 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.16 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3211,6 +3235,14 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
   <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
   <h3 class="sheet-title" id="more-title"></h3>
   <div class="sheet-scroll" id="more-scroll"><div class="menu-list" id="more-list"></div></div>
+</section>
+
+<!-- APK 更新（v2.1.16 玻璃 sheet，与设置/更多同款矮 sheet） -->
+<section class="sheet" id="apk-update-sheet" role="dialog" aria-modal="true" aria-label="APK 更新">
+  <button class="panel-close" id="apk-update-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
+  <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
+  <h3 class="sheet-title" id="apk-update-title">检测 APK 更新</h3>
+  <div class="sheet-scroll"><div class="apk-body" id="apk-update-body"></div></div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -3241,7 +3273,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.15";
+const APP_VERSION = "2.1.16";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4401,7 +4433,8 @@ function overlayIsOpen() {
   return !!document.querySelector("#modal-root .modal-wrap, .img-zoom-wrap")
     || $("#drawer")?.classList.contains("on")
     || $("#settings-sheet")?.classList.contains("on")
-    || $("#more-sheet")?.classList.contains("on");
+    || $("#more-sheet")?.classList.contains("on")
+    || $("#apk-update-sheet")?.classList.contains("on");
 }
 function syncOverlayLock() {
   const open = overlayIsOpen();
@@ -6823,18 +6856,18 @@ function renderDrawerList() {
    不建层；关闭动画结束或迟迟没打开就撤，不常驻占显存。 */
 let _sheetWarmTimer = 0;
 function warmSheets() {
-  ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.add("sheet-warm"));
+  ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.add("sheet-warm"));
   clearTimeout(_sheetWarmTimer);
   _sheetWarmTimer = setTimeout(() => {
     if (!overlayIsOpen())
-      ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
   }, 1600);
 }
 function unwarmSheetsLater() {
   clearTimeout(_sheetWarmTimer);
   _sheetWarmTimer = setTimeout(() => {
     if (!overlayIsOpen())
-      ["#settings-sheet", "#more-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
   }, 560);
 }
 function openSettings(source) {
@@ -6853,11 +6886,12 @@ function openSettings(source) {
 }
 function closePanels() {
   pulseAnimating(480);
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#more-sheet")?.classList.contains("on")) haptic("light");
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#apk-update-sheet")?.classList.contains("on")) haptic("light");
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
   const ms = $("#more-sheet"); if (ms) ms.classList.remove("on");
+  const as = $("#apk-update-sheet"); if (as) as.classList.remove("on");
   hideSelPop();
   syncOverlayLock();
   unwarmSheetsLater(); // v2.1.5 关闭动画结束撤预热合成层
@@ -8519,8 +8553,15 @@ function bindEvents() {
         <p class="mine-card-note">检测到新版应用后，在应用内下载并安装，书架数据不丢；网页内容打开即是最新，不用等应用更新。</p>`;
       androidRow.querySelector("#btn-apk-update").onclick = () => {
         haptic("selection");
-        toast("正在检测安卓版更新…");
-        try { bridge.checkUpdate(); } catch(e) { toast("检测失败，请稍后再试", 3600); }
+        if (!apkHasNewBridge()) {
+          // 旧壳（v1.0.12 及以前）没有新桥方法：走旧流程（原生弹窗），
+          // sheet 里不骗人——直接旧检测，提示装新版壳才有玻璃更新界面。
+          toast("正在检测安卓版更新…（当前壳较旧，更新界面仍是系统样式，装新版壳后改为玻璃界面）", 4200);
+          try { bridge.checkUpdate(); } catch(e) { toast("检测失败，请稍后再试", 3600); }
+          return;
+        }
+        renderApkUpdate({state: "checking"});
+        try { bridge.checkUpdate(); } catch(e) { renderApkUpdate({state: "error", message: "检测失败，请稍后再试"}); }
       };
     } else {
       androidRow.innerHTML = `<div class="version-row" style="margin-top:0"><span class="cur">安卓版</span><a class="btn" href="https://github.com/qingling231011/xiaoshuo/releases/latest" target="_blank" rel="noopener" style="text-decoration:none">下载 APK</a></div>
@@ -8765,6 +8806,115 @@ function compareVersion(a, b) {
   for (let i = 0; i < 3; i++) { if ((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); }
   return 0;
 }
+/* ================= v2.1.16 APK 更新玻璃 sheet（泰英） =================
+   壳把更新状态推给网页（window.__onApkUpdate，见壳 MainActivity），
+   网页用与设置/更多同款矮 sheet 渲染：检测中/有新版/下载进度/
+   已下载待安装/已是最新/失败/需开安装权限/已取消。壳不再弹原生
+   AlertDialog，下载进度/速度/大小实时推。最后一步拉起系统安装器
+   是安卓系统自己的界面，App 改不了，sheet 文案如实说明。
+   壳的原生 Toast 也一并剥离：壳内提示（导出保存/下载失败等）改走
+   window.__onShellToast → 网页玻璃 toast；崩溃提示改走
+   window.__onShellNotice → 网页玻璃弹窗（壳在页面加载完后才推，
+   页面没起来时壳留原生 Toast 兜底一次，见壳注释）。
+   旧壳（v1.0.12 及以前）没有新桥方法时自动回退旧流程（原生弹窗），
+   并在 sheet 里提示装新版壳才能用玻璃更新界面。 */
+let apkCur = null; // 壳推来的最后一次更新状态
+function apkBridge() { const b = window.AndroidBridge; return b && b.downloadApkUpdate ? b : null; }
+function apkHasNewBridge() { return !!apkBridge(); }
+function apkFmtSize(n) {
+  n = +n || 0;
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+function apkFmtSpeed(n) {
+  n = +n || 0;
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB/s";
+  return Math.max(1, Math.round(n / 1024)) + " KB/s";
+}
+function openApkSheet() {
+  warmSheets(); haptic("light");
+  const sc = $("#apk-update-sheet .sheet-scroll"); if (sc) sc.scrollTop = 0;
+  $("#scrim").classList.add("on");
+  $("#apk-update-sheet").classList.add("on");
+  syncOverlayLock();
+}
+function renderApkUpdate(st) {
+  apkCur = st || apkCur || {state: "checking"};
+  const s = apkCur;
+  const title = $("#apk-update-title"), body = $("#apk-update-body");
+  if (!title || !body) return;
+  const cur = (() => { try { return window.AndroidBridge && window.AndroidBridge.appVersion ? "v" + window.AndroidBridge.appVersion() : ""; } catch(e) { return ""; } })();
+  const note = `<p class="apk-note">下载后点安装，书架数据不丢。最后一步会打开安卓系统安装界面完成安装——那是系统自己的界面，应用改不了，按提示确认安装即可。</p>`;
+  const closeBtn = `<button class="btn" data-apk="close">以后再说</button>`;
+  const pct = s.total > 0 ? Math.min(100, Math.round(100 * (s.downloaded || 0) / s.total)) : 0;
+  if (s.state === "checking") {
+    title.textContent = "检测 APK 更新";
+    body.innerHTML = `<div class="apk-spin"></div><p class="apk-ver" style="text-align:center">正在问 GitHub 有没有新版…</p><p class="apk-note" style="text-align:center">当前安卓版 ${esc(cur)}</p><div class="apk-actions">${closeBtn}</div>`;
+  } else if (s.state === "available") {
+    title.textContent = "发现新版应用";
+    body.innerHTML = `<p class="apk-ver">当前 ${esc(cur)} → 新版 <b>v${esc(s.version || "")}</b></p>${note}<div class="apk-actions">${closeBtn}<button class="btn primary" data-apk="download">下载安装</button></div>`;
+  } else if (s.state === "downloading") {
+    title.textContent = "正在下载新版";
+    body.innerHTML = `<p class="apk-ver">新版 <b>v${esc(s.version || "")}</b></p>
+      <div class="apk-progress"><i style="width:${pct}%"></i></div>
+      <p class="apk-meta">已下载 ${apkFmtSize(s.downloaded)} / ${apkFmtSize(s.total)} · ${apkFmtSpeed(s.speed)} · ${pct}%</p>
+      <p class="apk-note">下载在后台继续，切走再回来进度还在；取消后安装包会删掉，不占地方。</p>
+      <div class="apk-actions"><button class="btn" data-apk="cancel">取消下载</button></div>`;
+  } else if (s.state === "downloaded") {
+    title.textContent = "已下载完成";
+    body.innerHTML = `<p class="apk-ver">新版 <b>v${esc(s.version || "")}</b> 已下载（${apkFmtSize(s.total)}），可以安装了。</p>${note}<div class="apk-actions"><button class="btn" data-apk="close">稍后再装</button><button class="btn primary" data-apk="install">安装</button></div>`;
+  } else if (s.state === "uptodate") {
+    title.textContent = "已是最新版本";
+    body.innerHTML = `<p class="apk-ver">安卓版 ${esc(cur)} 已是最新，不用更新。</p><div class="apk-actions"><button class="btn primary" data-apk="close">知道了</button></div>`;
+  } else if (s.state === "needsPermission") {
+    title.textContent = "需要允许安装未知应用";
+    body.innerHTML = `<p class="apk-ver">新版已下载好，但系统还没允许本应用安装未知应用。</p><p class="apk-note">点下面去系统设置里打开「允许安装未知应用」，回来再点安装。这是系统自己的授权页，应用改不了样式。</p><div class="apk-actions"><button class="btn" data-apk="close">稍后再说</button><button class="btn primary" data-apk="permission">去开启权限</button></div>`;
+  } else if (s.state === "cancelled") {
+    title.textContent = "已取消下载";
+    body.innerHTML = `<p class="apk-ver">下载已取消，安装包已删掉，书架不受影响。</p><div class="apk-actions"><button class="btn" data-apk="close">知道了</button><button class="btn primary" data-apk="retry">重新下载</button></div>`;
+  } else { // error
+    title.textContent = "检测更新失败";
+    body.innerHTML = `<p class="apk-ver">${esc(s.message || "网络异常，请检查网络后重试")}</p><p class="apk-note">书架数据不受影响，稍后可以再试一次。</p><div class="apk-actions"><button class="btn" data-apk="close">知道了</button><button class="btn primary" data-apk="retry">再试一次</button></div>`;
+  }
+  body.querySelectorAll("[data-apk]").forEach(btn => {
+    btn.onclick = () => {
+      const a = btn.dataset.apk; const b = apkBridge();
+      haptic(a === "download" || a === "install" || a === "retry" ? "primary" : "light");
+      if (a === "close") { closePanels(); return; }
+      if (!b) { toast("请先更新到新版壳，再用玻璃更新界面", 3600); return; }
+      try {
+        if (a === "download" || a === "retry") { renderApkUpdate({state: "downloading", version: apkCur.version, downloaded: 0, total: apkCur.total || 0, speed: 0}); b.downloadApkUpdate(); }
+        else if (a === "install") { renderApkUpdate({state: "checking"}); $("#apk-update-title").textContent = "正在打开安装界面"; b.installApkUpdate(); }
+        else if (a === "cancel") b.cancelApkDownload();
+        else if (a === "permission") b.openInstallPermission();
+      } catch(e) { toast("操作失败，请稍后再试", 3600); }
+    };
+  });
+  openApkSheet();
+}
+window.__onApkUpdate = st => { try { renderApkUpdate(typeof st === "string" ? JSON.parse(st) : st); } catch(e) {} };
+/* 壳的原生 Toast / 崩溃弹窗改走网页玻璃 UI（v2.1.16 全面剥离原生界面）。 */
+window.__onShellToast = msg => { try { toast(String(msg || ""), 3600); } catch(e) {} };
+window.__onShellNotice = o => {
+  try {
+    const d = typeof o === "string" ? JSON.parse(o) : o;
+    const w = showModal(`<h3>${esc(d.title || "提示")}</h3><p style="white-space:pre-wrap">${esc(d.text || "")}</p><div class="modal-btns"><button class="btn primary" data-x="ok">知道了</button></div>`);
+    w.querySelector('[data-x="ok"]').onclick = () => { haptic("light"); closeModal(); };
+  } catch(e) {}
+};
+/* 切回前台时，若有下载在跑或已下载待安装，让壳把最新状态再推一次
+   （后台切走再回来进度不断；已下载好回来直接看到安装按钮）。 */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  try {
+    const b = apkBridge();
+    if (b && b.requestApkUpdateState && apkCur && (apkCur.state === "downloading" || apkCur.state === "downloaded")) b.requestApkUpdateState();
+  } catch(e) {}
+});
+$("#apk-update-close").onclick = closePanels;
+attachSheetDrag($("#apk-update-sheet"));
+
 let _updateCheckPromise = null;
 async function checkForUpdate(btn) {
   if (_updateCheckPromise) return _updateCheckPromise; // 连点/并发只跑一次、只弹一个提示

@@ -2,7 +2,6 @@ package com.qingling.xiaoshuo;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -76,7 +75,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.12";
+    private static final String APP_VERSION = "1.0.13";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -99,6 +98,16 @@ public class MainActivity extends Activity {
     // 同一份，不会像 file:// 那样把数据劈成两份。
     private volatile boolean offlineFallback = false;
     private volatile boolean pageFinishedOnce = false;
+    // v1.0.13 APK 更新玻璃化（泰英：App 内界面全部剥离原生安卓样式，
+    // 改走网页玻璃弹窗；系统安装器最后一步改不了除外）：更新流程的
+    // 状态全部存在这里，壳只推状态给网页渲染，不再弹原生 AlertDialog。
+    private volatile String pendingUpdateUrl = null;
+    private volatile String pendingUpdateVersion = null;
+    private volatile File downloadedApk = null;
+    private volatile boolean apkDownloadRunning = false;
+    private volatile boolean apkCancelRequested = false;
+    private volatile String lastApkStateJson = null; // 最后一次推给网页的更新状态
+    private volatile String pendingCrashNotice = null; // 启动时崩溃提示，等页面起来再推玻璃弹窗
     private View splashView;
     private TextView splashTitle;
     private FrameLayout rootFrame;
@@ -183,11 +192,9 @@ public class MainActivity extends Activity {
             String text = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
             f.delete();
             String summary = text.length() > 900 ? text.substring(0, 900) : text;
-            new AlertDialog.Builder(this)
-                    .setTitle("上次打开崩溃了")
-                    .setMessage("崩溃日志已存到下载文件夹 xiaoshuo-crash.log，发给青灵就能定位。\n\n" + summary)
-                    .setPositiveButton("知道了", null)
-                    .show();
+            // v1.0.13：不再弹原生 AlertDialog——页面还没起来时先存着，
+            // onPageFinished 后推给网页，用玻璃弹窗显示（见 maybeShowCrashNotice）。
+            pendingCrashNotice = "崩溃日志已存到下载文件夹 xiaoshuo-crash.log，发给青灵就能定位。\n\n" + summary;
         } catch (Throwable ignored) { }
     }
 
@@ -498,6 +505,7 @@ public class MainActivity extends Activity {
                 injectDownloadHook();
                 applyImmersive();
                 dismissSplashWhenPainted();
+                maybeShowCrashNotice();
             }
 
             @Override
@@ -513,15 +521,23 @@ public class MainActivity extends Activity {
                 }
                 if (request.isForMainFrame() && !fallbackShown) {
                     fallbackShown = true;
+                    // v1.0.13：兜底错误页也跟随系统日/夜、圆角玻璃卡样式，
+                    // 不再是白底蓝按钮的老样式（仍是网页，不是原生对话框）。
                     String html = "<!doctype html><html lang=zh><meta charset=utf-8>"
                             + "<meta name=viewport content='width=device-width,initial-scale=1'>"
-                            + "<body style='font-family:sans-serif;background:#f4f8fc;color:#123;"
-                            + "display:flex;flex-direction:column;align-items:center;justify-content:center;"
-                            + "height:100vh;margin:0;text-align:center'>"
-                            + "<h2>小说阅读器</h2><p>网络没连上，书架暂时打不开。<br>连上网后点重试。</p>"
-                            + "<button style='font-size:18px;padding:12px 36px;border:0;border-radius:999px;"
-                            + "background:#0a84ff;color:#fff' onclick=\"location.href='" + HOME_URL + "'\">重试</button>"
-                            + "</body></html>";
+                            + "<meta name=color-scheme content='light dark'>"
+                            + "<style>body{font-family:sans-serif;margin:0;min-height:100vh;display:flex;"
+                            + "align-items:center;justify-content:center;text-align:center;"
+                            + "background:#eaf2fb;color:#123}"
+                            + "@media(prefers-color-scheme:dark){body{background:#1c222c;color:#e8f1fb}}"
+                            + ".card{background:rgba(255,255,255,.72);border-radius:28px;padding:32px 28px;"
+                            + "box-shadow:0 12px 40px rgba(20,60,120,.18);max-width:320px;margin:16px}"
+                            + "@media(prefers-color-scheme:dark){.card{background:rgba(38,48,64,.82)}}"
+                            + "button{font-size:17px;padding:12px 40px;border:0;border-radius:999px;"
+                            + "background:linear-gradient(160deg,#6db3f2,#2f7fe0);color:#fff}</style>"
+                            + "<body><div class=card><h2>小说阅读器</h2>"
+                            + "<p>网络没连上，书架暂时打不开。<br>连上网后点重试。</p>"
+                            + "<button onclick=\"location.href='" + HOME_URL + "'\">重试</button></div></body></html>";
                     view.loadDataWithBaseURL(HOME_URL, html, "text/html", "utf-8", null);
                     dismissSplash();
                 }
@@ -728,8 +744,49 @@ public class MainActivity extends Activity {
         if (webView != null) webView.saveState(outState);
     }
 
+    // v1.0.13 全面剥离原生界面（泰英）：壳内提示（更新/下载/导出/
+    // 安装等）全部走网页玻璃 toast；页面还没起来时才用原生 Toast 兜底一次。
+    private void pushToWeb(String js) {
+        try {
+            WebView w = webView;
+            if (w == null) return;
+            runOnUiThread(() -> { try { w.evaluateJavascript(js, null); } catch (Throwable ignored) { } });
+        } catch (Throwable ignored) { }
+    }
     private void toast(String msg) {
-        runOnUiThread(() -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
+        if (pageFinishedOnce) {
+            pushToWeb("window.__onShellToast && window.__onShellToast(" + JSONObject.quote(msg) + ")");
+            return;
+        }
+        final String m = msg;
+        runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show());
+    }
+    // 崩溃提示：页面起来后用网页玻璃弹窗显示（v2.1.16 __onShellNotice）。
+    private void maybeShowCrashNotice() {
+        String notice = pendingCrashNotice;
+        if (notice == null) return;
+        pendingCrashNotice = null;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("title", "上次打开崩溃了");
+            o.put("text", notice);
+            pushToWeb("window.__onShellNotice && window.__onShellNotice(" + o.toString() + ")");
+        } catch (Throwable ignored) { }
+    }
+    // 把更新状态推给网页玻璃 sheet（v2.1.16 __onApkUpdate）。
+    private void pushApkState(JSONObject st) {
+        try {
+            lastApkStateJson = st.toString();
+            pushToWeb("window.__onApkUpdate && window.__onApkUpdate(" + lastApkStateJson + ")");
+        } catch (Throwable ignored) { }
+    }
+    private JSONObject apkState(String state) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("state", state);
+            if (pendingUpdateVersion != null) o.put("version", pendingUpdateVersion);
+            return o;
+        } catch (Throwable e) { return new JSONObject(); }
     }
 
     /** Intercept blob: anchor downloads (backup zip / notes export) -> native save. */
@@ -782,6 +839,37 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkUpdate() { maybeCheckUpdate(true); }
+
+        // v1.0.13 APK 更新玻璃化：网页 sheet 里的按钮调这些方法，壳只负责
+        // 查版本/下载/拉起安装，所有界面由网页玻璃 sheet 渲染。
+        @JavascriptInterface
+        public void downloadApkUpdate() { startApkDownload(); }
+        @JavascriptInterface
+        public void cancelApkDownload() { apkCancelRequested = true; }
+        @JavascriptInterface
+        public void installApkUpdate() {
+            File apk = downloadedApk;
+            if (apk == null || !apk.exists() || apk.length() == 0) {
+                try { JSONObject o = apkState("error"); o.put("message", "安装包还没下载好，请先点下载安装"); pushApkState(o); } catch (Throwable ignored) { }
+                return;
+            }
+            installApk(apk);
+        }
+        @JavascriptInterface
+        public void openInstallPermission() {
+            try {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(settings);
+            } catch (Throwable ignored) { }
+        }
+        // 切回前台时网页问壳要最新更新状态（下载在后台继续，回来进度不断）。
+        @JavascriptInterface
+        public void requestApkUpdateState() {
+            try {
+                if (lastApkStateJson != null) pushToWeb("window.__onApkUpdate && window.__onApkUpdate(" + lastApkStateJson + ")");
+            } catch (Throwable ignored) { }
+        }
 
         // v1.0.11 原生震动桥（泰英真机：设置开+标准、手机震动正常，
         // App 内却没震感）：Android WebView 的 navigator.vibrate 即使
@@ -865,21 +953,21 @@ public class MainActivity extends Activity {
             try {
                 UpdateInfo info = checkForUpdate();
                 if (info != null && compareVersions(info.version, APP_VERSION) > 0) {
-                    final String url = info.apkUrl;
-                    final String remote = info.version;
-                    runOnUiThread(() -> new AlertDialog.Builder(this)
-                            .setTitle("发现新版应用 v" + remote)
-                            .setMessage("下载后会拉起安装，书架数据不会丢。")
-                            .setPositiveButton("下载安装", (d, w) -> downloadAndInstall(url))
-                            .setNegativeButton("以后再说", null)
-                            .show());
+                    // v1.0.13：不再弹原生 AlertDialog——把新版推给网页玻璃 sheet，
+                    // 泰英在 sheet 里点「下载安装」才开始下载。
+                    pendingUpdateUrl = info.apkUrl;
+                    pendingUpdateVersion = info.version;
+                    downloadedApk = null;
+                    JSONObject o = apkState("available");
+                    o.put("version", info.version);
+                    pushApkState(o);
                 } else if (manual) {
-                    toast("已是最新版本（安卓版 v" + APP_VERSION + "）");
+                    pushApkState(apkState("uptodate"));
                 }
             } catch (UpdateCheckException e) {
-                if (manual) toast(e.getMessage());
+                if (manual) { JSONObject o = apkState("error"); o.put("message", e.getMessage()); pushApkState(o); }
             } catch (Exception e) {
-                if (manual) toast("检测更新失败：网络异常，请检查网络后重试");
+                if (manual) { JSONObject o = apkState("error"); o.put("message", "检测更新失败：网络异常，请检查网络后重试"); pushApkState(o); }
             }
         }).start();
     }
@@ -1040,56 +1128,94 @@ public class MainActivity extends Activity {
         catch (Exception e) { return 0; }
     }
 
-    private void downloadAndInstall(String url) {
-        toast("正在下载新版…");
+    // v1.0.13：下载进度实时推给网页玻璃 sheet（约每 200ms 或 1% 推一次，
+    // 含已下载/总量/速度/百分比）；可取消（删掉未下完的包）；重复点下载
+    // 不会重复开线程；下载在独立线程跑，切后台继续；失败不丢书架。
+    private void startApkDownload() {
+        final String url = pendingUpdateUrl;
+        if (url == null) {
+            JSONObject o = apkState("error"); try { o.put("message", "请先点检测APK更新，再下载"); } catch (Throwable ignored) { }
+            pushApkState(o); return;
+        }
+        if (apkDownloadRunning) { requestApkUpdateState(); return; }
+        if (downloadedApk != null && downloadedApk.exists() && downloadedApk.length() > 0) {
+            try { JSONObject o = apkState("downloaded"); o.put("total", downloadedApk.length()); pushApkState(o); } catch (Throwable ignored) { }
+            return;
+        }
+        apkDownloadRunning = true;
+        apkCancelRequested = false;
         new Thread(() -> {
+            File apk = null;
             try {
                 File dir = new File(getCacheDir(), "updates");
                 if (!dir.exists()) dir.mkdirs();
-                File apk = new File(dir, "xiaoshuo-update.apk");
+                apk = new File(dir, "xiaoshuo-update.apk");
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
                 conn.setRequestProperty("User-Agent", "XiaoshuoApp/" + APP_VERSION);
                 conn.setInstanceFollowRedirects(true);
                 conn.setConnectTimeout(15000);
                 conn.setReadTimeout(60000);
                 int code = conn.getResponseCode();
-                if (code == 404) {
-                    toast("下载失败：新版安装包还没上传完整，请稍后再试");
-                    return;
-                }
-                if (code == 403 || code == 429) {
-                    toast("下载失败：GitHub 暂时限制了访问（" + code + "），请过一会儿再试");
-                    return;
-                }
-                if (code != 200) {
-                    toast("下载失败：GitHub 返回 " + code + "，请稍后再试");
-                    return;
-                }
+                if (code == 404) { failDownload(apk, "下载失败：新版安装包还没上传完整，请稍后再试"); return; }
+                if (code == 403 || code == 429) { failDownload(apk, "下载失败：GitHub 暂时限制了访问（" + code + "），请过一会儿再试"); return; }
+                if (code != 200) { failDownload(apk, "下载失败：GitHub 返回 " + code + "，请稍后再试"); return; }
+                long total = conn.getContentLengthLong();
+                long done = 0;
+                long startMs = System.currentTimeMillis();
+                long lastPushMs = 0;
+                long lastDone = 0;
                 try (InputStream in = conn.getInputStream();
                      OutputStream out = new FileOutputStream(apk)) {
                     byte[] buf = new byte[65536];
                     int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    while ((n = in.read(buf)) > 0) {
+                        if (apkCancelRequested) {
+                            try { apk.delete(); } catch (Throwable ignored) { }
+                            apkDownloadRunning = false;
+                            downloadedApk = null;
+                            pushApkState(apkState("cancelled"));
+                            return;
+                        }
+                        out.write(buf, 0, n);
+                        done += n;
+                        long now = System.currentTimeMillis();
+                        if (now - lastPushMs >= 200 || (total > 0 && done * 100 / total != lastDone * 100 / total)) {
+                            lastPushMs = now; lastDone = done;
+                            try {
+                                JSONObject o = apkState("downloading");
+                                o.put("downloaded", done);
+                                o.put("total", total);
+                                long secs = Math.max(1, (now - startMs) / 1000);
+                                o.put("speed", done / secs);
+                                pushApkState(o);
+                            } catch (Throwable ignored) { }
+                        }
+                    }
                 }
-                if (apk.length() == 0) {
-                    toast("下载失败：安装包是空的，请重新检测更新");
-                    return;
-                }
-                runOnUiThread(() -> installApk(apk));
+                if (apk.length() == 0) { failDownload(apk, "下载失败：安装包是空的，请重新检测更新"); return; }
+                apkDownloadRunning = false;
+                downloadedApk = apk;
+                try { JSONObject o = apkState("downloaded"); o.put("total", apk.length()); pushApkState(o); } catch (Throwable ignored) { }
             } catch (java.io.IOException e) {
-                toast("下载失败：网络异常，请检查网络后重试");
+                failDownload(apk, "下载失败：网络异常，请检查网络后重试");
             } catch (Exception e) {
-                toast("下载失败：" + e.getMessage());
+                failDownload(apk, "下载失败：" + e.getMessage());
             }
         }).start();
     }
 
+    private void failDownload(File apk, String msg) {
+        apkDownloadRunning = false;
+        downloadedApk = null;
+        try { if (apk != null) apk.delete(); } catch (Throwable ignored) { }
+        try { JSONObject o = apkState("error"); o.put("message", msg); pushApkState(o); } catch (Throwable ignored) { }
+    }
+
     private void installApk(File apk) {
+        // v1.0.13：没开安装权限时不再直接跳系统设置——先推给网页玻璃 sheet，
+        // 泰英在 sheet 里点「去开启权限」再去系统授权页（系统页本身改不了样式）。
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            toast("请先允许本应用安装未知应用，然后重新检测更新");
-            Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:" + getPackageName()));
-            startActivity(settings);
+            pushApkState(apkState("needsPermission"));
             return;
         }
         Uri uri = Uri.parse("content://com.qingling.xiaoshuo.apkprovider/" + apk.getName());
