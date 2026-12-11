@@ -548,6 +548,15 @@ body.scrolled .mine-head{box-shadow:0 22px 48px rgba(var(--accent-rgb),.36)}
 .modal-wrap{animation:fade-in .24s var(--ease)}
 .modal{animation:modal-in .4s var(--spring);border-radius:var(--radius-card)}
 .drawer{transition:transform .44s var(--spring)}
+/* v2.1.17 目录抽屉左滑关闭（泰英）：拖动时跟手，transition 关掉；
+   touch-action 只放行竖向原生滚动，横向手势交给 pointer 拖拽判定，
+   竖滑选章节、横滑左滑收起互不干扰。 */
+.drawer{touch-action:pan-y}
+.drawer-list{touch-action:pan-y} /* 列表本身也要 pan-y：touch-action 只算到
+   第一个可滚祖先，列表是 auto 时横滑会被浏览器当滚动接管、发
+   pointercancel 断流；pan-y 后竖滑仍原生滚动、横滑交给拖拽判定 */
+.drawer.dragging{transition:none}
+.drawer.dragging,.drawer.dragging *{user-select:none;-webkit-user-select:none}
 .sheet{transition:transform .46s var(--spring);border-radius:var(--radius-sheet)}
 .read-bar{transition:transform .42s var(--spring)}
 #toast{transition:opacity .28s var(--ease),transform .34s var(--spring)}
@@ -3029,7 +3038,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.16 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.18 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3091,7 +3100,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.16 · 青灵<br>
+      小说阅读器 v2.1.18 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3225,7 +3234,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.16 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.18 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3273,7 +3282,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.16";
+const APP_VERSION = "2.1.18";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6765,6 +6774,73 @@ function openDrawer(tab) {
     renderTocWindow();
   }
 }
+/* v2.1.17 目录抽屉左滑关闭（泰英）：抽屉从左滑入后，按住向左拖动
+   跟手滑出，松手按距离/速度判定收起或弹回；竖滑仍是目录滚动，
+   先按主导方向锁定，互不干扰。书签/划线是同一只抽屉换页签，
+   手势自动通用；设置/更多矮 sheet 早已有下拉关闭，不另动。 */
+function attachDrawerDrag() {
+  const drawer = $("#drawer");
+  if (!drawer || drawer._dragBound) return; drawer._dragBound = true;
+  let g = null; // {id,startX,startY,lastX,lastT,vel,locked,dx,width}
+  let suppressClickUntil = 0; // 拖动后跟来的 click 会误触：弹回时误触章节/
+  // 页签，拖关后（鼠标）click 会落在底下阅读区误触翻页/开关菜单，400ms 内吞掉
+  window.addEventListener("click", e => {
+    if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  const scrimEl = () => $("#scrim");
+  const snapBack = () => {
+    drawer.classList.remove("dragging");
+    drawer.style.transform = "translateX(0)";
+    const s = scrimEl(); if (s) s.style.opacity = "";
+    setTimeout(() => { if (!g) drawer.style.transform = ""; }, 480);
+  };
+  drawer.addEventListener("pointerdown", e => {
+    if (!drawer.classList.contains("on")) return;
+    if (e.target.closest("input,textarea,select,#drawer-close")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const p = localPoint(e);
+    g = {id: e.pointerId, startX: p.x, startY: p.y, lastX: p.x, lastT: performance.now(), vel: 0, locked: null, dx: 0, width: drawer.getBoundingClientRect().width};
+    // 不 setPointerCapture：竖滑要留给目录列表原生滚动（捕获会挡滚动），
+    // 横向拖拽靠 window 级 move/up 跟踪，手指滑出抽屉也不丢手势。
+  });
+  // window 级跟踪：竖向原生滚动接管时会发 pointercancel，finish(true) 弹回；
+  // 横向拖拽即使手指滑出抽屉也能继续跟手。
+  window.addEventListener("pointermove", e => {
+    if (!g || e.pointerId !== g.id) return;
+    const p = localPoint(e);
+    const dx = p.x - g.startX, dy = p.y - g.startY;
+    if (!g.locked) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) g.locked = dx < 0 ? "h" : "r";
+      else if (Math.abs(dy) > 12) g.locked = "v";
+      else return;
+      if (g.locked !== "h") return;
+      drawer.classList.add("dragging");
+    }
+    if (g.locked !== "h") return;
+    const now = performance.now();
+    if (now > g.lastT) g.vel = (p.x - g.lastX) / (now - g.lastT);
+    g.lastX = p.x; g.lastT = now;
+    g.dx = Math.max(-g.width, Math.min(0, dx));
+    drawer.style.transform = `translateX(${g.dx}px)`;
+    const s = scrimEl(); if (s) s.style.opacity = String(Math.max(0, 1 + g.dx / g.width));
+  });
+  const finish = cancelled => {
+    if (!g) return;
+    const d = g; g = null;
+    if (d.locked !== "h") return;
+    if (d.dx < -12) suppressClickUntil = Date.now() + 400;
+    if (!cancelled && (d.dx < -d.width / 3 || (d.vel < -0.45 && d.dx < -40))) {
+      // 收起：清掉跟手位移，transition 从当前位滑向屏外（弹簧 .44s），
+      // closePanels 负责遮罩/锁与收起轻震一次。
+      drawer.classList.remove("dragging");
+      drawer.style.transform = "";
+      const s = scrimEl(); if (s) s.style.opacity = "";
+      closePanels();
+    } else snapBack();
+  };
+  window.addEventListener("pointerup", () => finish(false));
+  window.addEventListener("pointercancel", () => finish(true));
+}
 let tocQuery = "";
 let tocFiltered = [];
 function chapterWordCount(book, i) {
@@ -8220,7 +8296,10 @@ function bindEvents() {
   function createIsland(head, spacer, mini, onMiniClick, collapseAt, view) {
     let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
     let expandScrollY = 0, anim = null, bodyAnim = null, token = 0, marginCache = null;
-    let lastScrollHapticAt = 0; // v2.1.15 滑动触发形变的震动节流：一次滑动只震一次
+    // v2.1.18 一次手势中途反向：收起/展开各管各的 600ms 窗口——
+    // v2.1.15 的单窗口会把反向那次吞掉（收起震后 600ms 内反向展开不震），
+    // 泰英要求每一次展开/收起都要震；同方向 600ms 内重复才节流，防阈值附近来回连震。
+    let lastScrollHapticAt = {collapse: 0, expand: 0};
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
     const body = spacer.nextElementSibling; // 岛下方内容层（shelf/mine-body）
     // v2.1.8 内容随岛联动（泰英真机截图）：旧占位逻辑保文档总高不变，
@@ -8289,6 +8368,19 @@ function bindEvents() {
         if (next === "expanded") expandScrollY = appScrollY(view);
       }
       state = next;
+      // v2.1.18 滑动触发的形变先震后算动画：真实状态变化必震一次
+      // （收起 selection 16ms / 展开 page 26ms，各一次单脉冲），
+      // 放在动画早退之前——形变刚起步就反向时视觉差太小不走 FLIP，
+      // 但震动不能丢；方向相反不互相吞（各管各的 600ms 窗口）。
+      // 点按触发的沿用原有震动（fromScroll 为空，这里不震，不双震）。
+      if (fromScroll) {
+        const now = performance.now();
+        const dir = next === "collapsed" ? "collapse" : "expand";
+        if (now - lastScrollHapticAt[dir] >= 600) {
+          lastScrollHapticAt[dir] = now;
+          haptic(next === "collapsed" ? "selection" : "page");
+        }
+      }
       const lastRect = head.getBoundingClientRect();
       applySpacerFinal(next, lastRect.height);
       // 内容层 transform 起点：抵消切换造成的布局位移+滚动钳制，
@@ -8332,16 +8424,6 @@ function bindEvents() {
         const done = () => { if (myToken === token) clearBodyShift(); };
         bodyAnim.onfinish = done; bodyAnim.oncancel = done;
       } else clearBodyShift();
-      // v2.1.15 滑动触发的形变也要震（泰英）：滑回顶部展开震一下（page，
-      // 26ms、稍长像打开），向下滑收起震一下（selection，16ms），各一次
-      // 单脉冲；600ms 节流，阈值附近快滑来回不连震；点按触发的沿用原有震动。
-      if (fromScroll) {
-        const now = performance.now();
-        if (now - lastScrollHapticAt >= 600) {
-          lastScrollHapticAt = now;
-          haptic(next === "collapsed" ? "selection" : "page");
-        }
-      }
       head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px";
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
@@ -8593,7 +8675,7 @@ function bindEvents() {
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
   const mc = $("#more-close"); if (mc) mc.onclick = closePanels;
-  attachSheetDrag($("#settings-sheet")); attachSheetDrag($("#more-sheet"));
+  attachSheetDrag($("#settings-sheet")); attachSheetDrag($("#more-sheet")); attachDrawerDrag(); // v2.1.17 目录抽屉左滑关闭
   // v2.1.3 阅读控制按钮按压反馈：部分安卓 WebView 触摸不触发
   // :active，用 pointerdown/up 给按钮加 is-pressed 类兜底，
   // 样式与 :active 完全一致，松开/取消即撤、弹簧回弹。
