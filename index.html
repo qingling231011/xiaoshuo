@@ -790,6 +790,19 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
 .shelf-head.is-collapsed .head-full{grid-template-rows:0fr;opacity:0}
 .shelf-head.is-collapsed .head-full>.shelf-head-in{transform:scale(.94) translateY(-10px);opacity:0;pointer-events:none}
 .shelf-head.is-collapsed .shelf-head-mini{max-height:48px;opacity:1;transform:scale(1);pointer-events:auto}
+/* v2.1.15 顶部微动效（泰英）：滑到最上方上下滑动找内容时，岛不再完全
+   静止——flow 态按滚动进度（--top-p，JS 在 0→64px 区间驱动）轻微收拢
+   （上移+缩小，内层 transform，不触发布局）；顶部下拉回弹时 --top-p
+   为负=轻微拉伸，松手 top-spring 弹簧回位。形变/收起/悬浮态不参与。 */
+.shelf-head:not(.is-collapsed):not(.is-floating):not(.is-morphing) .head-full,
+.mine-head:not(.is-collapsed):not(.is-floating):not(.is-morphing) .mine-head-full{
+  transform:translateY(calc(var(--top-p,0)*-3px)) scale(calc(1 - var(--top-p,0)*.02));
+  transform-origin:top center}
+.shelf-head.top-spring .head-full,.mine-head.top-spring .mine-head-full{
+  transition:transform .38s cubic-bezier(.32,1.25,.36,1)}
+/* v2.1.15 搜索聚焦：标题行淡一点、搜索框成为焦点，失焦恢复 */
+.shelf-head.is-searching .shelf-title-row{opacity:.45;transform:scale(.985);transform-origin:top center}
+.shelf-title-row{transition:opacity .25s var(--ease),transform .25s var(--ease)}
 /* 封面安全区与排版层次 */
 .book-menu-btn{width:24px;height:24px;top:7px;left:7px;background:rgba(15,25,40,.26);
   border-color:rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
@@ -2943,7 +2956,9 @@ try{if(window.AndroidBridge&&(window.AndroidBridge.appVersion||window.AndroidBri
 try{var _cls=innerWidth<900?"phone":"desktop";
 var _st=JSON.parse(localStorage.getItem("xs-settings-"+_cls)||localStorage.getItem("xs-settings")||"null")||{};
 var _ap=_st.appearance||"auto";
-var _dark=_ap==="dark"||(_ap==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+/* v2.1.15：跟随档优先问壳的原生接口（壳 v1.0.12 新增 isSystemDark，
+   直接读系统 uiMode）；没有桥时现查 matchMedia。 */
+var _dark=_ap==="dark"||(_ap==="auto"&&((window.AndroidBridge&&window.AndroidBridge.isSystemDark)?!!window.AndroidBridge.isSystemDark():matchMedia("(prefers-color-scheme: dark)").matches));
 if(_dark)document.body.classList.add("night");}catch(e){}</script>
 <div id="app-root">
 <div id="boot-skeleton" aria-hidden="true"><div class="sk-head"><div class="sk-line sk-title"></div><div class="sk-line sk-sub"></div><div class="sk-line sk-search"></div></div><div class="sk-grid"><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div><div class="sk-line sk-cover"></div></div></div>
@@ -2990,7 +3005,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.14 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.15 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3052,7 +3067,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.14 · 青灵<br>
+      小说阅读器 v2.1.15 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3186,7 +3201,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.14 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.15 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3226,7 +3241,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.14";
+const APP_VERSION = "2.1.15";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3584,11 +3599,29 @@ function buildAccentPickers() {
    设为手动档；设置里选日间背景色 = 手动日间。系统深色变化时
    auto 档实时跟随（matchMedia 监听在初始化处）。 */
 const systemDarkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+/* v2.1.15 跟随系统修偏（泰英真机：系统明明是日间，点跟随系统却成夜间）。
+   网页逻辑在 Chromium 里复现全对（日间+跟随=日间、切系统实时跟），根因
+   在壳层：Android WebView 的 prefers-color-scheme 不跟系统走——它由应用
+   夜模式/forceDark 决定，且应用切到后台时改系统日夜，WebView 的
+   media-query 变化事件可能根本不发，页面拿到的还是旧值。
+   修法三层：①每次现查 matchMedia（不用开局缓存的 MQL 对象，防 stale）；
+   ②App 内优先问壳的原生接口 AndroidBridge.isSystemDark()（壳 v1.0.12
+   新增，直接读 Resources uiMode，永远是当下系统值）；③回前台/获焦/
+   pageshow 时跟随档重算一次，壳在 onConfigurationChanged 里还会主动
+   推 window.__onSystemThemeChanged()。 */
+function systemIsDark() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.isSystemDark === "function") return !!b.isSystemDark();
+  } catch(e) {}
+  try { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+  catch(e) { return false; }
+}
 function resolveAppearance() {
   if (!["auto","light","dark"].includes(settings.appearance)) settings.appearance = "auto";
   if (!THEMES[settings.prevTheme] || settings.prevTheme === "night") settings.prevTheme = "paper";
   const dark = settings.appearance === "dark" ||
-    (settings.appearance === "auto" && !!(systemDarkMQ && systemDarkMQ.matches));
+    (settings.appearance === "auto" && systemIsDark());
   if (dark) { if (settings.theme !== "night") settings.prevTheme = settings.theme; settings.theme = "night"; }
   else settings.theme = settings.prevTheme;
   return dark;
@@ -3607,6 +3640,14 @@ function cycleAppearance() {
   settings.appearance = order[(order.indexOf(settings.appearance || "auto") + 1) % 3];
   resolveAppearance(); saveSettings(); applySettings(); haptic("selection");
   toast({auto:"日夜：跟随系统", light:"日夜：日间", dark:"日夜：夜间"}[settings.appearance]);
+}
+/* v2.1.15：跟随档重算（系统切日夜/回前台/壳推送时调用）。结果没变
+   就不动 DOM，避免每次获焦都重绘；变了才保存并应用。 */
+function refreshFollowSystem() {
+  if ((settings.appearance || "auto") !== "auto") return;
+  const wasNight = document.body.classList.contains("night");
+  resolveAppearance();
+  if ((settings.theme === "night") !== wasNight) { saveSettings(); applySettings(); }
 }
 function applySettings() {
   resolveAppearance();
@@ -8053,6 +8094,9 @@ function bindEvents() {
   $("#shelf-search").addEventListener("input", () => {
     clearTimeout(searchTimer); searchTimer = setTimeout(renderShelf, 130);
   });
+  /* v2.1.15 搜索聚焦动效：标题行淡一点让搜索框成为焦点，失焦恢复 */
+  $("#shelf-search").addEventListener("focus", () => $("#shelf-head").classList.add("is-searching"));
+  $("#shelf-search").addEventListener("blur", () => $("#shelf-head").classList.remove("is-searching"));
   let navDragSuppressClickUntil = 0;
   $$(".bottom-nav button").forEach(b => b.onclick = () => {
     if (Date.now() < navDragSuppressClickUntil) return; // 拖胶囊松手不误触发点按
@@ -8142,6 +8186,7 @@ function bindEvents() {
   function createIsland(head, spacer, mini, onMiniClick, collapseAt, view) {
     let state = "flow"; // flow | collapsed | expanded（后两者为 fixed 悬浮）
     let expandScrollY = 0, anim = null, bodyAnim = null, token = 0, marginCache = null;
+    let lastScrollHapticAt = 0; // v2.1.15 滑动触发形变的震动节流：一次滑动只震一次
     const COLLAPSE_AT = collapseAt || 150, EXPAND_AT = 36;
     const body = spacer.nextElementSibling; // 岛下方内容层（shelf/mine-body）
     // v2.1.8 内容随岛联动（泰英真机截图）：旧占位逻辑保文档总高不变，
@@ -8174,8 +8219,15 @@ function bindEvents() {
       if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
       if (body) { body.style.transform = ""; body.style.willChange = ""; }
     }
-    function setState(next, instant) {
+    function setTopProgress(p) {
+      // v2.1.15 顶部微动效：flow 态按滚动进度轻微收拢（0→1），顶部下拉
+      // 回弹时 p 为负=轻微拉伸；只在 flow 态生效，形变/收起态不参与。
+      if (state !== "flow") return;
+      head.style.setProperty("--top-p", Math.max(-0.6, Math.min(1, p)).toFixed(3));
+    }
+    function setState(next, instant, fromScroll) {
       if (next === state || !head) return;
+      if (next !== "flow") head.style.setProperty("--top-p", 0);
       const firstRect = head.getBoundingClientRect();
       // 切换前内容层状态：当前 transform（打断形变时）/ 文档位 / 滚动位
       let tyCur = 0;
@@ -8246,6 +8298,16 @@ function bindEvents() {
         const done = () => { if (myToken === token) clearBodyShift(); };
         bodyAnim.onfinish = done; bodyAnim.oncancel = done;
       } else clearBodyShift();
+      // v2.1.15 滑动触发的形变也要震（泰英）：滑回顶部展开震一下（page，
+      // 26ms、稍长像打开），向下滑收起震一下（selection，16ms），各一次
+      // 单脉冲；600ms 节流，阈值附近快滑来回不连震；点按触发的沿用原有震动。
+      if (fromScroll) {
+        const now = performance.now();
+        if (now - lastScrollHapticAt >= 600) {
+          lastScrollHapticAt = now;
+          haptic(next === "collapsed" ? "selection" : "page");
+        }
+      }
       head.classList.add("is-morphing"); pulseAnimating(500);
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px";
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
@@ -8293,6 +8355,8 @@ function bindEvents() {
       }, true);
     }
     return {
+      isFlow() { return state === "flow"; },
+      setTopProgress,
       sync(y) { // v2.0.0 按记住的滚动位瞬时对齐，滑入即最终形态
         if (state === "expanded") {
           // v2.1.8 跨分页/桌面模式切换时占位落定值不同，瞬时重对齐
@@ -8304,10 +8368,13 @@ function bindEvents() {
       },
       onScroll(y, lastY, visible) {
         if (!visible) return;
-        if (y <= EXPAND_AT) setState("flow");
-        else if (state === "flow" && y > COLLAPSE_AT) setState("collapsed");
+        // v2.1.15 顶部微动效：flow 态在 0→64px 区间按进度轻微收拢，
+        // 回顶归零；小幅回弹不越阈值不收起不震。
+        if (state === "flow") setTopProgress(y / COLLAPSE_AT);
+        if (y <= EXPAND_AT) setState("flow", false, true);
+        else if (state === "flow" && y > COLLAPSE_AT) setState("collapsed", false, true);
         else if (state === "expanded" && Math.abs(y - expandScrollY) > 90 &&
-                 document.activeElement !== $("#shelf-search")) setState("collapsed");
+                 document.activeElement !== $("#shelf-search")) setState("collapsed", false, true);
       }
     };
   }
@@ -8325,6 +8392,36 @@ function bindEvents() {
     }, 64, "mine"); // 我的展开卡高约110px<书架阈值150，提前收起防整卡被卷过（v1.8.17）
   $("#mini-import").onclick = e => { e.stopPropagation(); $("#file-books").click(); };
   window.__syncIslands = () => { shelfIsland.sync(appScrollY("shelf")); mineIsland.sync(appScrollY("mine")); };
+  /* v2.1.15 顶部下拉回弹微动效：已到顶时继续往下拉，岛轻微拉伸跟手，
+     松手弹簧回位；不越阈值不收起不震。只在粗指针（手机）启用，
+     passive 只读不拦手势，不干扰横滑切页。 */
+  if (window.matchMedia && matchMedia("(pointer:coarse)").matches) {
+    [["shelf", shelfIsland], ["mine", mineIsland]].forEach(([view, island]) => {
+      const el = $(view === "shelf" ? "#shelf" : "#mine"); // 直接查元素：
+      // shelfEl/mineEl 在 bindEvents 后面才声明，这里用会撞暂时性死区
+      if (!el) return;
+      let pullStartY = null;
+      el.addEventListener("touchstart", e => { pullStartY = e.touches[0].clientY; }, {passive: true});
+      el.addEventListener("touchmove", e => {
+        if (pullStartY == null) return;
+        const dy = e.touches[0].clientY - pullStartY;
+        if (dy > 8 && appScrollY(view) <= 0 && island.isFlow())
+          island.setTopProgress(-Math.min(dy, 90) / 90 * 0.6);
+      }, {passive: true});
+      const endPull = () => {
+        if (pullStartY == null) return;
+        pullStartY = null;
+        const head = view === "shelf" ? $("#shelf-head") : $("#mine-head");
+        if (head && island.isFlow()) {
+          head.classList.add("top-spring");
+          island.setTopProgress(0);
+          setTimeout(() => head.classList.remove("top-spring"), 420);
+        }
+      };
+      el.addEventListener("touchend", endPull, {passive: true});
+      el.addEventListener("touchcancel", endPull, {passive: true});
+    });
+  }
   let lastScrollY = appScrollY();
   const shelfEl = $("#shelf"), mineEl = $("#mine"); // 缓存：滚动帧内不查 DOM
   function onShelfScroll() {
@@ -8385,10 +8482,14 @@ function bindEvents() {
   const apBtn = $("#btn-appearance");
   if (apBtn) apBtn.onclick = e => { e.stopPropagation(); cycleAppearance(); };
   if (systemDarkMQ && systemDarkMQ.addEventListener)
-    systemDarkMQ.addEventListener("change", () => {
-      if ((settings.appearance || "auto") !== "auto") return;
-      resolveAppearance(); saveSettings(); applySettings();
-    });
+    systemDarkMQ.addEventListener("change", refreshFollowSystem);
+  /* v2.1.15：后台改系统日夜再回 App，WebView 的 media-query 变化事件
+     可能不发——回前台/获焦/pageshow 时跟随档重算一次；壳切系统时
+     还会主动推 __onSystemThemeChanged()。只在结果真变了时才重绘。 */
+  window.__onSystemThemeChanged = refreshFollowSystem;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFollowSystem(); });
+  window.addEventListener("focus", refreshFollowSystem);
+  window.addEventListener("pageshow", refreshFollowSystem);
   const mineFsBtn = $("#mine-fullscreen"); if (mineFsBtn) mineFsBtn.onclick = toggleFullscreen;
   const onFsChange = () => {
     syncFullscreenLabels();

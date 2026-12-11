@@ -76,7 +76,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.11";
+    private static final String APP_VERSION = "1.0.12";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -290,6 +290,8 @@ public class MainActivity extends Activity {
 
     // 运行中系统切日/夜：configChanges 含 uiMode，Activity 不重建、网页实时跟随；
     // 若开屏还没淡出，把开屏三处颜色同步换过去，不留浅色残影。
+    // v1.0.12：同时主动推给网页（WebView 的 media-query 变化事件可能不发，
+    // 尤其应用在后台时改系统日夜），网页跟随档收到即重算。
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -300,6 +302,8 @@ public class MainActivity extends Activity {
                 if (splashTitle != null) splashTitle.setTextColor(splashTitleColor());
                 if (webView != null) webView.setBackgroundColor(webViewBgColor());
             }
+            if (webView != null) webView.evaluateJavascript(
+                    "window.__onSystemThemeChanged&&window.__onSystemThemeChanged()", null);
         } catch (Throwable ignored) { }
     }
 
@@ -785,6 +789,14 @@ public class MainActivity extends Activity {
         // 单次脉冲、时长由网页分级决定（6–65ms），绝不连震。
         @JavascriptInterface
         public void vibrate(int ms) { nativeVibrate(ms); }
+
+        // v1.0.12 原生日夜接口（泰英真机：系统明明是日间，点跟随系统却成
+        // 夜间）：Android WebView 的 prefers-color-scheme 不跟系统走——
+        // 它由应用夜模式/forceDark 决定，且后台改系统日夜时变化事件
+        // 可能不发。网页跟随档优先问这里，直接读 Resources uiMode，
+        // 永远是当下系统值；旧壳没有这个方法时网页自动回退 matchMedia。
+        @JavascriptInterface
+        public boolean isSystemDark() { return isNightMode(); }
 
         @JavascriptInterface
         public void saveBase64(String name, String mime, String base64) {
