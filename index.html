@@ -2823,6 +2823,22 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
   backdrop-filter:blur(12px) saturate(160%)!important}
 .nav-pill{-webkit-backdrop-filter:blur(8px) saturate(160%)!important;
   backdrop-filter:blur(8px) saturate(160%)!important}
+/* v2.1.20 手机端岛/底栏去真模糊（恢复 v1.9.2 的手机无 backdrop 决定）：
+   根因（实测）：v2.1.4 这条 !important 统一 blur(12px) 把 v1.9.2 手机端
+   backdrop-filter:none 盖掉了，岛和底栏在手机上每帧都要对滚动内容重模糊；
+   A/B 只关岛+底栏真模糊（其余不动）：横滑 p95 33.4→16.8ms、长任务 130→0ms，
+   底栏拖动 p95 50.1→16.8ms、长任务 356→53ms。观感不变的理由：岛/底栏底色
+   本来就是 .90–.94 不透明渐变 + 镜面高光/边，拿掉的是几乎看不见的透底
+   模糊，玻璃质感靠渐变/高光/边保留；sheet/抽屉/阅读菜单的真模糊不动
+   （它们只在静止时弹出，不参与滚动逐帧重绘）。 */
+@media(max-width:899px){
+  #shelf-head,#mine-head,.bottom-nav,
+  body.animating #shelf-head,body.animating #mine-head,body.animating .bottom-nav,
+  body.is-scrolling #shelf-head,body.is-scrolling #mine-head,body.is-scrolling .bottom-nav,
+  #shelf-head.is-morphing,#mine-head.is-morphing,
+  body.fs-rotated #shelf-head,body.fs-rotated #mine-head,body.fs-rotated .bottom-nav{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
 /* 悬浮玻璃投影收一档（原 18/44px 大投影滑动期重绘贵，A/B 后
    sheet 拖拽/抽屉打开 p95 33.3→16.7ms）；镜面内高光保留。 */
 #shelf-head,#mine-head,.bottom-nav,.read-bar,.sheet,.drawer,.modal,#toast,#update-banner{
@@ -2996,6 +3012,13 @@ body.in-app #btn-fullscreen,body.in-app #mine-fullscreen,body.in-app #side-full{
    记住真实高防滚动条跳），投影收一档、::before 简化一层渐变，
    凸起感/高光边/主题色染全保留。 */
 .mine-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+/* v2.1.20 手机端关掉「我的」大卡 content-visibility:auto：
+   根因（实测）：横滑切页时「我的」页整页水平进出视口，6 张大卡的
+   cv:auto 随进出反复开关、逐帧重布局——A/B 关掉后复现两次：横滑
+   p95 33.4→16.8ms、长任务 130→0ms，「我的」快滑 p95 33.4→16.8ms、
+   长任务 117→0ms。桌面保留（桌面不横滑、大卡片多，跳过渲染仍省）。
+   本页只有 6 张大卡、基本都在视口附近，手机端跳过渲染省不下什么。 */
+@media(max-width:899px){.mine-card{content-visibility:visible}}
 .mine-card.cal-card{contain-intrinsic-size:auto 560px}
 .mine-card,.mine-card.cal-card,.stat-card{
   box-shadow:
@@ -3079,7 +3102,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.19 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.20 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3141,7 +3164,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.19 · 青灵<br>
+      小说阅读器 v2.1.20 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3275,7 +3298,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.19 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.20 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3339,7 +3362,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.19";
+const APP_VERSION = "2.1.20";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3411,6 +3434,9 @@ function toast(msg, ms = 2400) {
   // v2.0.2 去重：同一提示已在显示只续时，不重启动画/不叠第二个；
   // 更新横幅在场时它就是唯一更新提示，toast 不再同位置叠上来
   if ($("#update-banner")?.classList.contains("on") && /新版本|最新版本/.test(msg)) return;
+  // v2.1.20：更新类提示（已是最新/有新版）只由更新 sheet 说，不再用 toast；
+  // 面板开着时直接丢掉，不排队——排队会在面板关后又弹出来，变成第二个窗口。
+  if (/新版|最新版本/.test(msg) && overlayIsOpen()) return;
   // v2.1.19：有面板开着时排队，不压面板
   if (overlayIsOpen()) { _toastQueue = [{msg, ms}]; return; }
   const t = $("#toast");
@@ -4136,7 +4162,10 @@ let animatingTimer = 0;
 function pulseAnimating(ms) {
   // v1.9.2 手机端玻璃恒定不开关，.animating 类切换只会触发整页样式
   // 重算+闪烁，手机直接跳过；桌面保持原降档逻辑
-  if (typeof localWidth === "function" && localWidth() < 900) return;
+  // v2.1.20 检查改 matchMedia：旧版 localWidth() 读 innerWidth，翻页样式
+  // 改动后调用会强制整章同步布局（实测 55–82ms，点按翻页长任务主因）；
+  // matchMedia 只读视口不触发布局，等价（<900px 即手机窄屏）。
+  if (window.matchMedia("(max-width:899px)").matches) return;
   document.body.classList.add("animating");
   clearTimeout(animatingTimer);
   animatingTimer = setTimeout(() => document.body.classList.remove("animating"), ms || 450);
@@ -4844,7 +4873,15 @@ function displayPara(book, raw) {
   return t;
 }
 let chapterHTMLCache = new Map();
-function invalidateChapterCache() { chapterHTMLCache.clear(); if (typeof prebuiltLayers !== "undefined") prebuiltLayers.clear(); }
+function invalidateChapterCache() {
+  chapterHTMLCache.clear();
+  // v2.1.20 备用分页层跟着失效（当前显示层不动，等调用方重渲染；签名检查也会拦住旧层复用）
+  if (R && R.pageLayers) {
+    for (const [key, ent] of [...R.pageLayers]) {
+      if (ent.layer !== R.layer) { ent.layer.remove(); R.pageLayers.delete(key); }
+    }
+  }
+}
 
 /* 划线/书签引文重锚：重新分章或净化变化后按原文找回，找不到标失效，绝不画到错文字上 */
 function reanchorNotes(book) {
@@ -6096,15 +6133,28 @@ function paraPageInLayer(layer, paraIdx) {
   if (!el) return 0;
   return Math.max(0, Math.min(layerPages(layer) - 1, paraColumn(layer, el)));
 }
-function firstParaOnPage(layer, page) {
-  const pw = paperWidth();
-  let best = 0, found = false;
+/* v2.1.20 每章每页首段缓存：原来每次翻页收尾 firstParaOnPage 都把整章
+   120 段逐个 getBoundingClientRect 算一遍（4 倍节流约 3.5ms，翻页收尾
+   关键路径上）。现在每层建好后算一次、存在 layer._firstPara 上复用；
+   层随签名重建时缓存跟着丢，不会读到旧字号/旧划线下的旧映射。 */
+function pageFirstParas(layer) {
+  if (layer._firstPara) return layer._firstPara;
+  const firstInCol = [];
   layer.querySelectorAll("[data-para]").forEach(el => {
     const col = paraColumn(layer, el);
-    if (col === page && !found) { best = +el.dataset.para; found = true; }
-    else if (col < page && !found) best = +el.dataset.para;
+    if (firstInCol[col] == null) firstInCol[col] = +el.dataset.para;
   });
-  return page === 0 ? 0 : best;
+  const total = layerPages(layer);
+  const res = [];
+  let last = 0;
+  for (let p = 0; p < total; p++) { if (firstInCol[p] != null) last = firstInCol[p]; res[p] = last; }
+  layer._firstPara = res;
+  return res;
+}
+function firstParaOnPage(layer, page) {
+  if (page === 0) return 0;
+  const map = pageFirstParas(layer);
+  return map[Math.min(page, map.length - 1)] ?? 0;
 }
 
 function positionSideTools() {
@@ -6197,6 +6247,10 @@ function renderReader(anchorPara) {
     R.page = target > 0 ? paraPageInLayer(layer, target) : Math.min(R.page || 0, R.totalPages - 1);
     setLayerPage(layer, R.page);
     R.anchorPara = anchorPara != null ? anchorPara : firstParaOnPage(layer, R.page);
+    // v2.1.20 当前层进注册表（供翻页复用；其余邻页由空闲预建补齐）
+    R.pageLayers = new Map();
+    layer._page = R.page;
+    R.pageLayers.set(R.chapter + "|" + R.page, {layer, pages: R.totalPages, sig: layerSig(R.chapter), page: R.page});
   }
   bindChapterEndButtons();
   positionSideTools();
@@ -6290,7 +6344,8 @@ async function openBook(id) {
   if (!await loadBookContent(book)) return; // 正文打开时才从 IndexedDB 读进内存
   current = book;
   R = {book, chapter: book.progress?.chapter || 0, page: 0, totalPages: 1,
-       anchorPara: book.progress?.para || 0, animating: false, lastInteract: Date.now()};
+       anchorPara: book.progress?.para || 0, animating: false, lastInteract: Date.now(),
+       pageLayers: new Map()}; // v2.1.20 分页层注册表：当前章±1 页 + 相邻章边界页常驻舞台（visibility:hidden 备用），翻页只换 transform 不现建整章 DOM
   if (R.chapter >= book.chapters.length) { R.chapter = 0; R.anchorPara = 0; }
   rememberViewScroll(); // 记下书架滚动位，读完回来还在原地（v1.9.0）
   $("#tab-pager").classList.add("hidden");
@@ -6334,15 +6389,20 @@ function turnTarget(dir) { // 返回 {chapter,page} 或 null
 function commitTurn(target, hapticFired) {
   R.chapter = target.chapter;
   R.anchorPara = 0;
-  const layer = buildPagedLayer(R.chapter);
-  stage().innerHTML = ""; stage().appendChild(layer);
-  R.layer = layer; R.totalPages = layerPages(layer);
-  R.page = target.page < 0 ? R.totalPages - 1 : Math.min(target.page, R.totalPages - 1);
-  setLayerPage(layer, R.page);
+  const ent = ensurePageLayer(R.chapter, target.page); // 复用预建层，不现建整章
+  const layer = ent.layer;
+  // v2.1.20 不清舞台：其余备用层留着（隐藏），只把当前层亮出来
+  [...stage().children].forEach(el => {
+    if (el.classList.contains("page-layer")) el.style.visibility = el === layer ? "" : "hidden";
+  });
+  layer.style.visibility = "";
+  R.layer = layer; R.totalPages = ent.pages;
+  R.page = ent.page;
   R.anchorPara = firstParaOnPage(layer, R.page);
   bindChapterEndButtons();
   updateReaderChrome(); saveProgress();
   if (!hapticFired) haptic("page"); // 点按已在 pointerdown 震过的不重复
+  prunePageLayers();
   prebuildAdjacent();
 }
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
@@ -6352,71 +6412,132 @@ function paperRect() {
   const W = pageWidth(), pw = paperWidth();
   return {L: (W - pw) / 2, R: (W + pw) / 2, pw, W, H: stage().clientHeight};
 }
-/* 相邻章预渲染（v1.8.0）：空闲时把下一章/上一章的分页层先建好，
-   翻页/拖动开始时直接拿来用，不在手势第一帧现建整章 DOM（旧版翻页长任务来源）。
-   签名含书/章/字号/边距/宽度/字体/划线数，任一变化自动失效。 */
-let prebuiltLayers = new Map();
+/* 分页层三缓冲（v2.1.20，替换 v1.8.0 的 prebuiltLayers）：
+   根因（实测）：原来每次点按翻页都在手势第一帧现建整章 DOM（buildPagedLayer +
+   layerPages 首布局）——4 倍节流下 pointerup 里 FunctionCall 112–125ms、Layout
+   58–60ms，约每翻一页就有一个长任务，120fps 掉到 84。build 本身只 1.4ms，
+   贵的是新层第一次挂舞台时的整章布局（120 段多栏）。
+   修法：当前章±1 页 + 相邻章边界页的层常驻舞台（visibility:hidden 备用，
+   布局只在空闲预建时算一次）；翻页只把备用层 visibility 打开、改 transform，
+   点按路径不再建 DOM、不再量布局。签名（字号/边距/划线数…）任一变化，
+   旧层失效重建；划线/字号等变化先走 invalidateChapterCache 摘掉备用层。 */
 function layerSig(chIdx) {
   return [R.book.id, chIdx, settings.fontSize, settings.lineHeight, settings.margin,
           settings.width, settings.fontFamily, customFontMeta ? customFontMeta.name : "",
           R.book.highlights.length, innerWidth].join("|");
+}
+function pageLayerKey(ch, pg) { return ch + "|" + pg; }
+function ensurePageLayer(chIdx, pageIdx) {
+  if (!R) return null;
+  if (!R.pageLayers) R.pageLayers = new Map();
+  const sig = layerSig(chIdx);
+  if (pageIdx >= 0) {
+    const key = pageLayerKey(chIdx, pageIdx);
+    const ent = R.pageLayers.get(key);
+    if (ent && ent.sig === sig && ent.layer.isConnected) {
+      setLayerPage(ent.layer, pageIdx);
+      ent.layer._page = pageIdx;
+      return ent;
+    }
+    if (ent) { ent.layer.remove(); R.pageLayers.delete(key); }
+  }
+  const layer = buildPagedLayer(chIdx);
+  const pages = layerPages(layer); // 挂舞台（隐藏）量页数，布局代价付在空闲预建或首翻一次
+  const pg = pageIdx < 0 ? pages - 1 : Math.min(pageIdx, pages - 1);
+  const key = pageLayerKey(chIdx, pg);
+  const old = R.pageLayers.get(key);
+  if (old && old.sig === sig && old.layer.isConnected) {
+    layer.remove();
+    setLayerPage(old.layer, pg);
+    old.layer._page = pg;
+    return old;
+  }
+  if (old) { old.layer.remove(); R.pageLayers.delete(key); }
+  setLayerPage(layer, pg);
+  layer._page = pg;
+  layer.style.visibility = "hidden";
+  pageFirstParas(layer); // v2.1.20 顺手把本页首段映射算好（约 5ms，付在空闲预建里），翻页收尾 firstParaOnPage 直接命中缓存，不再逐段量 rect
+  const ent = {layer, pages, sig, page: pg};
+  R.pageLayers.set(key, ent);
+  return ent;
+}
+function prunePageLayers() {
+  if (!R || !R.pageLayers) return;
+  for (const [key, ent] of [...R.pageLayers]) {
+    const [ch, pg] = key.split("|").map(Number);
+    const keep = (ch === R.chapter && Math.abs(pg - R.page) <= 1) ||
+      (ch === R.chapter + 1 && pg === 0) ||
+      (ch === R.chapter - 1 && pg === ent.pages - 1);
+    if (!keep && ent.layer !== R.layer) { ent.layer.remove(); R.pageLayers.delete(key); }
+  }
 }
 function prebuildAdjacent() {
   if (!R || isScrollView() || R.animating) return;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
   idle(() => {
     if (!R || isScrollView() || R.animating) return;
-    for (const ch of [R.chapter + 1, R.chapter - 1]) {
-      if (ch < 0 || ch >= R.book.chapters.length) continue;
-      const sig = layerSig(ch);
-      if (prebuiltLayers.has(sig)) continue;
-      const layer = buildPagedLayer(ch);
-      const pages = layerPages(layer); // 挂舞台量页数后摘下（visibility 隐藏期间）
-      layer.remove();
-      if (prebuiltLayers.size > 4) prebuiltLayers.clear();
-      prebuiltLayers.set(sig, {layer, pages});
+    // v2.1.20 一次空闲只建一层（建层+首布局约 26–31ms @4x 节流）：
+    // 旧版一次回调建满 4 层，若用户恰在此时点按翻页，长任务会拖住
+    // 下一翻的启动；拆开后每层各走一次空闲，中间随时可被翻页打断。
+    const jobs = [];
+    for (const pg of [R.page + 1, R.page - 1]) {
+      if (pg >= 0 && pg < R.totalPages) jobs.push([R.chapter, pg]);
     }
+    for (const ch of [R.chapter + 1, R.chapter - 1]) {
+      if (ch >= 0 && ch < R.book.chapters.length) jobs.push([ch, ch > R.chapter ? 0 : -1]);
+    }
+    const hasFresh = (ch, pg) => {
+      if (pg >= 0) {
+        const e = R.pageLayers.get(pageLayerKey(ch, pg));
+        return e && e.sig === layerSig(ch);
+      }
+      // 上一章末页：该章任一层且签名新鲜即算有（剪枝后相邻章只留边界一层）
+      return [...R.pageLayers].some(([k, e]) => +k.split("|")[0] === ch && e.sig === layerSig(ch));
+    };
+    const next = jobs.find(([ch, pg]) => !hasFresh(ch, pg));
+    if (next) {
+      ensurePageLayer(next[0], next[1]);
+      prebuildAdjacent(); // 还有没建的，排下一次空闲
+    }
+    prunePageLayers();
   }, {timeout: 900});
-}
-function takePrebuilt(chIdx) {
-  const sig = layerSig(chIdx);
-  const hit = prebuiltLayers.get(sig);
-  if (hit) prebuiltLayers.delete(sig);
-  return hit || null;
 }
 function buildTurn(dir) {
   const target = turnTarget(dir);
   if (!target) return null;
-  const pre = target.chapter !== R.chapter ? takePrebuilt(target.chapter) : null;
-  const nextLayer = pre ? pre.layer : buildPagedLayer(target.chapter);
-  const nextPages = pre ? pre.pages : layerPages(nextLayer);
-  const nextPageIdx = target.page < 0 ? nextPages - 1 : target.page;
-  setLayerPage(nextLayer, nextPageIdx);
-  return {dir, target, nextLayer, nextPages, nextPageIdx, pw: paperWidth()};
+  const ent = ensurePageLayer(target.chapter, target.page);
+  return {dir, target, nextLayer: ent.layer, nextPages: ent.pages, nextPageIdx: ent.page, pw: paperWidth()};
 }
 function finishTurn(state, commit) {
   turnAnim = null;
   R.animating = false;
   stage().classList.remove("turning");
+  const st = stage();
+  st.querySelector(".turn-shade")?.remove(); // 遮罩只属于本次翻页，收尾摘掉
   [R.layer, state.nextLayer].forEach(l => {
     if (!l) return;
-    l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = ""; l.style.visibility = "";
+    l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = "";
     const paper = l.querySelector(".paged-paper");
     if (paper) paper.style.boxShadow = "";
   });
-  const st = stage();
-  st.innerHTML = "";
+  // v2.1.20 不再 st.innerHTML="" 清舞台：备用层常驻舞台（隐藏），清掉会丢布局缓存
   if (commit) {
     R.chapter = state.target.chapter;
     R.layer = state.nextLayer; R.totalPages = state.nextPages; R.page = state.nextPageIdx;
-    st.appendChild(state.nextLayer);
+    R.layer.style.visibility = "";
     R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
     bindChapterEndButtons(); updateReaderChrome(); saveProgress();
     if (!state.hapticFired) haptic("page"); // 已在触摸/阈值瞬间震过的不重复
   } else {
-    st.appendChild(R.layer);
+    R.layer.style.visibility = "";
     updateStatusLine();
   }
+  if (R.pageLayers) {
+    for (const ent of R.pageLayers.values()) {
+      if (ent.layer !== R.layer) ent.layer.style.visibility = "hidden";
+    }
+  }
+  prunePageLayers();
   prebuildAdjacent();
 }
 function runTurnAnim(state, dur, ease, apply, commit) {
@@ -6448,23 +6569,33 @@ function setupSlideCover(state) {
   const {L, R: Rr, W, pw} = paperRect();
   const clip = `inset(0 ${W - Rr}px 0 ${L}px)`;
   R.layer.style.clipPath = clip; state.nextLayer.style.clipPath = clip;
-  const shade = document.createElement("div");
-  shade.className = "turn-shade";
-  shade.style.left = L + "px"; shade.style.width = pw + "px"; shade.style.right = "auto";
-  state.shade = shade;
-  st.innerHTML = "";
+  // v2.1.20 不再 st.innerHTML=""：备用层常驻舞台，翻页只重排两层顺序，
+  // 其余备用层藏起来（还连在舞台上，布局缓存不丢）
+  st.querySelector(".turn-shade")?.remove();
+  [...st.children].forEach(el => {
+    if (el.classList.contains("page-layer") && el !== R.layer && el !== state.nextLayer) el.style.visibility = "hidden";
+  });
+  state.nextLayer.style.visibility = ""; R.layer.style.visibility = "";
   if (settings.mode === "slide") {
-    state.nextLayer.style.zIndex = 1; R.layer.style.zIndex = 3; shade.style.zIndex = 2;
-    const paper = R.layer.querySelector(".paged-paper");
-    if (paper) paper.style.boxShadow = state.dir > 0
-      ? "18px 0 34px rgba(40,26,8,.28)" : "-18px 0 34px rgba(40,26,8,.28)";
-    st.appendChild(state.nextLayer); st.appendChild(shade); st.appendChild(R.layer);
-  } else { // cover
+    // v2.1.20 滑动翻页=一整张纸平移：旧版下一页视差 0.32（中途新页比旧页慢、
+    // 错位 124px）+ 遮罩压暗 22% + 旧页拖影阴影，三者叠加看着像重影。
+    // 现新页与旧页 1:1 相邻平移（新页 transform = dx + dir*pw），无遮罩、
+    // 无拖影阴影，中途只有一道干净的竖切，两边同亮度同字号。
+    // v2.1.20 不再 appendChild 重排两层：z-index（新 1/旧 3）已定叠放顺序，
+    // 旧版每翻必搬节点，搬节点会让浏览器重建该层布局对象、首帧重排整章
+    // （实测翻页开始约 60ms 处一个 56–63ms Layout）；只改 z-index 不动 DOM，
+    // 翻页全程只有 transform，首帧不重排。
+    state.nextLayer.style.zIndex = 1; R.layer.style.zIndex = 3;
+  } else { // cover（保持原样：新页盖上来，旧页压暗+微缩是盖的味道）
+    const shade = document.createElement("div");
+    shade.className = "turn-shade";
+    shade.style.left = L + "px"; shade.style.width = pw + "px"; shade.style.right = "auto";
+    state.shade = shade;
     R.layer.style.zIndex = 1; shade.style.zIndex = 2; state.nextLayer.style.zIndex = 3;
     const paper = state.nextLayer.querySelector(".paged-paper");
     if (paper) paper.style.boxShadow = state.dir > 0
       ? "-20px 0 38px rgba(40,26,8,.32)" : "20px 0 38px rgba(40,26,8,.32)";
-    st.appendChild(R.layer); st.appendChild(shade); st.appendChild(state.nextLayer);
+    st.appendChild(shade); // 遮罩是新节点，只加它；两层不动（同上，z-index 定顺序）
   }
 }
 function setSlideCover(state, dx) {
@@ -6472,9 +6603,9 @@ function setSlideCover(state, dx) {
   const progress = Math.min(1, Math.abs(dx) / pw);
   if (settings.mode === "slide") {
     R.layer.style.transform = `translateX(${dx}px)`;
-    // 下一页在底层视差跟进：从偏移 32% 处归位
-    state.nextLayer.style.transform = `translateX(${state.dir * pw * .32 * (1 - progress)}px)`;
-    state.shade.style.opacity = String(.22 * (1 - progress));
+    // v2.1.20 1:1 相邻平移：新页起步就在旧页旁边（dx + dir*pw），和旧页
+    // 同速同向，像一张纸滑过去；旧版 0.32 视差 + 压暗已删（见 setupSlideCover）
+    state.nextLayer.style.transform = `translateX(${dx + state.dir * pw}px)`;
   } else {
     state.nextLayer.style.transform = `translateX(${dx + state.dir * pw}px)`;
     R.layer.style.transform = `scale(${1 - progress * .012})`;
@@ -7040,7 +7171,13 @@ function openSettings(source) {
 }
 function closePanels() {
   pulseAnimating(480);
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#apk-update-sheet")?.classList.contains("on") || $("#changelog-sheet")?.classList.contains("on") || $("#result-sheet")?.classList.contains("on")) haptic("light");
+  // v2.1.20：更新 sheet 关闭 = 本次检测流程结束；关后迟到的壳推送不再
+  // 重弹 sheet，排队等着的更新横幅/更新类 toast 也一并丢掉，不再关后
+  // 又弹一个窗口出来（用户刚查完，横幅的信息已过时，下次打开再提示）。
+  const wasApkSheet = !!$("#apk-update-sheet")?.classList.contains("on");
+  const wasResultSheet = !!$("#result-sheet")?.classList.contains("on");
+  if (wasApkSheet) apkFlowActive = false;
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || wasApkSheet || $("#changelog-sheet").classList.contains("on") || wasResultSheet) haptic("light");
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
@@ -7051,6 +7188,11 @@ function closePanels() {
   hideSelPop();
   syncOverlayLock();
   unwarmSheetsLater(); // v2.1.5 关闭动画结束撤预热合成层
+  if (wasApkSheet || wasResultSheet) {
+    // v2.1.20：更新 sheet 关掉后，排队等着的更新横幅/更新类 toast 不再补弹
+    _pendingBanner = null;
+    _toastQueue = _toastQueue.filter(q => !/新版|最新版本/.test(q.msg));
+  }
   flushOverlayQueuesLater(); // v2.1.19：排队的 toast/横幅等面板关后再出现
 }
 async function toggleBookmark(quick) {
@@ -8330,7 +8472,12 @@ function bindEvents() {
       const pager = pagerEl();
       // 胶囊行程=导航半宽，对应一整页：按比例放大到轨道位移
       // （v2.1.4 宽度/比例在拖动开始时缓存，move 里不读布局）
-      pager.scrollLeft = Math.max(0, Math.min(d.pagerW, d.startLeft + dx * d.factor));
+      // v2.1.20 pointermove 可能比帧还快：scrollLeft 写进 rAF 合并，每帧最多写一次
+      d.pendLeft = Math.max(0, Math.min(d.pagerW, d.startLeft + dx * d.factor));
+      if (!d.dragRaf) d.dragRaf = requestAnimationFrame(() => {
+        d.dragRaf = 0;
+        if (navDrag === d) pager.scrollLeft = d.pendLeft;
+      });
     });
     const navDragEnd = (e, cancelled) => {
       const d = navDrag;
@@ -8339,6 +8486,8 @@ function bindEvents() {
       navPillPressed = false;
       bottomNav.classList.remove("nav-pressing", "nav-dragging");
       pagerEl().style.scrollSnapType = "";
+      // v2.1.20 松手前把挂起的最后一帧 scrollLeft 立刻写到位（再读进度才准）
+      if (d.dragRaf) { cancelAnimationFrame(d.dragRaf); d.dragRaf = 0; if (d.pendLeft != null) pagerEl().scrollLeft = d.pendLeft; }
       if (!d.locked) { // 没拖动：胶囊弹簧落回，交给按钮 click
         const pg = pagerEl();
         navPillSet(pg.clientWidth ? pg.scrollLeft / pg.clientWidth : navPillFrac);
@@ -8414,15 +8563,19 @@ function bindEvents() {
       if (bodyAnim) { bodyAnim.cancel(); bodyAnim = null; }
       if (body) { body.style.transform = ""; body.style.willChange = ""; }
     }
+    let lastTopP = -1; // v2.1.20 微动写值节流：滚动每帧都写 --top-p 会反复触发布局；变化 <0.004 跳过（肉眼不可见）
     function setTopProgress(p) {
       // v2.1.15 顶部微动效：flow 态按滚动进度轻微收拢（0→1），顶部下拉
       // 回弹时 p 为负=轻微拉伸；只在 flow 态生效，形变/收起态不参与。
       if (state !== "flow") return;
-      head.style.setProperty("--top-p", Math.max(-0.6, Math.min(1, p)).toFixed(3));
+      const v = Math.max(-0.6, Math.min(1, p));
+      if (Math.abs(v - lastTopP) < 0.004) return;
+      lastTopP = v;
+      head.style.setProperty("--top-p", v.toFixed(3));
     }
     function setState(next, instant, fromScroll) {
       if (next === state || !head) return;
-      if (next !== "flow") head.style.setProperty("--top-p", 0);
+      if (next !== "flow") { head.style.setProperty("--top-p", 0); lastTopP = 0; }
       const firstRect = head.getBoundingClientRect();
       // 切换前内容层状态：当前 transform（打断形变时）/ 文档位 / 滚动位
       let tyCur = 0;
@@ -8724,6 +8877,16 @@ function bindEvents() {
           try { bridge.checkUpdate(); } catch(e) { toast("检测失败，请稍后再试", 3600); }
           return;
         }
+        // v2.1.20：一次检测只走一个 sheet——检测中重复点不重查不重弹；
+        // 上次流程留下的状态（已下载/下载中/有新版）直接在 sheet 里原地
+        // 显示，不重新问一遍。
+        if (apkFlowActive && apkCur && apkCur.state === "checking") return;
+        if (apkCur && (apkCur.state === "downloaded" || apkCur.state === "downloading" || apkCur.state === "available")) {
+          apkFlowActive = true;
+          renderApkUpdate(apkCur);
+          return;
+        }
+        apkFlowActive = true;
         renderApkUpdate({state: "checking"});
         try { bridge.checkUpdate(); } catch(e) { renderApkUpdate({state: "error", message: "检测失败，请稍后再试"}); }
       };
@@ -8765,11 +8928,14 @@ function bindEvents() {
   document.addEventListener("pointerdown", e => {
     if (e.target.closest("#btn-check-update,#btn-changelog,#btn-apk-update")) warmSheets();
   }, {passive: true});
-  // v2.1.19：检测结果 sheet 里的按钮（知道了 / 再试一次）
+  // v2.1.20：检测结果 sheet 里的按钮（知道了 / 再试一次 / 立即更新）——
+  // 再试一次原地重查，不关不重开；立即更新直接应用新版
   $("#result-sheet-body").addEventListener("click", e => {
     const b = e.target.closest("[data-result]"); if (!b) return;
-    haptic(b.dataset.result === "retry" ? "primary" : "light");
-    if (b.dataset.result === "retry") { closePanels(); setTimeout(() => checkForUpdate(null), 350); }
+    const act = b.dataset.result;
+    haptic(act === "retry" || act === "update" ? "primary" : "light");
+    if (act === "retry") { renderResultSheet("checking"); checkForUpdate(null); }
+    else if (act === "update") { applyWebUpdate(); }
     else closePanels();
   });
   // v2.1.3 阅读控制按钮按压反馈：部分安卓 WebView 触摸不触发
@@ -8997,6 +9163,7 @@ function compareVersion(a, b) {
    旧壳（v1.0.12 及以前）没有新桥方法时自动回退旧流程（原生弹窗），
    并在 sheet 里提示装新版壳才能用玻璃更新界面。 */
 let apkCur = null; // 壳推来的最后一次更新状态
+let apkFlowActive = false; // v2.1.20：一次 APK 检测流程进行中（用户点了检测 / 壳自动查到新版提醒）；sheet 关掉即结束，迟到推送不再重弹
 function apkBridge() { const b = window.AndroidBridge; return b && b.downloadApkUpdate ? b : null; }
 function apkHasNewBridge() { return !!apkBridge(); }
 function apkFmtSize(n) {
@@ -9023,15 +9190,44 @@ function openSheetEl(sheet) {
 function openApkSheet() {
   openSheetEl($("#apk-update-sheet"));
 }
-/* v2.1.19 网页检测更新结果 sheet（之前是 toast，与 APK sheet 不是同款） */
-function openResultSheet(title, bodyHTML) {
-  $("#result-sheet-title").textContent = title;
-  $("#result-sheet-body").innerHTML = bodyHTML;
-  openSheetEl($("#result-sheet"));
+/* v2.1.20 网页检测更新：一个 sheet 走完全流程（检测中→有新版/已是
+   最新/失败），原地换内容，不关不重开、不弹 toast、不弹更新横幅。 */
+function renderResultSheet(state, data = {}) {
+  const sheet = $("#result-sheet"), title = $("#result-sheet-title"), body = $("#result-sheet-body");
+  if (!sheet || !title || !body) return;
+  if (state === "checking") {
+    title.textContent = "检测新版本";
+    body.innerHTML = `<div class="apk-spin"></div><p class="apk-ver" style="text-align:center">正在检测新版本…</p><p class="apk-note" style="text-align:center">当前版本 v${APP_VERSION}</p>`;
+  } else if (state === "available") {
+    title.textContent = "发现新版本";
+    body.innerHTML = `<p class="apk-ver">当前 v${APP_VERSION}${data.version ? ` → 新版 <b>v${esc(data.version)}</b>` : `有新版本`}</p><p class="apk-note">点立即更新后页面会刷新到新版，书架数据不受影响。</p><div class="apk-actions"><button class="btn" data-result="later">稍后再说</button><button class="btn primary" data-result="update">立即更新</button></div>`;
+  } else if (state === "uptodate") {
+    title.textContent = "已是最新版本";
+    body.innerHTML = `<p class="apk-ver">小说阅读器 v${APP_VERSION} 已是最新，不用更新。</p><div class="apk-actions"><button class="btn primary" data-result="ok">知道了</button></div>`;
+  } else { // error
+    title.textContent = "检测失败";
+    body.innerHTML = `<p class="apk-ver">${esc(data.message || "检测失败，可能是断网了，联网后再试。")}</p><p class="apk-note">书架数据不受影响，稍后可以再试一次。</p><div class="apk-actions"><button class="btn" data-result="ok">知道了</button><button class="btn primary" data-result="retry">再试一次</button></div>`;
+  }
+  // 已开着只原地换内容，不重开、不重播入场动画；没开着才开一次。
+  if (!sheet.classList.contains("on")) openSheetEl(sheet);
+}
+/* v2.1.20 手动点「立即更新」：新版 SW 已在等就让它接管，否则直接刷新
+   （controllerchange 会再刷新一次，registerServiceWorker 里已有去重）。 */
+function applyWebUpdate() {
+  try {
+    if (swRegistration && swRegistration.waiting) swRegistration.waiting.postMessage({type: "SKIP_WAITING"});
+    else location.reload();
+  } catch(e) { location.reload(); }
+}
+function hideUpdateBanner() {
+  const banner = $("#update-banner");
+  if (banner) banner.classList.remove("on");
+  _updateBannerWorker = null;
 }
 function renderApkUpdate(st) {
-  apkCur = st || apkCur || {state: "checking"};
-  const s = apkCur;
+  const incoming = st || apkCur || {state: "checking"};
+  if (incoming.state !== "installing") apkCur = incoming; // v2.1.20：installing 只是打开系统安装器的过渡态，不覆盖已下载状态
+  const s = incoming;
   const title = $("#apk-update-title"), body = $("#apk-update-body");
   if (!title || !body) return;
   const cur = (() => { try { return window.AndroidBridge && window.AndroidBridge.appVersion ? "v" + window.AndroidBridge.appVersion() : ""; } catch(e) { return ""; } })();
@@ -9063,6 +9259,9 @@ function renderApkUpdate(st) {
   } else if (s.state === "cancelled") {
     title.textContent = "已取消下载";
     body.innerHTML = `<p class="apk-ver">下载已取消，安装包已删掉，书架不受影响。</p><div class="apk-actions"><button class="btn" data-apk="close">知道了</button><button class="btn primary" data-apk="retry">重新下载</button></div>`;
+  } else if (s.state === "installing") {
+    title.textContent = "正在打开安装界面";
+    body.innerHTML = `<div class="apk-spin"></div><p class="apk-ver" style="text-align:center">正在打开安卓系统安装界面…</p><p class="apk-note" style="text-align:center">在系统安装界面按提示确认安装即可；取消的话回来这里还能再点安装。</p><div class="apk-actions"><button class="btn" data-apk="close">以后再说</button></div>`;
   } else { // error
     title.textContent = "检测更新失败";
     body.innerHTML = `<p class="apk-ver">${esc(s.message || "网络异常，请检查网络后重试")}</p><p class="apk-note">书架数据不受影响，稍后可以再试一次。</p><div class="apk-actions"><button class="btn" data-apk="close">知道了</button><button class="btn primary" data-apk="retry">再试一次</button></div>`;
@@ -9074,14 +9273,28 @@ function renderApkUpdate(st) {
       if (a === "close") { closePanels(); return; }
       if (!b) { toast("请先更新到新版壳，再用玻璃更新界面", 3600); return; }
       try {
-        if (a === "download" || a === "retry") { renderApkUpdate({state: "downloading", version: apkCur.version, downloaded: 0, total: apkCur.total || 0, speed: 0}); b.downloadApkUpdate(); }
-        else if (a === "install") { renderApkUpdate({state: "checking"}); $("#apk-update-title").textContent = "正在打开安装界面"; b.installApkUpdate(); }
+        if (a === "download") { renderApkUpdate({state: "downloading", version: apkCur.version, downloaded: 0, total: apkCur.total || 0, speed: 0}); b.downloadApkUpdate(); }
+        else if (a === "retry") {
+          // v2.1.20：失败分两种——已拿到版本号（下载失败）就重新下载；
+          // 还没拿到版本号（检测失败）就重新检测，不直接下载
+          if (apkCur && apkCur.version) { renderApkUpdate({state: "downloading", version: apkCur.version, downloaded: 0, total: apkCur.total || 0, speed: 0}); b.downloadApkUpdate(); }
+          else { renderApkUpdate({state: "checking"}); b.checkUpdate(); }
+        }
+        else if (a === "install") { renderApkUpdate({state: "installing", version: apkCur && apkCur.version}); b.installApkUpdate(); }
         else if (a === "cancel") b.cancelApkDownload();
         else if (a === "permission") b.openInstallPermission();
       } catch(e) { toast("操作失败，请稍后再试", 3600); }
     };
   });
-  openApkSheet();
+  // v2.1.20：一个 sheet 走完全流程——已开着只原地换内容，不重开、不重播
+  // 入场动画、不重复震动（之前每次壳推送都调 openSheetEl，下载进度每
+  // 200ms 推一次就震一次）；没开着时只在两种情况开：本次检测流程进行
+  // 中，或壳自动查到新版（更新提醒）；其它迟到推送（用户已关 sheet 后
+  // 才到）只记状态不重弹，用户下次点检测再看到。
+  const sheet = $("#apk-update-sheet");
+  if (sheet && sheet.classList.contains("on")) { /* 原地换内容 */ }
+  else if (apkFlowActive || s.state === "available") openApkSheet();
+  else return; // 只记状态，不弹
 }
 window.__onApkUpdate = st => { try { renderApkUpdate(typeof st === "string" ? JSON.parse(st) : st); } catch(e) {} };
 /* 壳的原生 Toast / 崩溃弹窗改走网页玻璃 UI（v2.1.16 全面剥离原生界面）。 */
@@ -9111,27 +9324,32 @@ async function checkForUpdate(btn) {
   _updateCheckPromise = (async () => {
   if (btn) { btn.disabled = true; btn.textContent = "正在检测…"; }
   try {
+    hideUpdateBanner(); // v2.1.20：手动检测只走 sheet 一个窗口，正在显示的更新横幅先收掉
+    renderResultSheet("checking"); // v2.1.20：先开一个 sheet 显示检测中，结果在同一 sheet 内原地换
     if (swRegistration) { try { await swRegistration.update(); } catch(e) {} }
-    if (swRegistration && swRegistration.waiting && navigator.serviceWorker.controller) {
-      haptic("success"); showUpdateBanner(swRegistration.waiting); return; // 横幅即唯一提示，不再叠 toast
+    let newVer = "";
+    try {
+      const res = await fetch("index.html?check=" + Date.now(), {cache: "no-store"});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      const m = text.match(/APP_VERSION\s*=\s*"([\d.]+)"/);
+      if (!m) throw new Error("没读到版本号");
+      newVer = m[1];
+    } catch(e) {
+      // 断网但新版 SW 已下载好在等着：直接在 sheet 里给更新选择，不报错
+      if (swRegistration && swRegistration.waiting) { haptic("success"); renderResultSheet("available", {version: ""}); return; }
+      throw e;
     }
-    const res = await fetch("index.html?check=" + Date.now(), {cache: "no-store"});
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const text = await res.text();
-    const m = text.match(/APP_VERSION\s*=\s*"([\d.]+)"/);
-    if (!m) throw new Error("没读到版本号");
-    if (compareVersion(m[1], APP_VERSION) > 0) {
+    if (compareVersion(newVer, APP_VERSION) > 0) {
       haptic("success");
-      showUpdateBanner(swRegistration && swRegistration.waiting, m[1]);
+      renderResultSheet("available", {version: newVer});
     } else {
       haptic("success");
-      // v2.1.19：已是最新改走同款玻璃 sheet（之前是 toast）
-      openResultSheet("已是最新版本", `<p class="apk-ver">小说阅读器 v${APP_VERSION} 已是最新，不用更新。</p><div class="apk-actions"><button class="btn primary" data-result="ok">知道了</button></div>`);
+      renderResultSheet("uptodate");
     }
   } catch(e) {
     haptic("warning");
-    // v2.1.19：检测失败改走同款玻璃 sheet（之前是 toast），可再试一次
-    openResultSheet("检测失败", `<p class="apk-ver">检测失败，可能是断网了，联网后再试。</p><div class="apk-actions"><button class="btn" data-result="ok">知道了</button><button class="btn primary" data-result="retry">再试一次</button></div>`);
+    renderResultSheet("error", {message: "检测失败，可能是断网了，联网后再试。"});
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "检测新版本"; }
     _updateCheckPromise = null;

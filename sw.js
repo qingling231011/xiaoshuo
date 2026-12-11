@@ -3,7 +3,7 @@
    策略：index.html network-first（有网必拿新版，断网用缓存），静态小文件 cache-first。
    新版本不自动接管：等页面提示「发现新版本，点刷新」后收到 SKIP_WAITING 才切换，
    避免读到一半被刷新；旧缓存 activate 时清掉，不会卡在旧版。 */
-const VERSION = "2.1.19";
+const VERSION = "2.1.20";
 const CACHE = "xiaoshuo-shell-v" + VERSION;
 const SHELL = [
   "./",
