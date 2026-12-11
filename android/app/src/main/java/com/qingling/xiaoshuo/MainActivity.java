@@ -965,9 +965,9 @@ public class MainActivity extends Activity {
                     pushApkState(apkState("uptodate"));
                 }
             } catch (UpdateCheckException e) {
-                if (manual) { JSONObject o = apkState("error"); o.put("message", e.getMessage()); pushApkState(o); }
+                if (manual) { try { JSONObject o = apkState("error"); o.put("message", e.getMessage()); pushApkState(o); } catch (Throwable ignored) { } }
             } catch (Exception e) {
-                if (manual) { JSONObject o = apkState("error"); o.put("message", "检测更新失败：网络异常，请检查网络后重试"); pushApkState(o); }
+                if (manual) { try { JSONObject o = apkState("error"); o.put("message", "检测更新失败：网络异常，请检查网络后重试"); pushApkState(o); } catch (Throwable ignored) { } }
             }
         }).start();
     }
@@ -1137,7 +1137,7 @@ public class MainActivity extends Activity {
             JSONObject o = apkState("error"); try { o.put("message", "请先点检测APK更新，再下载"); } catch (Throwable ignored) { }
             pushApkState(o); return;
         }
-        if (apkDownloadRunning) { requestApkUpdateState(); return; }
+        if (apkDownloadRunning) { try { if (lastApkStateJson != null) pushToWeb("window.__onApkUpdate && window.__onApkUpdate(" + lastApkStateJson + ")"); } catch (Throwable ignored) { } return; }
         if (downloadedApk != null && downloadedApk.exists() && downloadedApk.length() > 0) {
             try { JSONObject o = apkState("downloaded"); o.put("total", downloadedApk.length()); pushApkState(o); } catch (Throwable ignored) { }
             return;
