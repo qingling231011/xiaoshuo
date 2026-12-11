@@ -503,6 +503,9 @@ body.night .shelf-head{background:var(--glass-sheen),var(--glass-bg)}
   --night-ink:#e8f1fb; --night-ink-sub:#9db2c8; --night-page:#161c24; --night-page-top:#1c222c;
   --radius-card:28px; --radius-cover:14px; --radius-sheet:30px;
   --spring:cubic-bezier(.32,1.28,.36,1); --ease:cubic-bezier(.25,.8,.25,1);
+  /* v2.1.24 帧率收敛（M3）：岛形变专用弹簧（过冲 1.28→1.10，手感保留、
+     时长见下 .40s）；翻页 WAAPI 用 M3 Standard；退出类用 Emphasized accelerate */
+  --spring-island:cubic-bezier(.32,1.10,.36,1); --ease-exit:cubic-bezier(.3,0,.8,.15);
   --ink:#22344a; --ink-sub:#55677f;
 }
 body.night{--ink:var(--night-ink);--ink-sub:var(--night-ink-sub)}
@@ -760,15 +763,15 @@ body.night .book-status.finished{color:#63e6c4}
    安全区，四种版式的书名都从安全区下方开始，互不重叠。 */
 #shelf-head-spacer{height:0}
 .shelf-head{will-change:width,transform;
-  transition:width .52s var(--spring),padding .52s var(--spring),border-radius .52s var(--spring),
-    background .3s var(--ease),box-shadow .35s var(--ease),transform .52s var(--spring)}
+  transition:width .40s var(--spring-island),padding .40s var(--spring-island),border-radius .40s var(--spring-island),
+    background .3s var(--ease),box-shadow .35s var(--ease),transform .40s var(--spring-island)}
 .head-full{display:grid;grid-template-rows:1fr;opacity:1;
-  transition:grid-template-rows .52s var(--spring),opacity .28s var(--ease)}
+  transition:grid-template-rows .40s var(--spring-island),opacity .28s var(--ease)}
 .head-full>.shelf-head-in{min-height:0;overflow:hidden;transform-origin:top center;
-  transition:transform .52s var(--spring),opacity .28s var(--ease)}
+  transition:transform .40s var(--spring-island),opacity .28s var(--ease)}
 .shelf-head-mini{display:flex;align-items:center;gap:8px;max-height:0;opacity:0;overflow:hidden;
   transform:scale(.9);pointer-events:none;
-  transition:max-height .52s var(--spring),opacity .3s var(--ease),transform .52s var(--spring)}
+  transition:max-height .40s var(--spring-island),opacity .3s var(--ease),transform .40s var(--spring-island)}
 .mini-title{font-size:16.5px;font-weight:750;letter-spacing:.5px;color:#22344a;white-space:nowrap}
 body.night .mini-title{color:var(--night-ink)}
 .mini-title .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:3px;
@@ -808,7 +811,7 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
   transform:translateY(calc(var(--top-p,0)*-3px)) scale(calc(1 - var(--top-p,0)*.02));
   transform-origin:top center}
 .shelf-head.top-spring .head-full,.mine-head.top-spring .mine-head-full{
-  transition:transform .38s cubic-bezier(.32,1.25,.36,1)}
+  transition:transform .38s cubic-bezier(.32,1.10,.36,1)}
 /* v2.1.15 搜索聚焦：标题行淡一点、搜索框成为焦点，失焦恢复 */
 .shelf-head.is-searching .shelf-title-row{opacity:.45;transform:scale(.985);transform-origin:top center}
 .shelf-title-row{transition:opacity .25s var(--ease),transform .25s var(--ease)}
@@ -919,7 +922,7 @@ body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animat
 body.animating .modal,body.animating .bottom-nav,body.animating .side-tools,
 body.animating .continue-banner,body.animating .stat-card,body.animating .mine-card,
 body.animating #toast,body.animating .shelf-head,body.animating #update-banner{
-  -webkit-backdrop-filter:blur(6px) saturate(135%);backdrop-filter:blur(6px) saturate(135%)}
+  -webkit-backdrop-filter:blur(6px) saturate(130%)!important;backdrop-filter:blur(6px) saturate(130%)!important}
 .book-card{contain:layout style}
 #read-stage.turning .page-layer{will-change:transform}
 .page-layer{transform:translateZ(0)}
@@ -1024,7 +1027,7 @@ body{font-synthesis:none;text-rendering:optimizeLegibility}
   body.animating .modal,body.animating .side-tools,body.animating .continue-banner,
   body.animating .stat-card,body.animating .mine-card,body.animating #toast,
   body.animating .shelf-head,body.animating #update-banner{
-    -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+    -webkit-backdrop-filter:blur(6px) saturate(130%)!important;backdrop-filter:blur(6px) saturate(130%)!important}
   .shelf-head.is-morphing{-webkit-backdrop-filter:blur(5px) saturate(135%);backdrop-filter:blur(5px) saturate(135%)}
   .book-card{contain-intrinsic-size:auto 262px;transition:none}
   .cover{box-shadow:0 5px 14px rgba(50,80,130,.16),0 1px 3px rgba(50,80,130,.09),inset 4px 0 10px rgba(0,0,0,.15);
@@ -1092,6 +1095,15 @@ body.scrolled .shelf-head.is-floating{transform:translateX(-50%)}
 .modal-wrap.closing .modal{animation:modal-out .2s var(--ease) forwards}
 @keyframes fade-out{to{opacity:0}}
 @keyframes modal-out{to{opacity:0;transform:translateY(10px)}}
+/* v2.1.24 退出类动画 200ms（M3：退出 200ms + Emphasized accelerate）：
+   抽屉/各 sheet 关闭时 closePanels() 临时加 .closing，220ms 后撤；
+   打开路径（openDrawer/openSheetEl）先摘 .closing，进场仍走原时长
+   （.44/.46s 弹簧）。弹窗关闭早已是 .2s（见上）；toast/横幅进出共用
+   一条过渡、关闭时长被 480ms 排队逻辑依赖，这次不动。 */
+@media (prefers-reduced-motion:no-preference){
+  .drawer.closing,.sheet.closing{transition-duration:.2s!important;transition-timing-function:var(--ease-exit)!important}
+  #scrim.closing{transition-duration:.2s!important}
+}
 .modal{will-change:transform,opacity}
 .drawer,.sheet{will-change:transform}
 /* 切页：去掉 scale 整页缩放（大面积重绘），只位移+淡入，时长收短 */
@@ -1239,12 +1251,16 @@ html{background:linear-gradient(180deg,#eaf2fb,#f2f7fc 42%,#f6f1e7)}
 @media(min-width:900px){.sk-grid{grid-template-columns:repeat(6,1fr);max-width:1080px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.sk-line::after{animation:none}#boot-skeleton{transition:none}}
 /* v1.8.9 动画合成层收敛：抽屉/设置不再常驻 will-change（常驻大图层占显存、
-   动画时还要维护），只在打开期间提升；动画期玻璃模糊 6→4px */
+   动画时还要维护），只在打开期间提升；动画期玻璃模糊 6→4px。
+   v2.1.24 统一回 6px（审计 §10#3 指定的动画期档位）并补 !important：
+   实测发现这三条 animating 降模糊规则都没有 !important，全被 v2.1.1/
+   v2.1.4 的 !important 静态模糊（12–16px）压住，桌面手机都没生效过；
+   手机端岛/底栏仍是 none（v2.1.20 的媒体查询在后、特异度更高，不受影响）。 */
 .drawer,.sheet{will-change:auto}
 .drawer.on,.sheet.on{will-change:transform}
 body.animating .glass,body.animating .read-bar,body.animating .sheet,body.animating .drawer,
 body.animating .modal,body.animating .bottom-nav,body.animating .shelf-head{
-  -webkit-backdrop-filter:blur(4px) saturate(130%);backdrop-filter:blur(4px) saturate(130%)}
+  -webkit-backdrop-filter:blur(6px) saturate(130%)!important;backdrop-filter:blur(6px) saturate(130%)!important}
 
 /* v1.8.10 帧率牌移到最顶部条带（泰英截图指定位置）：小药丸贴屏幕最顶端右侧，
    在顶栏上方一档；挖孔在顶部中央、药丸靠右，文字不被摄像头遮。开着帧率时
@@ -2463,6 +2479,19 @@ body.night.fs-rotated #shelf-head,body.night.fs-rotated #mine-head{
     inset 0 -1px 0 rgba(0,0,0,.30),
     inset 1px 0 0 rgba(var(--night-sheen-rgb),.14),
     inset -1px 0 0 rgba(var(--night-sheen-rgb),.14)!important}
+/* v2.1.24 动画期降模糊（帧率审计 §10#3）：岛形变/翻页/横滑期间
+   body.animating，岛 blur 16→6px、saturate 160%→130%，结束恢复上面
+   的恒定材质。只改 backdrop-filter，底色/边/阴影一律不动，恢复不闪；
+   本条在 v2.0.9 恒定规则之后、同为 !important、同特异度，后来者胜。
+   手机端岛/底栏本已是 backdrop-filter:none（v2.1.20），这里只影响桌面。 */
+body.animating #shelf-head,body.animating #mine-head,
+body.animating .shelf-head,body.animating .mine-head,
+body.animating #shelf-head.is-morphing,body.animating #mine-head.is-morphing,
+body.animating .shelf-head.is-morphing,body.animating .mine-head.is-morphing,
+body.night.animating #shelf-head,body.night.animating #mine-head,
+body.night.animating .shelf-head,body.night.animating .mine-head{
+  -webkit-backdrop-filter:blur(6px) saturate(130%)!important;
+  backdrop-filter:blur(6px) saturate(130%)!important}
 
 /* ================= v2.1.1 底导航液态玻璃按压拖拽（泰英） =================
    泰英：底导航像苹果那样按住左右滑动切换书架/我的，液态玻璃效果。
@@ -2830,13 +2859,18 @@ body.night .reader-back.is-pressed,body.night .ch-nav-top.is-pressed{
    底栏拖动 p95 50.1→16.8ms、长任务 356→53ms。观感不变的理由：岛/底栏底色
    本来就是 .90–.94 不透明渐变 + 镜面高光/边，拿掉的是几乎看不见的透底
    模糊，玻璃质感靠渐变/高光/边保留；sheet/抽屉/阅读菜单的真模糊不动
-   （它们只在静止时弹出，不参与滚动逐帧重绘）。 */
+   （它们只在静止时弹出，不参与滚动逐帧重绘）。
+   v2.1.24 补漏（审计 §4.3）：上次漏了容器里的胶囊 .nav-pill（实测
+   仍带 blur(10px)，navPillSet 每滚动帧改 transform、逐帧重采样），
+   手机端一并关掉；胶囊底是 .52/.36 半透明渐变、底下是底栏 .68 底，
+   去模糊后透出的是底栏渐变不是正文，观感待截图核对，若不可接受
+   再把胶囊底改成不透明渐变。 */
 @media(max-width:899px){
-  #shelf-head,#mine-head,.bottom-nav,
-  body.animating #shelf-head,body.animating #mine-head,body.animating .bottom-nav,
-  body.is-scrolling #shelf-head,body.is-scrolling #mine-head,body.is-scrolling .bottom-nav,
+  #shelf-head,#mine-head,.bottom-nav,.nav-pill,.bottom-nav .nav-pill,
+  body.animating #shelf-head,body.animating #mine-head,body.animating .bottom-nav,body.animating .nav-pill,
+  body.is-scrolling #shelf-head,body.is-scrolling #mine-head,body.is-scrolling .bottom-nav,body.is-scrolling .nav-pill,
   #shelf-head.is-morphing,#mine-head.is-morphing,
-  body.fs-rotated #shelf-head,body.fs-rotated #mine-head,body.fs-rotated .bottom-nav{
+  body.fs-rotated #shelf-head,body.fs-rotated #mine-head,body.fs-rotated .bottom-nav,body.fs-rotated .nav-pill{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 /* 悬浮玻璃投影收一档（原 18/44px 大投影滑动期重绘贵，A/B 后
@@ -3103,7 +3137,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.23 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.24 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3165,7 +3199,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.23 · 青灵<br>
+      小说阅读器 v2.1.24 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3258,6 +3292,8 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="set-ctrl"><div class="accent-picker compact" data-accent-picker></div></div></div>
   <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:9px">翻页方式</div>
     <div class="set-ctrl"><div class="chip-row" id="mode-row"></div><div class="mode-note">电脑端为滚动阅读，翻页方式在手机上生效。</div></div></div>
+  <div class="set-row" style="align-items:flex-start"><div class="set-label" style="padding-top:9px">翻页时长</div>
+    <div class="set-ctrl"><div class="chip-row" id="turn-dur-row"></div><div class="mode-note">只影响点按翻页；拖动松手按甩动速度算。</div></div></div>
   <div class="set-row"><div class="set-label">震动反馈</div><div class="set-ctrl" style="flex-wrap:wrap">
     <button class="chip" id="haptics-toggle">开</button>
     <div class="chip-row" id="haptic-level-row">
@@ -3300,7 +3336,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.23 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.24 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3364,7 +3400,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.23";
+const APP_VERSION = "2.1.24";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3507,6 +3543,7 @@ const THEMES = {
   night:{name:"夜间", bg:"#241e18", outside:"#14100c", text:"#d8cbb4", sub:"#b3a184", chip:"#241e18", chipText:"#d8cbb4"},
 };
 const MODES = {slide:"滑动", cover:"覆盖", scroll:"上下滚动", none:"无动画"}; // v1.3.0 起删仿真，滑动为默认
+const TURN_DURS = {240:"快", 300:"标准", 380:"舒缓"}; // v2.1.24 翻页时长三档（ms），默认 300
 const WIDTHS = {narrow:{name:"窄", px:640}, standard:{name:"标准", px:760}, wide:{name:"宽", px:900}};
 /* v1.9.2 设置按设备分开存（泰英：字体/颜色/阅读设置手机和电脑
    各一份，互不影响）：xs-settings-phone / xs-settings-desktop 两份
@@ -3524,6 +3561,7 @@ let settingsClass = deviceClass();
 const defaultSettingsFor = cls => ({
   fontSize: cls === "desktop" ? 20 : 19, lineHeight: 1.9, margin: cls === "desktop" ? 44 : 22,
   theme: "paper", prevTheme: "paper", appearance: "auto", mode: "slide", width: "standard", haptics: true, hapticLevel: "standard", accentColor: "blue",
+  turnDur: 300, // v2.1.24 翻页时长三档（M3 medium2=300 默认；快 240 / 舒缓 380），只影响点按翻页，拖动松手按速度算
   paraGap: 0.72, letterSpacing: 0, indent: true, align: "justify", fontFamily: "serif", fontForUI: false, fpsMeter: false,
 });
 const defaultSettings = () => defaultSettingsFor(settingsClass);
@@ -3863,6 +3901,7 @@ function syncSettingsUI() {
   $("#val-margin").textContent = settings.margin;
   $$("#theme-row .theme-chip").forEach(c => c.classList.toggle("on", c.dataset.theme === settings.theme));
   $$("#mode-row .chip").forEach(c => { c.classList.toggle("on", c.dataset.mode === settings.mode); c.disabled = isDesktop(); });
+  $$("#turn-dur-row .chip").forEach(c => c.classList.toggle("on", +c.dataset.turnDur === (settings.turnDur || 300)));
   $$("#width-row .chip").forEach(c => c.classList.toggle("on", c.dataset.width === settings.width));
   const vpg = $("#val-para-gap"); if (vpg) vpg.textContent = Number(settings.paraGap ?? .72).toFixed(2);
   const vl = $("#val-letter"); if (vl) vl.textContent = Number(settings.letterSpacing || 0).toFixed(2);
@@ -4184,12 +4223,13 @@ function syncFpsMeter() {
    大控件 backdrop blur 16→6px，帧预算让给动画本身；结束自动恢复。 */
 let animatingTimer = 0;
 function pulseAnimating(ms) {
-  // v1.9.2 手机端玻璃恒定不开关，.animating 类切换只会触发整页样式
-  // 重算+闪烁，手机直接跳过；桌面保持原降档逻辑
-  // v2.1.20 检查改 matchMedia：旧版 localWidth() 读 innerWidth，翻页样式
-  // 改动后调用会强制整章同步布局（实测 55–82ms，点按翻页长任务主因）；
-  // matchMedia 只读视口不触发布局，等价（<900px 即手机窄屏）。
-  if (window.matchMedia("(max-width:899px)").matches) return;
+  // v2.1.24 动画期降模糊改全平台（帧率审计 §10#3）：v1.9.2 起手机端
+  // 直接跳过（怕 .animating 切换触发整页样式重算+闪烁），翻页/横滑/
+  // 岛形变时手机全程顶格模糊；桌面同款做法已验证恢复不闪。现手机
+  // 也不再跳过：body.animating 期间顶栏/阅读栏/侧工具 blur 12→6px、
+  // saturate 160%→130%，岛在桌面 16→6px（手机岛本已无模糊），
+  // 定时器到点恢复恒定材质。恢复闪不闪以截图核对为准。
+  // v2.1.20 的 matchMedia 教训仍在：这里不读 innerWidth，只做类切换。
   document.body.classList.add("animating");
   clearTimeout(animatingTimer);
   animatingTimer = setTimeout(() => document.body.classList.remove("animating"), ms || 450);
@@ -6198,26 +6238,39 @@ function paraHTML(book, chIdx, paraIdx) {
   const indent = settings.indent === false || /^[“「『]/.test(p) ? "" : " indent";
   return `<p class="para${indent}" data-ch="${chIdx}" data-para="${paraIdx}">${html}</p>`;
 }
-function chapterHTML(book, chIdx, withEnd) {
+function chapterHTMLCacheKey(book, chIdx, withEnd) {
+  if (!withEnd) return null;
   const hlSig = book.highlights.filter(h => h.chapter === chIdx).map(h => h.id + h.color + h.start + (h.endPara ?? h.para) + h.end + (h.note || "").length).join(",");
-  const cacheKey = withEnd ? `${book.id}|${chIdx}|${hlSig}|${book.replaceEnabled === false ? 0 : 1}|${JSON.stringify(globalReplace)}|${JSON.stringify(book.replaceRules || [])}|${settings.indent === false ? 0 : 1}` : null;
+  return `${book.id}|${chIdx}|${hlSig}|${book.replaceEnabled === false ? 0 : 1}|${JSON.stringify(globalReplace)}|${JSON.stringify(book.replaceRules || [])}|${settings.indent === false ? 0 : 1}`;
+}
+function chapterEndHTML(book, chIdx) {
+  const last = chIdx >= book.chapters.length - 1;
+  let html = `<div class="chapter-end">— 本章完 —</div>`;
+  if (last) html += `<div class="chapter-end">— 全书完 —</div>`;
+  // 章末不放蓝色下一章大按钮（泰英）：手机靠滑动翻过章末/菜单下一章/目录，
+  // 且 .ch-end-nav 仅桌面显示；电脑章末为上一章/目录/下一章三枚玻璃钮
+  html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1"><span class="ico">${icon("chevron-left")}</span>上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn" data-ch-dir="1">下一章<span class="ico">${icon("chevron-right")}</span></button></div>`;
+  return html;
+}
+function chapterHTML(book, chIdx, withEnd) {
+  const cacheKey = chapterHTMLCacheKey(book, chIdx, withEnd);
   if (cacheKey && chapterHTMLCache.has(cacheKey)) return chapterHTMLCache.get(cacheKey);
   const ch = book.chapters[chIdx];
   let html = `<h2 class="chapter-title">${esc(displayPara(book, ch.title) || ch.title)}</h2>`;
   html += ch.paras.map((_, j) => paraHTML(book, chIdx, j)).join("");
-  if (withEnd) {
-    const last = chIdx >= book.chapters.length - 1;
-    html += `<div class="chapter-end">— 本章完 —</div>`;
-    if (last) html += `<div class="chapter-end">— 全书完 —</div>`;
-    // 章末不放蓝色下一章大按钮（泰英）：手机靠滑动翻过章末/菜单下一章/目录，
-    // 且 .ch-end-nav 仅桌面显示；电脑章末为上一章/目录/下一章三枚玻璃钮
-    html += `<div class="ch-end-nav"><button class="ch-end-btn" data-ch-dir="-1"><span class="ico">${icon("chevron-left")}</span>上一章</button><button class="ch-end-btn" data-open-toc>目录</button><button class="ch-end-btn" data-ch-dir="1">下一章<span class="ico">${icon("chevron-right")}</span></button></div>`;
-  }
+  if (withEnd) html += chapterEndHTML(book, chIdx);
   if (cacheKey) {
     if (chapterHTMLCache.size > 24) chapterHTMLCache.clear();
     chapterHTMLCache.set(cacheKey, html);
   }
   return html;
+}
+/* 分页层纸面壳（同步/异步建层共用，同一份 innerHTML 模板） */
+function pagedLayerHTML(chIdx, html) {
+  const pw = paperWidth();
+  return `<div class="paged-paper" style="width:${pw}px;margin:0 auto;height:100%;background:var(--read-bg)">
+    <div class="page-cols" style="column-width:${pw - settings.margin * 2}px;column-gap:${settings.margin * 2}px;padding-left:${settings.margin}px;padding-right:${settings.margin}px">
+    ${html}</div></div>`;
 }
 function pageWidth() { return stage().clientWidth; }
 function paperWidth() { return Math.min(pageWidth(), WIDTHS[settings.width].px); }
@@ -6225,10 +6278,7 @@ function paperWidth() { return Math.min(pageWidth(), WIDTHS[settings.width].px);
 function buildPagedLayer(chIdx) {
   const layer = document.createElement("div");
   layer.className = "page-layer";
-  const pw = paperWidth(), W = pageWidth();
-  layer.innerHTML = `<div class="paged-paper" style="width:${pw}px;margin:0 auto;height:100%;background:var(--read-bg)">
-    <div class="page-cols" style="column-width:${pw - settings.margin * 2}px;column-gap:${settings.margin * 2}px;padding-left:${settings.margin}px;padding-right:${settings.margin}px">
-    ${chapterHTML(R.book, chIdx, true)}</div></div>`;
+  layer.innerHTML = pagedLayerHTML(chIdx, chapterHTML(R.book, chIdx, true));
   return layer;
 }
 function layerPages(layer) {
@@ -6284,6 +6334,116 @@ function firstParaOnPage(layer, page) {
   if (page === 0) return 0;
   const map = pageFirstParas(layer);
   return map[Math.min(page, map.length - 1)] ?? 0;
+}
+function yieldToMain() {
+  // v2.1.24 时间盒让出主线程：scheduler.yield()（Chrome 129+，WebView
+  // 是 Chromium 内核可用）优先，vivo 等旧内核 fallback setTimeout 0。
+  if (window.scheduler && typeof window.scheduler.yield === "function") return window.scheduler.yield();
+  return new Promise(r => setTimeout(r, 0));
+}
+/* v2.1.24 #9 章节建层 40ms 时间盒：大章（1000 段）同步建层实测约
+   450ms（拼 HTML + 挂舞台量页数 + 逐段量 rect），一次建完就是长任务。
+   异步版只给空闲预建用（翻页仍走同步 ensurePageLayer，预建层命中
+   即 0ms）：拼 HTML 按 80 段一切、首段映射按 64 段一切，每切量一次
+   时间盒，超 40ms 就 yield；翻页来了（R.animating）在挂舞台前弃掉，
+   挂舞台后只剩一次布局 + 分段映射，让完帧就走。 */
+async function pageFirstParasAsync(layer) {
+  if (layer._firstPara) return layer._firstPara;
+  const els = layer.querySelectorAll("[data-para]");
+  const firstInCol = [];
+  let t0 = performance.now();
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    const col = paraColumn(layer, el);
+    if (firstInCol[col] == null) firstInCol[col] = +el.dataset.para;
+    if (i % 64 === 63 && performance.now() - t0 > 40) { await yieldToMain(); t0 = performance.now(); }
+  }
+  const total = layerPages(layer);
+  const res = [];
+  let last = 0;
+  for (let p = 0; p < total; p++) { if (firstInCol[p] != null) last = firstInCol[p]; res[p] = last; }
+  layer._firstPara = res;
+  return res;
+}
+async function buildPagedLayerAsync(chIdx) {
+  if (!R) return null;
+  const cacheKey = chapterHTMLCacheKey(R.book, chIdx, true);
+  let html;
+  if (cacheKey && chapterHTMLCache.has(cacheKey)) html = chapterHTMLCache.get(cacheKey);
+  else {
+    const ch = R.book.chapters[chIdx];
+    const parts = [`<h2 class="chapter-title">${esc(displayPara(R.book, ch.title) || ch.title)}</h2>`];
+    let t0 = performance.now();
+    for (let j = 0; j < ch.paras.length; j += 80) {
+      parts.push(ch.paras.slice(j, j + 80).map((_, k) => paraHTML(R.book, chIdx, j + k)).join(""));
+      if (performance.now() - t0 > 40) { await yieldToMain(); t0 = performance.now(); }
+      if (!R || R.animating) return null; // 翻页来了：还没挂舞台，直接弃掉不留孤层
+    }
+    parts.push(chapterEndHTML(R.book, chIdx));
+    html = parts.join("");
+    if (cacheKey) {
+      if (chapterHTMLCache.size > 24) chapterHTMLCache.clear();
+      chapterHTMLCache.set(cacheKey, html);
+    }
+  }
+  if (!R || R.animating) return null;
+  const layer = document.createElement("div");
+  layer.className = "page-layer";
+  layer.innerHTML = pagedLayerHTML(chIdx, html);
+  layer.style.visibility = "hidden";
+  stage().appendChild(layer); // 挂舞台才能量页数：一次布局，单层约 26–31ms @4x，在盒内
+  // innerHTML 解析与随后的量页数之间让出一次，两段各在一帧内，不合成
+  // 一个 50ms+ 任务（实测 120 段章解析约 20ms + 量页数约 30ms）
+  await yieldToMain();
+  if (!R) { layer.remove(); return null; }
+  return layer;
+}
+async function ensurePageLayerAsync(chIdx, pageIdx) {
+  if (!R) return null;
+  if (!R.pageLayers) R.pageLayers = new Map();
+  const sig = layerSig(chIdx);
+  if (pageIdx >= 0) {
+    const key = pageLayerKey(chIdx, pageIdx);
+    const ent = R.pageLayers.get(key);
+    if (ent && ent.sig === sig && ent.layer.isConnected) {
+      setLayerPage(ent.layer, pageIdx);
+      ent.layer._page = pageIdx;
+      return ent;
+    }
+    if (ent) { ent.layer.remove(); R.pageLayers.delete(key); }
+  }
+  const layer = await buildPagedLayerAsync(chIdx);
+  if (!layer || !R) { layer?.remove(); return null; }
+  const pages = layerPages(layer);
+  const pg = pageIdx < 0 ? pages - 1 : Math.min(pageIdx, pages - 1);
+  const key = pageLayerKey(chIdx, pg);
+  const old = R.pageLayers.get(key);
+  if (old && old.sig === sig && old.layer.isConnected) {
+    layer.remove(); // 异步建到一半翻页同步建好了同一层，异步这份不要
+    setLayerPage(old.layer, pg);
+    old.layer._page = pg;
+    return old;
+  }
+  if (old) { old.layer.remove(); R.pageLayers.delete(key); }
+  setLayerPage(layer, pg);
+  layer._page = pg;
+  layer.style.visibility = "hidden";
+  // 量页数（一次布局约 30ms）与首段映射（约 17ms）之间让出一次，
+  // 两段各在一帧内，不合成一个 50ms+ 任务；让出期间翻页可能同步建好
+  // 同一层、设置可能变了，下面注册前重查签名与注册表，别覆盖、别留孤层。
+  await yieldToMain();
+  if (!R) { layer.remove(); return null; }
+  if (layerSig(chIdx) !== sig) { layer.remove(); return null; } // 设置变了，本层已过期
+  await pageFirstParasAsync(layer);
+  if (!R || layerSig(chIdx) !== sig) { layer.remove(); return null; }
+  const cur = R.pageLayers.get(key);
+  if (cur && cur.layer !== layer) {
+    if (cur.sig === sig && cur.layer.isConnected) { layer.remove(); return cur; }
+    cur.layer.remove(); R.pageLayers.delete(key); // 旧签名残留，清理掉
+  }
+  const ent = {layer, pages, sig, page: pg};
+  R.pageLayers.set(key, ent);
+  return ent;
 }
 
 function positionSideTools() {
@@ -6424,7 +6584,7 @@ function onScrollProgress() {
   });
 }
 function updateStatusLine() {
-  if (!R) return;
+  if (!R || R.animating) return; // v2.1.24 翻页期间冻结：状态行不写样式，等收尾尾巴跑
   const ch = R.book.chapters[R.chapter];
   const pct = percentAt(R.book, R.chapter, R.anchorPara);
   const now = new Date();
@@ -6435,7 +6595,7 @@ function updateStatusLine() {
     : `第${R.chapter + 1}/${R.book.chapters.length}章 · 本章${R.page + 1}/${R.totalPages}页 · ${pct.toFixed(1)}%`;
 }
 function updateReaderChrome() {
-  if (!R) return;
+  if (!R || R.animating) return; // v2.1.24 翻页期间冻结：顶栏/底栏/缎带/进度条不写样式，等收尾尾巴跑
   const ch = R.book.chapters[R.chapter];
   $("#bar-book-title").textContent = R.book.title;
   $("#bar-chapter-title").textContent = `${ch.title} · 第${R.chapter + 1}/${R.book.chapters.length}章`;
@@ -6521,6 +6681,7 @@ function turnTarget(dir) { // 返回 {chapter,page} 或 null
   return null;
 }
 function commitTurn(target, hapticFired) {
+  lastTurnAt = Date.now();
   R.chapter = target.chapter;
   R.anchorPara = 0;
   const ent = ensurePageLayer(R.chapter, target.page); // 复用预建层，不现建整章
@@ -6542,6 +6703,12 @@ function commitTurn(target, hapticFired) {
 const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
 const easeInOutCubic = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 let turnAnim = null; // {finish} 快速连翻时先把当前动画收尾
+let lastTurnAt = 0; // v2.1.24 上次翻页时间：连翻 200ms 内暂停预建
+let turnAnims = []; // v2.1.24 本次翻页的 WAAPI 动画（旧页/新页/遮罩），收尾时统一清
+function turnAnimsCancel() {
+  for (const a of turnAnims) { try { a.cancel(); } catch(e) {} }
+  turnAnims = [];
+}
 function paperRect() {
   const W = pageWidth(), pw = paperWidth();
   return {L: (W - pw) / 2, R: (W + pw) / 2, pw, W, H: stage().clientHeight};
@@ -6605,11 +6772,28 @@ function prunePageLayers() {
     if (!keep && ent.layer !== R.layer) { ent.layer.remove(); R.pageLayers.delete(key); }
   }
 }
+let _prebuildIdleFrames = 0, _prebuildWarmed = false, _prebuildScheduled = false; // 备用层预载等两帧空闲再动手
 function prebuildAdjacent() {
-  if (!R || isScrollView() || R.animating) return;
+  if (!R || isScrollView() || R.animating || _prebuildScheduled) return;
+  _prebuildScheduled = true;
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 120));
-  idle(() => {
-    if (!R || isScrollView() || R.animating) return;
+  idle(async () => {
+    _prebuildScheduled = false;
+    if (!R || isScrollView()) return;
+    // v2.1.24 #7 连翻时暂停预建：动画中、或 200ms 内刚翻过页，不建层
+    // 也不攒空闲帧，等安静下来重新等两帧（Readest“等两个空闲帧”）。
+    // 200ms 的取舍：翻页 300ms + 静默 200ms + 建层约 50ms < 650ms 点按
+    // 间隔，预建赶得上下一翻；300ms 会拖到下一翻点按之后才建，点按
+    // 只能同步现建（实测 66ms），反而撞动画首帧。
+    if (R.animating || Date.now() - lastTurnAt < 200) {
+      _prebuildIdleFrames = 0; _prebuildWarmed = false;
+      prebuildAdjacent();
+      return;
+    }
+    if (!_prebuildWarmed) {
+      if (_prebuildIdleFrames < 1) { _prebuildIdleFrames++; prebuildAdjacent(); return; }
+      _prebuildWarmed = true; _prebuildIdleFrames = 0;
+    }
     // v2.1.20 一次空闲只建一层（建层+首布局约 26–31ms @4x 节流）：
     // 旧版一次回调建满 4 层，若用户恰在此时点按翻页，长任务会拖住
     // 下一翻的启动；拆开后每层各走一次空闲，中间随时可被翻页打断。
@@ -6630,7 +6814,8 @@ function prebuildAdjacent() {
     };
     const next = jobs.find(([ch, pg]) => !hasFresh(ch, pg));
     if (next) {
-      ensurePageLayer(next[0], next[1]);
+      await ensurePageLayerAsync(next[0], next[1]); // 时间盒分段建层，大章不堵
+      if (!R) return;
       prebuildAdjacent(); // 还有没建的，排下一次空闲
     }
     prunePageLayers();
@@ -6642,56 +6827,135 @@ function buildTurn(dir) {
   const ent = ensurePageLayer(target.chapter, target.page);
   return {dir, target, nextLayer: ent.layer, nextPages: ent.pages, nextPageIdx: ent.page, pw: paperWidth()};
 }
-function finishTurn(state, commit) {
-  turnAnim = null;
-  R.animating = false;
-  stage().classList.remove("turning");
-  const st = stage();
-  st.querySelector(".turn-shade")?.remove(); // 遮罩只属于本次翻页，收尾摘掉
+/* v2.1.24 翻页关键路径（帧率审计 §6#2 / Readest PR #6266）：
+   一次翻页 = 建层（buildTurn，命中预建层即 0ms）→ 样式（setupSlideCover，
+   一次性）→ 挂动画（runTurnAnim，WAAPI 交合成器，帧内只写 transform）
+   → 收尾（finishTurn：只做视觉归零 + 页码落定）。动画帧内非必需的
+   一律不出帧：状态行/进度条/书签按钮/写存储/剪枝/预建全进
+   scheduleTurnTail()，等动画结束后的空闲（timeout 250ms 兜底）再跑，
+   读的都是当时最新的 R，晚跑/合并跑都不错。跨章归因（v2.1.23 实测
+   trace）：动画窗内 0 长任务，finishTurn 尾巴仅 10ms，贵的是翻页后
+   立刻跟来的空闲预建（50ms）——确认为调度问题，不是建层本身。 */
+let _turnTailTimer = 0;
+function scheduleTurnTail() {
+  if (_turnTailTimer) return; // 已排队：尾巴读最新 R，合并跑一次就够
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 50));
+  _turnTailTimer = 1;
+  idle(() => {
+    _turnTailTimer = 0;
+    if (!R) return;
+    if (R.animating) { scheduleTurnTail(); return; } // 下一翻已在跑，等它结束再跑尾巴
+    bindChapterEndButtons(); updateReaderChrome(); saveProgress();
+    prunePageLayers();
+    prebuildAdjacent();
+  }, {timeout: 250});
+}
+function zeroTurnLayers(state) {
+  // v2.1.24 #10 覆盖模式收尾强制归零：终态必须与静态页像素一致，不留
+  // 半透明遮罩/缩放/裁剪残留（KOReader“定稿全刷”思路）。WAAPI 先 cancel
+  //（fill 会压住行内样式），再逐项清零；遮罩只属于本次翻页，摘掉。
+  turnAnimsCancel();
+  stage().querySelector(".turn-shade")?.remove();
+  if (state.shade && state.shade.isConnected) state.shade.remove();
   [R.layer, state.nextLayer].forEach(l => {
     if (!l) return;
-    l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = "";
+    l.style.transform = ""; l.style.clipPath = ""; l.style.zIndex = ""; l.style.willChange = "";
     const paper = l.querySelector(".paged-paper");
     if (paper) paper.style.boxShadow = "";
   });
+}
+function finishTurn(state, commit) {
+  turnAnim = null;
+  R.animating = false;
+  lastTurnAt = Date.now(); // v2.1.24 暂停窗从动画结束算：200ms 内不预建，防预建撞上下一翻
+  stage().classList.remove("turning");
+  zeroTurnLayers(state);
   // v2.1.20 不再 st.innerHTML="" 清舞台：备用层常驻舞台（隐藏），清掉会丢布局缓存
   if (commit) {
     R.chapter = state.target.chapter;
     R.layer = state.nextLayer; R.totalPages = state.nextPages; R.page = state.nextPageIdx;
     R.layer.style.visibility = "";
     R.anchorPara = firstParaOnPage(state.nextLayer, state.nextPageIdx);
-    bindChapterEndButtons(); updateReaderChrome(); saveProgress();
     if (!state.hapticFired) haptic("page"); // 已在触摸/阈值瞬间震过的不重复
   } else {
     R.layer.style.visibility = "";
-    updateStatusLine();
   }
   if (R.pageLayers) {
     for (const ent of R.pageLayers.values()) {
       if (ent.layer !== R.layer) ent.layer.style.visibility = "hidden";
     }
   }
-  prunePageLayers();
-  prebuildAdjacent();
+  scheduleTurnTail(); // 状态行/进度/书签按钮/写存储/剪枝/预建 → 动画结束后的空闲
 }
-function runTurnAnim(state, dur, ease, apply, commit) {
+const TURN_EASE_CSS = "cubic-bezier(0.2,0,0,1)"; // v2.1.24 翻页曲线：M3 Standard
+function turnDurMs() { return reducedMotion() ? 1 : (settings.turnDur || 300); }
+/* 滑动/覆盖两种翻页的纯 transform 描述（跟手 rAF 与 WAAPI 共用同一份）：
+   slide：旧页新页 1:1 相邻平移；cover：新页盖上来，旧页压暗+微缩。 */
+function slideCoverTransforms(state, dx) {
+  const pw = state.pw || paperWidth();
+  const progress = Math.min(1, Math.abs(dx) / pw);
+  if (settings.mode === "slide") {
+    return {old: `translateX(${dx}px)`, next: `translateX(${dx + state.dir * pw}px)`, shade: null};
+  }
+  return {old: `scale(${1 - progress * .012})`, next: `translateX(${dx + state.dir * pw}px)`, shade: String(.20 * progress)};
+}
+function readTurnDx(state) {
+  // WAAPI 中断重起时读当前值：跟手/动画进行中的真实位移，不跳终态。
+  // slide 取旧页 translateX；cover 旧页是 scale，取新页 translateX 反推。
+  try {
+    const el = settings.mode === "slide" ? R.layer : state.nextLayer;
+    if (!el) return 0;
+    const m = /matrix(?:3d)?\(([^)]+)\)/.exec(getComputedStyle(el).transform || "");
+    if (!m) return 0;
+    const v = m[1].split(",").map(Number);
+    const tx = v.length === 16 ? v[12] : v[4];
+    if (!isFinite(tx)) return 0;
+    return settings.mode === "slide" ? tx : tx - state.dir * (state.pw || paperWidth());
+  } catch(e) { return 0; }
+}
+function runTurnAnim(state, dur, fromDx, toDx, commit) {
   R.animating = true;
   stage().classList.add("turning");
   pulseAnimating(dur + 80);
-  const t0 = performance.now();
-  let raf = 0, done = false;
-  const step = now => {
+  lastTurnAt = Date.now();
+  // v2.1.24 #1 翻页改 WAAPI 驱动：松手后把 transform 动画交合成器，
+  // 主线程被长任务卡住也不停帧；跟手阶段仍 rAF（手指在动时限速放开）。
+  // 上一翻 WAAPI 还在跑（正常流程调用方会先 finish；这里是兜底）：
+  // cancel 后从当前值重起，不直接跳终态。
+  let startDx = fromDx;
+  if (turnAnims.length) {
+    startDx = readTurnDx(state);
+    turnAnimsCancel();
+  }
+  if (dur <= 1 || !R.layer.animate || !state.nextLayer.animate) {
+    // 减动效（1ms）或无 WAAPI：直接落定，不跑动画
+    setSlideCover(state, toDx);
+    finishTurn(state, commit);
+    return;
+  }
+  const from = slideCoverTransforms(state, startDx);
+  const to = slideCoverTransforms(state, toDx);
+  const opts = {duration: dur, easing: TURN_EASE_CSS, fill: "forwards"};
+  const anims = [
+    R.layer.animate([{transform: from.old}, {transform: to.old}], opts),
+    state.nextLayer.animate([{transform: from.next}, {transform: to.next}], opts),
+  ];
+  if (state.shade && from.shade != null)
+    anims.push(state.shade.animate([{opacity: from.shade}, {opacity: to.shade}], opts));
+  turnAnims = anims;
+  let done = false;
+  const settle = () => {
     if (done) return;
-    const k = Math.min(1, (now - t0) / dur);
-    apply(ease(k));
-    if (k < 1) raf = requestAnimationFrame(step);
-    else { done = true; finishTurn(state, commit); }
+    done = true;
+    turnAnimsCancel();
+    setSlideCover(state, toDx); // 行内样式落到终态，再进 finishTurn 归零
+    finishTurn(state, commit);
   };
-  raf = requestAnimationFrame(step);
+  // oncancel 不收尾：被新动画 cancel 时旧翻页由新动画接管，不抢着落定
+  anims.forEach(a => { a.onfinish = settle; a.oncancel = () => {}; });
   turnAnim = {finish: () => {
     if (done) return;
-    done = true; cancelAnimationFrame(raf);
-    apply(1); finishTurn(state, commit);
+    settle();
   }};
 }
 
@@ -6733,18 +6997,11 @@ function setupSlideCover(state) {
   }
 }
 function setSlideCover(state, dx) {
-  const pw = state.pw || paperWidth(); // 手势/动画期间不重复量 DOM
-  const progress = Math.min(1, Math.abs(dx) / pw);
-  if (settings.mode === "slide") {
-    R.layer.style.transform = `translateX(${dx}px)`;
-    // v2.1.20 1:1 相邻平移：新页起步就在旧页旁边（dx + dir*pw），和旧页
-    // 同速同向，像一张纸滑过去；旧版 0.32 视差 + 压暗已删（见 setupSlideCover）
-    state.nextLayer.style.transform = `translateX(${dx + state.dir * pw}px)`;
-  } else {
-    state.nextLayer.style.transform = `translateX(${dx + state.dir * pw}px)`;
-    R.layer.style.transform = `scale(${1 - progress * .012})`;
-    state.shade.style.opacity = String(.20 * progress);
-  }
+  // 跟手阶段仍 rAF：手指在动时写行内 transform（与 WAAPI 同一份描述）
+  const t = slideCoverTransforms(state, dx);
+  R.layer.style.transform = t.old;
+  state.nextLayer.style.transform = t.next;
+  if (state.shade && t.shade != null) state.shade.style.opacity = t.shade;
 }
 
 function animateTurn(dir, opts) {
@@ -6763,7 +7020,9 @@ function animateTurn(dir, opts) {
   const state = buildTurn(dir);
   state.hapticFired = true;
   setupSlideCover(state);
-  runTurnAnim(state, reducedMotion() ? 1 : 360, easeOutCubic, k => setSlideCover(state, -dir * state.pw * k), true);
+  // v2.1.24 点按翻页 300ms（设置三档：快 240 / 标准 300 / 舒缓 380），
+  // WAAPI 交合成器；跟手拖动仍 rAF，松手从当前位移接 WAAPI。
+  runTurnAnim(state, turnDurMs(), 0, -dir * state.pw, true);
   return true;
 }
 function nextPage(opts) {
@@ -7075,7 +7334,8 @@ function readerPointerUp(e) {
     state.hapticFired = !!g.earlyHaptic;
     const from = g.dx || 0, to = commit ? -g.dir * pw : 0;
     const dur = Math.max(140, Math.min(320, Math.abs(to - from) / Math.max(vel, 1.2)));
-    runTurnAnim(state, dur, easeOutCubic, k => setSlideCover(state, from + (to - from) * k), commit);
+    // v2.1.24 松手后交 WAAPI：从当前拖动位移 from 起，甩动速度定剩余时长
+    runTurnAnim(state, dur, from, to, commit);
     return;
   }
   // 点按
@@ -7117,7 +7377,7 @@ function openDrawer(tab) {
   $("#drawer-meta").textContent = `${R.book.author ? R.book.author + " · " : ""}共${R.book.chapters.length}章 · ${fmtChars(R.book.totalChars)} · 已读${percentAt(R.book, R.chapter, R.anchorPara).toFixed(1)}% · 阅读${fmtDuration(R.book.readSeconds || 0)}`;
   $$("#drawer .tab").forEach(t => t.classList.toggle("on", t.dataset.tab === drawerTab));
   renderDrawerList();
-  $("#scrim").classList.add("on"); $("#drawer").classList.add("on"); syncOverlayLock();
+  $("#scrim").classList.add("on"); $("#drawer").classList.remove("closing"); $("#drawer").classList.add("on"); syncOverlayLock();
   if (drawerTab === "toc") {
     const list = $("#drawer-list");
     const rowH = 50;
@@ -7195,6 +7455,7 @@ function attachDrawerDrag() {
 }
 let tocQuery = "";
 let tocFiltered = [];
+let tocScrollRaf = 0; // v2.1.24 目录滚动 rAF 合并标记
 function chapterWordCount(book, i) {
   const ch = book.chapters[i];
   if (ch._words == null) ch._words = ch.paras.reduce((a, p) => a + (typeof p === "string" ? p.length : 0), 0);
@@ -7213,6 +7474,12 @@ function renderTocWindow() {
   const rowH = 50, toolsH = 58;
   const start = Math.max(0, Math.floor((list.scrollTop - toolsH) / rowH) - 6);
   const count = Math.ceil(list.clientHeight / rowH) + 14;
+  // v2.1.24 滚动节流（审计 §4.5）：起止行/筛选数/当前章都没变直接跳过，
+  // 不重建 innerHTML、不重绑 onclick；key 存在 spacer 元素上，抽屉重建
+  // 列表时会换新 spacer，自然失效重建（过滤/翻章都会变 key）。
+  const key = start + "|" + count + "|" + tocFiltered.length + "|" + R.chapter + "|" + tocQuery;
+  if (spacer._winKey === key) return;
+  spacer._winKey = key;
   const slice = tocFiltered.slice(start, start + count);
   const readUpTo = R.book.progress?.chapter ?? R.chapter;
   spacer.innerHTML = slice.map((i, k) => {
@@ -7233,7 +7500,12 @@ function renderDrawerList() {
       <div class="toc-spacer" id="toc-spacer"></div>`;
     const input = list.querySelector("#toc-search");
     input.addEventListener("input", () => { tocQuery = input.value.trim(); updateTocFilter(); list.scrollTop = 0; renderTocWindow(); });
-    list.onscroll = () => renderTocWindow();
+    // v2.1.24 滚动节流：照 pager 的写法合并进 rAF（每帧最多一次），
+    // 120Hz 触摸下滚动事件比帧密，旧版每事件同步重建 28 行 innerHTML。
+    list.onscroll = () => {
+      if (tocScrollRaf) return;
+      tocScrollRaf = requestAnimationFrame(() => { tocScrollRaf = 0; renderTocWindow(); });
+    };
     updateTocFilter();
     renderTocWindow();
   } else if (drawerTab === "bookmarks") {
@@ -7313,8 +7585,16 @@ function openSettings(source) {
   sheet.classList.add("on");
   syncOverlayLock();
 }
+let _closingTimer = 0; // v2.1.24 退出 .closing 类的撤除定时器
 function closePanels() {
   pulseAnimating(480);
+  // v2.1.24 退出类动画 200ms（M3）：关闭时临时加 .closing（CSS 里
+  // transition-duration:.2s + Emphasized accelerate），220ms 后撤；
+  // 打开路径先摘 .closing，进场仍走原时长（.44/.46s 弹簧）。
+  const closingEls = ["#drawer", "#settings-sheet", "#more-sheet", "#apk-update-sheet", "#changelog-sheet", "#result-sheet", "#scrim"];
+  closingEls.forEach(s => $(s)?.classList.add("closing"));
+  clearTimeout(_closingTimer);
+  _closingTimer = setTimeout(() => closingEls.forEach(s => $(s)?.classList.remove("closing")), 220);
   // v2.1.21：更新 sheet 关闭 = 本次检测流程结束；关后迟到的壳推送不再
   // 重弹 sheet，排队等着的更新横幅/更新类 toast 也一并丢掉，不再关后
   // 又弹一个窗口出来（用户刚查完，横幅的信息已过时，下次打开再提示）。
@@ -8292,6 +8572,8 @@ function buildSettingsUI() {
     `<button class="theme-chip" data-theme="${k}" style="background:${t.chip};color:${t.chipText}">${t.name}</button>`).join("");
   $("#mode-row").innerHTML = Object.entries(MODES).map(([k, name]) =>
     `<button class="chip" data-mode="${k}">${name}</button>`).join("");
+  $("#turn-dur-row").innerHTML = Object.entries(TURN_DURS).map(([ms, name]) =>
+    `<button class="chip" data-turn-dur="${ms}">${name} ${ms}ms</button>`).join("");
   const widthRow = $("#width-row");
   if (widthRow) widthRow.innerHTML = Object.entries(WIDTHS).map(([k, w]) =>
     `<button class="chip" data-width="${k}">${w.name}</button>`).join("");
@@ -8306,6 +8588,11 @@ function buildSettingsUI() {
     settings.mode = c.dataset.mode; saveSettings(); syncSettingsUI(); haptic("selection");
     if (R) renderReader(R.anchorPara);
     toast("翻页方式：" + MODES[settings.mode]);
+  });
+  $$("#turn-dur-row .chip").forEach(c => c.onclick = () => {
+    if (isDesktop()) return; // 电脑端滚动阅读，翻页时长只在手机生效（设置保留）
+    settings.turnDur = +c.dataset.turnDur; saveSettings(); syncSettingsUI(); haptic("selection");
+    toast("翻页时长：" + TURN_DURS[settings.turnDur] + "（" + settings.turnDur + "ms）");
   });
   $$("#width-row .chip").forEach(c => c.onclick = () => {
     settings.width = c.dataset.width; saveSettings(); syncSettingsUI(); haptic("selection");
@@ -8844,14 +9131,14 @@ function bindEvents() {
         clearBodyShift();
         head.classList.remove("is-morphing"); return;
       }
-      // v2.1.8 内容层 transform 与岛 FLIP 同步：同 440ms 同弹簧曲线，
+      // v2.1.8 内容层 transform 与岛 FLIP 同步：同 400ms 同弹簧曲线，
       // 内容全程贴岛底移动，落定归零（合成器动画，不逐帧布局）
       if (body && Math.abs(shiftFrom) > .5 && body.animate) {
         body.style.willChange = "transform";
         bodyAnim = body.animate(
           [{transform: `translateY(${shiftFrom.toFixed(1)}px)`},
            {transform: "translateY(0px)"}],
-          {duration: 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
+          {duration: 400, easing: "cubic-bezier(.32,1.10,.36,1)"});
         const done = () => { if (myToken === token) clearBodyShift(); };
         bodyAnim.onfinish = done; bodyAnim.oncancel = done;
       } else clearBodyShift();
@@ -8859,9 +9146,10 @@ function bindEvents() {
       const baseX = (floating && !pagerMode()) ? "-50%" : "0px";
       const from = `translate(calc(${baseX} + ${dx.toFixed(1)}px),${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       const to = `translate(calc(${baseX} + 0px),0px) scale(1,1)`;
-      // v2.0.7 岛形变回滚 v1.8.23：440ms、过冲 1.10、内容交叉淡入
+      // v2.0.7 岛形变回滚 v1.8.23：440ms、过冲 1.10、内容交叉淡入；
+      // v2.1.24 收敛到 400ms（M3 medium4），过冲仍 1.10（弹簧手感保留）
       anim = head.animate([{transform: from}, {transform: to}],
-        {duration: 440, easing: "cubic-bezier(.32,1.10,.36,1)"});
+        {duration: 400, easing: "cubic-bezier(.32,1.10,.36,1)"});
       anim.onfinish = () => { if (myToken === token) { anim = null; head.classList.remove("is-morphing"); } };
       anim.oncancel = () => { if (myToken === token) head.classList.remove("is-morphing"); };
     }
@@ -9390,6 +9678,8 @@ function openSheetEl(sheet) {
   pushOverlayGuard(); // v2.1.23 P0-3：各 sheet（更新日志/APK 更新/检测结果）统一经这里压守卫，返回先关 sheet
   const sc = sheet.querySelector(".sheet-scroll"); if (sc) sc.scrollTop = 0;
   $("#scrim").classList.add("on");
+  $("#scrim").classList.remove("closing");
+  sheet.classList.remove("closing");
   sheet.classList.add("on");
   syncOverlayLock();
 }

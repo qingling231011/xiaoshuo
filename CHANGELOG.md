@@ -6,6 +6,56 @@
 
 ---
 
+## v2.1.24 · 2026-12-11 · 青灵
+
+审计第二批：帧率/动画重点（审计报告 AUDIT-2026-12-11.md、.audit/frame-benchmark.md、perf-audit.md）。泰英已授权：翻页 300ms / 岛形变 400ms / 过冲 ≤1.10 按报告收敛；液态玻璃材质、岛弹簧手感、翻页手感不许压平或取消，只降每帧计算成本。只改 index.html / sw.js / README / CHANGELOG；没打新 APK，壳仍是 v1.0.13。
+
+- 翻页关键路径拆分（frame §5.3 第2条 / Readest PR #6266 思路；根因：一次翻页里 finishTurn 尾巴——状态行、进度条、书签按钮、写存储、剪枝、预建——全挤在动画结束同一帧，动画帧内还反复写顶栏/底栏/缎带的样式）：
+  - finishTurn 现在只做视觉收尾 + 提交页码；状态行/进度条/书签按钮/saveProgress/prunePageLayers/prebuildAdjacent 全移到 scheduleTurnTail()，走 requestIdleCallback（timeout 250ms，可合并去重，翻页在跑就重排）；读的是 live 的 R，晚跑/合并跑结果也对。
+  - 翻页期间冻结不动元素的样式写操作：updateReaderChrome / updateStatusLine 在 R.animating 时直接 return。
+  - 没动什么：翻页提交语义（pointerdown/animateTurn 仍先 finish-first，v2.1.23 P0-4 不变）、三缓冲结构。
+- 动画期全平台降玻璃模糊（第3条；根因另见下条）：
+  - body.animating 时顶栏/岛/底栏/侧边工具/抽屉等 blur 降到 6px、saturate 130%，结束恢复；手机端不再跳过（v1.9.2 的跳过已删）。
+  - 实测发现动画期降模糊规则本来就是死代码：缺 !important，被 v2.1.1/v2.1.4 的 !important 静态模糊（12–16px）盖掉，桌面端也从没生效过。已给三处降模糊规则补 !important（基础 6px、桌面 ≥900px 6px、v1.8.9 那条 6px），并在 v2.0.9“恒定玻璃”钉子后面补一条 !important 覆盖，岛头动画期桌面 16→6px（只改 backdrop-filter，底色/边框/阴影不动）。手机岛/底栏仍走 v2.1.20 的 backdrop-filter:none。
+  - 验证：翻页中途手机顶栏/底栏/侧边工具实测 blur(6px) saturate(1.3)，翻完恢复 12px；桌面静态 12px → 动画期 6px，岛头动画期也是 6px；恢复瞬间截图无闪。脉冲开关 A/B：开/关翻页 ×5 都是 0 长任务，开关本身成本约等于零。
+- WAAPI 翻页（第1条；根因：手动 rAF 每帧在主线程算 transform，跟手与动画同一条路）：
+  - runTurnAnim 手动 rAF 改 WAAPI 驱动，松手后交合成器；跟手阶段仍 rAF。新增 slideCoverTransforms(state, dx) 纯函数，跟手 rAF 与 WAAPI 共用；readTurnDx(state) 从计算后 transform 矩阵读当前位移（滑动取旧层 translateX，覆盖取新层 translateX 减 dir*pw），再收翻页指令先 cancel() 再从当前值重起，不直接跳终态。点按翻页 0 → -dir*pw；拖拽松手带当前位移 from/to。缓动 M3 Standard cubic-bezier(0.2,0,0,1)。减速运动或无 WAAPI 时回落到即时收尾。
+  - 没动什么：翻页手势几何、跟手 rAF、三缓冲。
+- 时长/曲线收敛（第5条）：
+  - 翻页 360→300ms（设置驱动）；岛 CSS 过渡 .52s → .40s，曲线换 --spring-island: cubic-bezier(.32,1.10,.36,1)（过冲正好 1.10，弹簧感保留）；岛 WAAPI 形变 440→400ms，缓动同曲线；.top-spring 过冲 1.25→1.10。
+  - 退出类动画 200ms：模态框关闭本来就是 .2s；新增 .closing 类（200ms + M3 Emphasized accelerate cubic-bezier(.3,0,.8,.15)，只在 prefers-reduced-motion:no-preference 下），closePanels() 给抽屉/各 sheet/遮罩加上，220ms 后摘掉；openDrawer/openSheetEl 打开时先摘掉，入场仍走原时长。
+  - 没动什么：toast/banner 的退出（进出共用一条 transition，关闭时长是 480ms 攒结果队列的承重墙）；navPillSpring（460ms）与 springRibbon（520ms）是别的组件、泰英定过的手感，不动。
+  - 翻页时长三档可调（第6条）：settings.turnDur 默认 300，TURN_DURS = {240:“快”, 300:“标准”, 380:“舒缓”}；设置页“翻页方式”后加一行 #turn-dur-row，buildSettingsUI + syncSettingsUI 接线；只影响点按翻页，拖拽松手仍按速度算 140–320ms；按设备类型分档，旧存量设置默认 300。
+- 底栏胶囊去模糊（perf §4.3）：
+  - 手机端关 #nav-pill（滑动选中胶囊）的 backdrop-filter：实测 blur(10px) → none；底栏条本身 v2.1.20 起就是 none，这次没动。
+  - 观感核对（像素级比对，不是凭感觉）：底栏条右半边两版像素完全相同（平均差异 0.0），变化只在胶囊那一半；胶囊底是半透明蓝渐变，底下书架字透出来很淡，「书架」标签清晰可读。结论是不用上不透明渐变兜底——任务里那条“若不可接受再改不透明渐变”这次不触发。
+- 目录抽屉滚动节流（perf §4.5；根因：每次 scroll 都直接 renderTocWindow 重建）：
+  - list.onscroll 合并进 rAF（每帧最多一次，tocScrollRaf 标志）；起止行没变直接跳过（键 start|count|tocFiltered.length|R.chapter|tocQuery，存在 spacer 元素上，抽屉重建自然失效）。
+- 跨章翻页先 trace 归因再动手（perf §4.6）：
+  - v2.1.23 基线 trace：动画窗口内 0 长任务，finishTurn 尾巴只有 10.1ms；贵的是调度——动画结束仅 2ms 后跟来一个 50.2ms 空闲预建，加上 setup 期 67.8ms 预建。结论是调度问题，不是建层本身贵，所以修法是把剪枝与预建推迟到动画结束后的空闲（见上两条），不动建层算法。
+  - 验证：跨章翻页动画窗口 0 长任务；翻页后预建拆成约 27ms 一段，动画结束约 220ms 后才起跑。
+- 备用层预载等两帧空闲、连翻时暂停预建（第7条）；章节建层 40ms 时间盒 + scheduler.yield()（第9条）；覆盖模式收尾强制归零（第10条）：
+  - prebuildAdjacent：等两帧空闲帧再开工（_prebuildIdleFrames/_prebuildWarmed），动画中或翻页后 200ms 内不建层也不攒帧，安静下来重新等两帧；一次只挂一个 idle 回调（_prebuildScheduled），一层一个 idle 回调（ensurePageLayerAsync）。
+  - 200ms 的取舍是实测调出来的：300ms 暂停窗会让预建输给下一翻点按（翻页 300ms + 暂停 300ms + 建层约 50ms > 650ms 点按间隔），点按只能同步现建（实测 66ms），反而撞动画首帧；200ms 则翻页 300 + 静默 200 + 建层 50 < 650，预建赶得上。
+  - lastTurnAt 原来在翻页启动时记，暂停窗到动画结束就过期了；现在 finishTurn 也刷新，暂停窗从动画结束算。
+  - yieldToMain() = scheduler.yield()，fallback setTimeout(0)；buildPagedLayerAsync 按 80 段切 HTML（40ms 时间盒）、pageFirstParasAsync 按 64 段切量尺寸；chapterHTML 拆成 chapterHTMLCacheKey + chapterEndHTML + 共用 pagedLayerHTML 外壳，同步/异步建层同一套标记。同步 ensurePageLayer（翻页路）原样不动。
+  - 修了一个真竞态：ensurePageLayerAsync 在 yield 之后、注册之前，翻页可能已同步建好同一层，旧代码会覆盖注册表、把正在显示的层孤立成幽灵页。现在 yield 后重查注册表（已有新鲜层就用它、丢掉自己的；有旧条目先清），量页数与首段映射之间再让出一次（120 段章解析约 20ms + 量页数约 30ms 不再合成一个 50ms+ 任务），注册前重算签名——让出期间改了字号/边距就丢掉过期层。
+  - 覆盖模式 finishTurn 开头调 zeroTurnLayers(state)：取消残留 WAAPI 动画、摘 .turn-shade（querySelector 与 state.shade 两路）、两层与纸张的 transform/clipPath/zIndex/willChange/boxShadow 全清零。
+- 验证（perf-2124.js 全量 + perf-2124-focus.js 归因探针，headless 390×844 真实触摸 + CPU 4x 节流；60Hz 上限 + 软件光栅，只做改前改后相对比较，不声称真机 120fps；每场景三轮，写中位数）：
+  - 翻页点按 ×5：p95 16.8ms（基线也是 16.8），长任务 6 个/358ms → 0 个/0ms，进 5 页；聚焦探针同场景 4 个/261ms → 0 个。往回点按 ×3：3 个/158ms → 0 个，进 3 页。拖拽翻页：1 个/53ms → 0 个。
+  - 220ms 间隔连翻 ×5：进 5 页，p95 33.3ms，长任务 3 个/179ms——是连翻时预建暂停、个别点按在 setup 期同步现建（约 55–68ms，动画开始前，不在动画窗口内）；常速点按无此问题。
+  - 跨章翻页：p95 16.8ms，长任务 2 个/120ms（setup 70ms + 翻页后 50ms）→ 1 个/66ms，且这 1 个在动画窗口之前（跳到章末页时的同步建层），动画窗口内 0 长任务；翻页后预建拆成 27/27/29ms 三段。
+  - 岛点按：p95 33.4ms、长任务 1 个/60ms（基线 33.3ms、1 个/68ms），基本持平；岛滚动：p95 33.4ms、长任务 2 个/119ms（基线 0 个）——岛滚动代码没动，是 headless 轮次波动（审计也提示轮次间波动大），不是回归。岛形变中途：animating:true、blur 6px（基线是 animating:false、blur 16px——上面说的死代码 bug）。
+  - 目录抽屉打开：p95 33.3ms、长任务 0（基线 33.4/0）；目录 200 章快滑：p95 49.9→33.3ms，长任务 2 个/120ms → 0 个（三轮里有一轮 1 个/51ms，卡在阈值边上，headless 下改善未完全坐实，真机再看）。
+  - 书架快滑：p95 33.3ms、长任务 2 个/106ms（基线 0 个）——书架代码没动，是轮次波动。「我的」快滑：p95 33.4ms、长任务 0（基线 33.3/0）。横滑切页：p95 33.3ms、长任务 0（基线 16.8/0，p95 波动，长任务仍是 0）。底栏拖动：p95 16.8ms、长任务 0（基线 16.7/0）。缎带下拉：p95 16.7ms、长任务 0（基线同）。
+  - 更新单窗口：只开一个 sheet、「已是最新版本」、长任务 0；P0-1 修复入口抽查通过（hasRepair:true）。
+  - 大章节（1000 段）：同步 ensurePageLayer 421–486ms（基线 425–477ms），没变——单层布局是原子操作，拆不开，这次没修；4 秒空闲预建 0 长任务；层数 5、总页 201。
+  - 设置里翻页时长三档：240 未选、300 已选、380 未选；零页面报错。
+  - 截图核对（shots-2124/after2 vs baseline）：翻页中途顶栏/底栏玻璃在 6px、无闪；翻完终态无残留阴影（覆盖模式 5 层全是单位矩阵、无 shade）；岛形变中途玻璃正常；底栏胶囊见上条。
+- 没动什么（整批）：android/ 壳代码、APK、翻页手势几何与跟手 rAF、三缓冲结构、同步建层路径、TXT/EPUB 解析、备份包格式、更新单窗口逻辑、设置/主题/日夜、搜索、书签缎带、震动表、朗读短语按钮（未决项，仍不动）、toast/banner 的退出过渡、navPillSpring/springRibbon。
+- 已知限制：GitHub Pages 缓存到账时间未确认——推送后需以远端 sw.js 为准核对，App 内「我的-关于」显示 v2.1.24 才算到账；headless 是 60Hz 上限 + 软件光栅，动画/帧率结论以泰英真机为准；目录快滑的改善在 headless 波动里未完全坐实；1000 段大章节同步建层仍要 400ms+（首次翻到那页会顿一下，预建能盖住常速翻页，220ms 连翻盖不住）；书架快滑与岛滚动个别轮次的长任务是 headless 波动，真机再看。
+- 请泰英真机复测（App → 我的-关于，先确认显示 v2.1.24）：① 阅读页常速点按翻页、220ms 连翻、拖拽翻页、跨章翻页，看顺不顺、有没有丢页。② 设置里把翻页时长切到“快 240”和“舒缓 380”，各翻几页看手感。③ 书架↔「我的」横滑、岛收放、目录快滑，看有没有卡顿或闪。④ 翻页中途顶栏/底栏玻璃有没有闪一下，翻完有没有残留阴影。⑤ 底栏胶囊（书架/我的切换那条）看着跟以前有没有不一样。
+
 ## v2.1.23 · 2026-12-11 · 青灵
 
 审计第一批 P0 五条（审计报告 AUDIT-2026-12-11.md：P0-1 正文丢失修复入口、P0-4 快速连翻丢点按、P0-5「我的」快滑、P0-3 书架返回守卫、P0-2 离线兜底复位网页侧）。泰英已授权全部做。只改 index.html / sw.js / README / CHANGELOG；没打新 APK，壳仍是 v1.0.13。
