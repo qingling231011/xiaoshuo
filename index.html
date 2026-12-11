@@ -3012,13 +3012,14 @@ body.in-app #btn-fullscreen,body.in-app #mine-fullscreen,body.in-app #side-full{
    记住真实高防滚动条跳），投影收一档、::before 简化一层渐变，
    凸起感/高光边/主题色染全保留。 */
 .mine-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
-/* v2.1.20 手机端关掉「我的」大卡 content-visibility:auto：
-   根因（实测）：横滑切页时「我的」页整页水平进出视口，6 张大卡的
-   cv:auto 随进出反复开关、逐帧重布局——A/B 关掉后复现两次：横滑
-   p95 33.4→16.8ms、长任务 130→0ms，「我的」快滑 p95 33.4→16.8ms、
-   长任务 117→0ms。桌面保留（桌面不横滑、大卡片多，跳过渲染仍省）。
-   本页只有 6 张大卡、基本都在视口附近，手机端跳过渲染省不下什么。 */
-@media(max-width:899px){.mine-card{content-visibility:visible}}
+/* v2.1.23 「我的」快滑（P0-5）：手机端大卡也开 content-visibility:auto，
+   纵向快滑离屏卡片跳过渲染；横滑切页期间（body.pager-hscroll）临时
+   visible，落定后恢复 auto——v2.1.20 证实横滑时 cv:auto 会逐帧重布局
+   （横滑 p95 33.4→16.8ms、长任务 130→0ms 就是关掉它换来的），所以
+   横滑期必须关掉，不能单方面全开；纵向滚动不改 scrollLeft，类名不
+   会加上，快滑收益不受影响。玻璃/阴影/圆角一律不动。 */
+@media(max-width:899px){.mine-card{content-visibility:auto}}
+body.pager-hscroll .mine-card{content-visibility:visible}
 .mine-card.cal-card{contain-intrinsic-size:auto 560px}
 .mine-card,.mine-card.cal-card,.stat-card{
   box-shadow:
@@ -3102,7 +3103,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.22 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.23 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3164,12 +3165,13 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.22 · 青灵<br>
+      小说阅读器 v2.1.23 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
       项目仓库：github.com/qingling231011/xiaoshuo</p>
       <div class="version-row"><span class="cur">当前版本 <b id="cur-version">v2.0.6</b></span><button class="btn" id="btn-check-update">检测新版本</button><button class="btn" id="btn-changelog">更新日志</button><button class="chip" id="fps-toggle">帧率显示</button></div>
+      <p class="mine-card-note" id="offline-note" hidden></p>
       <div id="android-app-row" style="margin-top:12px"></div>
       <p class="mine-card-note">帧率显示打开后，屏幕最顶部实时显示帧率（fps）和帧时。120Hz 屏幕 + 支持的浏览器（如 Chrome）能冲到 120 帧；Via/vivo 等浏览器可能锁 60 帧，那是浏览器限制。</p>
     </div>
@@ -3298,7 +3300,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.22 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.23 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3362,7 +3364,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.22";
+const APP_VERSION = "2.1.23";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3463,6 +3465,19 @@ function toastUndo(msg, undoFn) {
   t.appendChild(b);
   t.classList.add("on"); t.style.pointerEvents = "auto";
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 2500); // v1.8.21 泰英：撤回提示别等太久，约 2.5 秒消失，仍来得及点
+}
+/* v2.1.23 P0-1：带一个操作按钮的 toast（与 toastUndo 同款按钮样式）——
+   正文丢失时给“重新导入修复”一个可点的入口，不只给文字提示。 */
+function toastAction(msg, btnLabel, onClick, ms = 8000) {
+  const t = $("#toast"); _toastMsg = msg;
+  t.innerHTML = "";
+  t.appendChild(document.createTextNode(msg));
+  const b = document.createElement("button");
+  b.className = "undo-btn"; b.textContent = btnLabel;
+  b.onclick = () => { hideToast(); onClick(); };
+  t.appendChild(b);
+  t.classList.add("on"); t.style.pointerEvents = "auto";
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
 /* 保存失败绝不静默：弹提示说明哪一步没存上（同类提示 8 秒内只弹一次，防刷屏） */
 const _saveErrAt = {};
@@ -3982,7 +3997,7 @@ async function idbAll() {
   return (metas || []).map(m => mergeBookRecord(m, byId.get(m.id)));
 }
 /* 打开书/导出/重分章时才把正文读进内存 */
-async function loadBookContent(book) {
+async function loadBookContent(book, opts = {}) {
   if (!book) return false;
   if (book._contentLoaded && Array.isArray(book.chapters)) return true;
   try {
@@ -3990,7 +4005,9 @@ async function loadBookContent(book) {
     const rec = await reqPromise(d.transaction("bookContent").objectStore("bookContent").get(book.id));
     if (!rec || !Array.isArray(rec.chapters)) {
       if (Array.isArray(book.chapters)) { book._contentLoaded = true; return true; }
-      toast(`《${book.title || "书籍"}》的正文数据不见了，可从备份包重新导入`, 5000);
+      // v2.1.23 P0-1：silent 时不弹默认提示，调用方（openBook）自己给
+      // 带“重新导入修复”按钮的提示；其余调用方（导出/重分章）保持原提示。
+      if (!opts.silent) toast(`《${book.title || "书籍"}》的正文数据不见了，可从备份包重新导入`, 5000);
       return false;
     }
     book.chapters = rec.chapters;
@@ -4215,11 +4232,15 @@ async function updateStorageInfo() {
   try {
     const d = await db();
     const tx = d.transaction(["bookMeta", "bookContent"]);
-    const [metaN, contentN] = await Promise.all([
-      reqPromise(tx.objectStore("bookMeta").count()),
-      reqPromise(tx.objectStore("bookContent").count()),
+    const [metaKeys, contentKeys] = await Promise.all([
+      reqPromise(tx.objectStore("bookMeta").getAllKeys()),
+      reqPromise(tx.objectStore("bookContent").getAllKeys()),
     ]);
-    shelfTxt = `书架 ${metaN} 本（正文 ${contentN} 份，打开书时才加载，启动只读目录与进度） · `;
+    const has = new Set(contentKeys);
+    // v2.1.23 P0-1 启动自检：元数据有、正文缺失的书计数提示（点开会
+    // 失败，重新导入原文件可修复，进度书签划线都在）。
+    const missingN = metaKeys.filter(id => !has.has(id)).length;
+    shelfTxt = `书架 ${metaKeys.length} 本（正文 ${contentKeys.length} 份，打开书时才加载，启动只读目录与进度）${missingN ? ` · 其中 ${missingN} 本正文缺失，重新导入原文件可修复` : ""} · `;
   } catch(e) {}
   el.textContent = `存储：${shelfTxt}${usageTxt} · ${persistTxt}。`;
 }
@@ -4558,6 +4579,16 @@ function overlayIsOpen() {
     || $("#changelog-sheet")?.classList.contains("on")
     || $("#result-sheet")?.classList.contains("on");
 }
+/* v2.1.23 P0-3：面板（不含弹窗）是否开着——返回键逐级关面板时用它判断，
+   不把“正在关动画的弹窗”也算进去。 */
+function panelsOpen() {
+  return $("#drawer")?.classList.contains("on")
+    || $("#settings-sheet")?.classList.contains("on")
+    || $("#more-sheet")?.classList.contains("on")
+    || $("#apk-update-sheet")?.classList.contains("on")
+    || $("#changelog-sheet")?.classList.contains("on")
+    || $("#result-sheet")?.classList.contains("on");
+}
 function syncOverlayLock() {
   const open = overlayIsOpen();
   if (open && _overlayLockY === null) {
@@ -4680,10 +4711,12 @@ function closeModal() {
       if (wrap.isConnected) $("#modal-root").innerHTML = "";
       syncOverlayLock();
       flushOverlayQueuesLater(); // v2.1.19：弹窗关后排队的 toast/横幅再出现
+      consumeOverlayGuard(); // v2.1.23 P0-3：弹窗经关闭钮/点空白关掉后，守卫历史层一并清掉
     }, 210);
   } else if (!wrap) {
     $("#modal-root").innerHTML = "";
     syncOverlayLock();
+    consumeOverlayGuard(); // v2.1.23 P0-3：同上
   }
   if (cancel) cancel();
   if (_modalReturnFocus && document.contains(_modalReturnFocus)) _modalReturnFocus.focus?.();
@@ -5638,10 +5671,85 @@ async function parseMobiFile(file, onProgress) {
 }
 
 /* ================= 导入书籍 ================= */
+/* ================= 正文丢失修复（v2.1.23 P0-1） =================
+   死局根因：导入去重只看文件指纹，不区分“正文完好 / 正文丢失”——
+   正文丢了的书重新导入也被判“已在书架跳过”，只能删书丢笔记。
+   修法：去重时区分三种状态（正文完好跳过 / 正文丢失确认后只重写
+   正文层 / 回收站提示不变），打开失败给“重新导入修复”按钮，
+   启动自检在“我的–存储”计数提示。 */
+async function bookContentExists(book) {
+  if (!book) return false;
+  if (book._contentLoaded && Array.isArray(book.chapters)) return true;
+  try {
+    const d = await db();
+    const rec = await reqPromise(d.transaction("bookContent").objectStore("bookContent").get(book.id));
+    return !!(rec && Array.isArray(rec.chapters));
+  } catch(e) { return true; } // 查不到就不拦导入（宁可按旧路跳过，也不误判成丢失）
+}
+/* 只重写正文层：bookContent（章节 + 原文件）与 meta 里的章数/总字数
+   （同文件解析结果一致，顺手对齐）；bookState（进度/书签/划线）一字不动。 */
+async function idbPutContentOnly(book, chapters, originalBlob) {
+  try {
+    book.chapters = chapters; book.originalBlob = originalBlob || null;
+    book.chapterCount = chapters.length; book.totalChars = countChars(chapters);
+    book._contentLoaded = true; book._contentDirty = false;
+    const {meta} = splitBookRecords(book);
+    await idbTx(["bookContent", "bookMeta"], "readwrite", tx => {
+      tx.objectStore("bookContent").put({id: book.id, chapters, originalBlob: book.originalBlob});
+      tx.objectStore("bookMeta").put(meta);
+    });
+    return true;
+  } catch(e) { reportSaveError(`《${book.title || "书籍"}》正文`, e); return false; }
+}
+/* 用一个文件修复一本书的正文：指纹必须对上（防选错文件把别人的正文
+   写进这本书），确认后只重写正文层。返回 true = 修好了。
+   manageLoading 为 false 时不碰 loading 罩（导入循环里由循环管）。 */
+async function repairBookFromFile(book, file, knownHash, manageLoading = true) {
+  const hash = knownHash || await hashBlob(file);
+  if (hash !== book.hash) {
+    toast("选的文件不是这本书的原文件（指纹对不上），请选当初导入的那个文件", 5000);
+    return false;
+  }
+  let ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!["txt", "epub", "mobi", "azw3", "azw"].includes(ext)) { // 与导入入口同一套兜底
+    if (file.type === "text/plain") ext = "txt";
+    else if (/epub/.test(file.type || "")) ext = "epub";
+    else if (/mobipocket|kindle/.test(file.type || "")) ext = "mobi";
+    else { toast("只支持 TXT、EPUB、MOBI 和 AZW3 格式", 4000); return false; }
+  }
+  if (manageLoading) loading(true, `正在修复《${book.title}》的正文…`);
+  try {
+    const onProg = pct => { $("#loading-text").textContent = `正在修复《${book.title}》的正文…（${pct}%）`; };
+    const parsed = ext === "txt" ? await parseTxtFile(file, "standard", onProg)
+      : ext === "epub" ? await parseEpubFile(file, onProg) : await parseMobiFile(file, onProg);
+    if (!await idbPutContentOnly(book, parsed.chapters, file)) return false;
+    return true;
+  } catch(e) {
+    toast("修复失败：" + e.message, 5000);
+    return false;
+  } finally { if (manageLoading) loading(false); }
+}
+/* 打开失败的 toast 按钮入口：拉起文件选择器，让用户选原文件来修复。 */
+function repairBookContent(book) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".txt,.epub,.mobi,.azw3,.azw";
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (await repairBookFromFile(book, file)) {
+      toast(`《${book.title}》正文已修复，进度、书签、划线都在`);
+      renderShelf();
+      openBook(book.id); // 修好直接打开，不用再点一次
+    }
+  };
+  input.click();
+}
+
 async function importBookFiles(fileList) {
   const files = [...fileList];
   if (!files.length) return;
-  let ok = 0, dup = 0, dupTrash = 0; const fails = [];
+  let ok = 0, dup = 0, dupTrash = 0, repaired = 0; const fails = [];
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     loading(true, `导入中 ${i + 1}/${files.length}：${file.name}`);
@@ -5656,7 +5764,20 @@ async function importBookFiles(fileList) {
       }
       const hash = await hashBlob(file);
       const dupBook = books.find(b => b.hash === hash);
-      if (dupBook) { if (dupBook.trashedAt) dupTrash++; else dup++; continue; }
+      if (dupBook) {
+        if (dupBook.trashedAt) { dupTrash++; continue; }
+        if (await bookContentExists(dupBook)) { dup++; continue; } // 正文完好：照旧跳过
+        // v2.1.23 P0-1：指纹命中但正文丢了——不是跳过，是修复入口。
+        // loading 罩（z-index 300）会盖住确认框，先撤下再问。
+        loading(false);
+        const wantRepair = await confirmModal("修复这本书",
+          `《${dupBook.title}》的正文数据不见了，是否用「${file.name}」修复？进度、书签、划线都会保留。`, "修复正文");
+        loading(true, `导入中 ${i + 1}/${files.length}：${file.name}`);
+        if (!wantRepair) { dup++; continue; }
+        if (await repairBookFromFile(dupBook, file, hash, false)) repaired++;
+        else fails.push(`${file.name}：正文修复失败`);
+        continue;
+      }
       const onProg = pct => { $("#loading-text").textContent = `导入中 ${i + 1}/${files.length}：${file.name}（${pct}%）`; };
       const parsed = ext === "txt" ? await parseTxtFile(file, "standard", onProg) : ext === "epub" ? await parseEpubFile(file, onProg) : await parseMobiFile(file, onProg);
       const book = {
@@ -5675,8 +5796,9 @@ async function importBookFiles(fileList) {
     } catch(e) { fails.push(`${file.name}：${e.message}`); }
   }
   loading(false); renderShelf();
-  if (ok) requestPersist();
+  if (ok || repaired) requestPersist();
   let msg = ok ? `成功导入 ${ok} 本` : "";
+  if (repaired) msg += `${msg ? "，" : ""}${repaired} 本正文已修复（进度、书签、划线都在）`;
   if (dup) msg += `${msg ? "，" : ""}${dup} 本已在书架跳过`;
   if (dupTrash) msg += `${msg ? "，" : ""}${dupTrash} 本在回收站里（去回收站恢复）`;
   if (fails.length) msg += `${msg ? "。" : ""}失败：${fails.join("；")}`;
@@ -6348,7 +6470,12 @@ function gotoChapter(chIdx, paraIdx) {
 }
 async function openBook(id) {
   const book = bookById(id); if (!book || book.trashedAt) return;
-  if (!await loadBookContent(book)) return; // 正文打开时才从 IndexedDB 读进内存
+  // v2.1.23 P0-1：正文丢了打不开时，给“重新导入修复”按钮（点一下选
+  // 原文件修正文，进度书签划线都在），不只给一句文字提示。
+  if (!await loadBookContent(book, {silent: true})) {
+    toastAction(`《${book.title}》的正文数据不见了，可从备份包重新导入`, "重新导入修复", () => repairBookContent(book));
+    return;
+  }
   current = book;
   R = {book, chapter: book.progress?.chapter || 0, page: 0, totalPages: 1,
        anchorPara: book.progress?.para || 0, animating: false, lastInteract: Date.now(),
@@ -6752,9 +6879,17 @@ function clearSelectionUI() {
 }
 function readerPointerDown(e) {
   selPointerDown = true; hideSelPop(); // 开始拖动/点按：先收菜单，选完松手再弹
-  if (!R || R.animating) return;
+  if (!R) return;
   if (e.target.closest(".read-bar,.drawer,.sheet,#sel-pop,.side-tools,button,input,a")) return;
   if (e.button != null && e.button !== 0) return;
+  if (R.animating) {
+    // v2.1.23 快速连翻丢点按（P0-4）：动画中途的点按不再整个丢掉——
+    // 上一翻有 turnAnim 可安全收尾时先 finish() 落定页码，再建新手势
+    // 走正常流程；手势进行中（拖拽/下拉/长按选文，gesture 还没松手）
+    // 或无 turnAnim 时保留守卫。动画时长/曲线/三缓冲一律不动。
+    if (gesture || !turnAnim) return;
+    turnAnim.finish();
+  }
   R.lastInteract = Date.now();
   const lp = localPoint(e); // 手势一律本地轴（旋转兜底时已映射）
   if (isScrollView()) { // 滚动视图（电脑端/上下滚动）：原生选字，只记录点按
@@ -6970,6 +7105,7 @@ function readerPointerCancel() {
 let drawerTab = "toc";
 function openDrawer(tab) {
   pulseAnimating(520); haptic("light");
+  pushOverlayGuard(); // v2.1.23 P0-3：抽屉打开压一层返回守卫，返回先关抽屉
   // v2.1.3 目录重开统一（审计4）：每次新打开默认回「目录」页并
   // 定位当前章，与设置重开回顶部一致，不再保留上次页签/搜索词；
   // 「更多」里书签列表/划线入口是明确指定页签，仍直达对应页；
@@ -7164,6 +7300,7 @@ function unwarmSheetsLater() {
 }
 function openSettings(source) {
   pulseAnimating(520); haptic("light"); warmSheets();
+  pushOverlayGuard(); // v2.1.23 P0-3：设置 sheet 打开压一层返回守卫，返回先关设置
   // v2.1.3 打开前先同步数值（泰英审计1）：旧版延后 700ms 同步，
   // 快速打开会闪一下旧值；同步只是几十个文本/类名写入，打开前
   // 一次做完，不再和滑入动画中途抢帧，也不会闪旧值。
@@ -7207,6 +7344,7 @@ function closePanels() {
   // v2.1.22：检测进行中用户开了别的面板（比如更新日志），结果攒下来了——
   // 等 480ms 关闭动画走完再开攒着的结果 sheet，始终只一个窗口。
   setTimeout(flushPendingUpdateResult, 480);
+  consumeOverlayGuard(); // v2.1.23 P0-3：非返回方式关面板，守卫历史层一并清掉（攒结果 sheet 480ms 后开时自己会再压一层，不互顶）
 }
 async function toggleBookmark(quick) {
   if (!R) return;
@@ -7637,13 +7775,39 @@ function tabNav(view) {
   }
   pushNav(view);
 }
-/* 书架是唯一一层时弹窗没有可借的历史条目，压一层守卫，
-   这样返回键先关弹窗而不是离开网站 */
+/* 书架/「我的」是根级视图，弹窗没有可借的历史条目，压一层守卫，
+   这样返回键先关弹窗而不是离开网站。
+   v2.1.23 P0-3：守卫不只在书架根目录压——「我的」页同样是根级视图
+   （导航栈 [shelf, mine]），面板打开也要压一层，返回先关面板；
+   阅读页不压（阅读页本身已是一层历史，面板由 popstate 的面板分支关）；
+   守卫已在栈顶时不重复压（多个面板共用一层守卫）。 */
 function pushOverlayGuard() {
-  if (navStack.length === 1 && navStack[0] === "shelf") {
+  const top = navStack[navStack.length - 1];
+  if (top === "shelf" || top === "mine") {
     navStack.push("overlay");
     try { history.pushState({view: "overlay"}, ""); } catch(e) {}
   }
+}
+/* v2.1.23 P0-3：面板/弹窗经点遮罩、关闭钮、拖拽等非返回方式关掉后，
+   守卫历史层也一并清掉，否则下一次返回会被空守卫吞掉一次（什么都
+   没关）。popstate 路径已先把守卫 pop 掉，这里 top 不是 overlay，
+   不会重复 back。延迟一拍再校验：同任务内重开面板的调用点（如更多
+   菜单先关后开）不会被误伤；校验时面板/弹窗又开着就不清。
+   只调 history.back()，绝不在这里先 pop navStack——popstate 处理器
+   会按栈顶统一 pop 一次，先 pop 会让它再多弹一层（实测会把 mine 也
+   弹掉、关设置变成回书架）。_guardConsumePending 防两次 closePanels
+   排两个 back。 */
+let _guardConsumePending = false;
+function consumeOverlayGuard() {
+  if (navStack[navStack.length - 1] !== "overlay") return;
+  if (_guardConsumePending) return;
+  _guardConsumePending = true;
+  setTimeout(() => {
+    _guardConsumePending = false;
+    if (navStack[navStack.length - 1] !== "overlay") return;
+    if (overlayIsOpen() || $("#modal-root").innerHTML) return;
+    try { history.back(); } catch(e) {}
+  }, 0);
 }
 /* 每页独立滚动位（v1.9.0，泰英）：书架/我的各记各的，左右滑、点底部
    导航、返回键切回来都回到离开时的位置，不再每次回顶部；灵动岛按
@@ -7757,15 +7921,25 @@ function goBack() {
   else showView("shelf", true);
 }
 window.addEventListener("popstate", () => {
-  // 书架上弹窗的守卫层：返回只关弹窗，人还留在书架
+  // 书架/「我的」上弹窗的守卫层：返回只关最上面一层，人还留在原地
   if (navStack[navStack.length - 1] === "overlay") {
     navStack.pop();
-    if ($("#modal-root").innerHTML) closeModal();
+    _guardConsumePending = false; // 守卫已被这次返回消费掉，排队的清理不用再 back
+    if ($("#modal-root").innerHTML) {
+      closeModal();
+      // v2.1.23 P0-3：弹窗与面板共用一层守卫——弹窗关了、面板还在，
+      // 守卫补回来，下一次返回再关面板；只剩弹窗时不补（避免空守卫吞一次返回）。
+      if (panelsOpen()) pushOverlayGuard();
+      return;
+    }
+    // v2.1.23 P0-3：守卫层被返回弹掉时，面板（抽屉/各 sheet）也要跟着关，
+    // 不能只关弹窗——之前这里直接 return，面板留在原地、人却没了守卫。
+    if (panelsOpen()) { closePanels(); return; }
     return;
   }
   // 面板开着时，返回键先关面板
   if ($("#modal-root .modal-wrap:not(.closing)")) { closeModal(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return; }
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on")) {
+  if (panelsOpen()) {
     closePanels(); try { history.pushState({view: navStack[navStack.length - 1]}, ""); } catch(e) {} return;
   }
   if (navStack.length > 1) navStack.pop();
@@ -7863,7 +8037,7 @@ function openMonthPicker() { openCalWheel("month"); }
    JS 只监听 scroll 同步底导航胶囊、落定后提交页签/导航栈；
    点底导航/拖胶囊 = scrollTo smooth / 直接写 scrollLeft（原生滚动，
    不是 transform）。每页纵滚位在各自容器里天然保留。 */
-let _pagerGestureUntil = 0, _pagerSettleTimer = 0, _pagerLastLeft = 0;
+let _pagerGestureUntil = 0, _pagerSettleTimer = 0, _pagerLastLeft = 0, _mineCvTimer = 0; // v2.1.23 P0-5：横滑期临时关 cv 的恢复定时器
 function initPager() {
   const pager = pagerEl(); if (!pager) return;
   const markGesture = () => { _pagerGestureUntil = Date.now() + 900; };
@@ -7878,6 +8052,7 @@ function initPager() {
     const view = frac > .5 ? "mine" : "shelf";
     navPillSet(pagerIndex(view));
     commitPagerView(view, {haptic: Date.now() < _pagerGestureUntil});
+    document.body.classList.remove("pager-hscroll"); // v2.1.23 P0-5：横滑落定，恢复大卡 cv:auto
   };
   // v2.1.4 横滑帧率：scroll 事件可比帧更密，原来每次都读
   // clientWidth、查 DOM 切类、重置定时器；改 rAF 合并到每帧
@@ -7893,6 +8068,13 @@ function initPager() {
       const frac = Math.max(0, Math.min(1, pager.scrollLeft / w));
       const vel = Math.abs(pager.scrollLeft - _pagerLastLeft);
       _pagerLastLeft = pager.scrollLeft;
+      // v2.1.23 P0-5 联动：横向滚动才临时关掉「我的」大卡 cv（见 CSS），
+      // 纵向快滑不改 scrollLeft，类名不会加上；停稳 160ms 后恢复 auto。
+      if (vel > .5) {
+        document.body.classList.add("pager-hscroll");
+        clearTimeout(_mineCvTimer);
+        _mineCvTimer = setTimeout(() => document.body.classList.remove("pager-hscroll"), 160);
+      }
       navPillSet(frac, 1 + Math.min(.14, vel / w * .9)); // 胶囊跟随+轻拉伸
       const near = frac > .5 ? "mine" : "shelf";
       if (near !== pagerNear) {
@@ -8232,6 +8414,7 @@ function readerMoreMenu() {
     }},
   ];
   haptic("light"); warmSheets();
+  pushOverlayGuard(); // v2.1.23 P0-3：更多 sheet 打开压一层返回守卫，返回先关更多
   $("#more-title").textContent = `《${R.book.title}》`;
   // v2.1.5 同一本书重复打开不重建菜单 DOM（重建会逼弹出首帧重光栅）；
   // 闭包引用 R.book，换书时 key 变化自动重建。fn 每次刷新绑定。
@@ -9204,6 +9387,7 @@ function apkFmtSpeed(n) {
 function openSheetEl(sheet) {
   if (!sheet) return;
   warmSheets(); haptic("light");
+  pushOverlayGuard(); // v2.1.23 P0-3：各 sheet（更新日志/APK 更新/检测结果）统一经这里压守卫，返回先关 sheet
   const sc = sheet.querySelector(".sheet-scroll"); if (sc) sc.scrollTop = 0;
   $("#scrim").classList.add("on");
   sheet.classList.add("on");
@@ -9363,6 +9547,83 @@ $("#apk-update-close").onclick = closePanels;
 attachSheetDrag($("#apk-update-sheet"));
 
 let _updateCheckPromise = null;
+/* ================= 离线兜底复位·网页侧（v2.1.23 P0-2） =================
+   壳的 offlineFallback 一旦置位就锁死旧版内置网页、整会话不复位，
+   这是壳侧问题（复位留给 v1.0.14 的 MainActivity.offlineFallback，
+   不要碰 android/）。网页侧能做的是两件：
+   (a) 让旧版身份可见：本机记过的最新线上版高于当前 APP_VERSION，
+       或探到线上新版高于当前版，就在「我的–关于」显示
+       「当前为离线内置版 vX」；
+   (b) 网络恢复时提示并给一次刷新回线上的机会：刷新后仍是内置版，
+       提示里已写明“重启 App 回到最新版”（刷新本身清不掉壳的锁，
+       重启 App 才能清，v1.0.14 之前如实说）。
+   注意：壳 v1.0.13 内置的是 v2.1.16，根本没有这段代码——所以这套
+   提示要到新壳把 v2.1.23 打包进去之后，在兜底里才会出现；浏览器
+   里 SW 缓存旧版时同样生效。 */
+const KNOWN_LIVE_VER_KEY = "xs-known-live-ver";
+let _offlineBuiltIn = null; // null=未知，true=旧版内置/缓存，false=线上
+let _offlinePrompted = false; // 每会话只提示一次网络恢复
+function knownLiveVer() { try { return localStorage.getItem(KNOWN_LIVE_VER_KEY) || ""; } catch(e) { return ""; } }
+function rememberLiveVer(v) {
+  if (!v) return;
+  const cur = knownLiveVer();
+  if (!cur || compareVersion(v, cur) > 0) {
+    try { localStorage.setItem(KNOWN_LIVE_VER_KEY, v); } catch(e) {}
+  }
+}
+function setOfflineBuiltIn(on) {
+  _offlineBuiltIn = on;
+  const curVer = $("#cur-version");
+  if (curVer) curVer.textContent = on ? `v${APP_VERSION}（离线内置版）` : "v" + APP_VERSION;
+  const note = $("#offline-note");
+  if (note) {
+    note.hidden = !on;
+    if (on) note.textContent = "当前是离线内置版（App 里自带的旧网页），联网后重启 App 回到最新版。";
+  }
+}
+/* 线上最新版探针：raw.githubusercontent 不走壳拦截表也不走 SW 缓存，
+   有网必回 200（顺手读到 live 版号），断网必抛错；只读 sw.js 里
+   VERSION 一行（约 6KB），不下载页面。 */
+async function probeLiveVersion() {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    const res = await fetch("https://raw.githubusercontent.com/qingling231011/xiaoshuo/main/sw.js?probe=" + Date.now(), {cache: "no-store", signal: ctrl.signal});
+    clearTimeout(t);
+    if (!res || !res.ok) return "";
+    const text = await res.text();
+    const m = text.match(/VERSION\s*=\s*"([\d.]+)"/);
+    return m ? m[1] : "";
+  } catch(e) { return ""; }
+}
+async function detectOfflineBuiltIn(probeOnline) {
+  const known = knownLiveVer();
+  if (known && compareVersion(known, APP_VERSION) > 0) { setOfflineBuiltIn(true); return true; }
+  if (!probeOnline) { if (_offlineBuiltIn !== true) setOfflineBuiltIn(false); return false; }
+  if (!navigator.onLine) return _offlineBuiltIn === true; // 断网探不到线上版，只凭记过的版本号判定
+  const live = await probeLiveVersion();
+  if (live) {
+    rememberLiveVer(live);
+    if (compareVersion(live, APP_VERSION) > 0) { setOfflineBuiltIn(true); return true; }
+  }
+  if (_offlineBuiltIn !== true) setOfflineBuiltIn(false);
+  return false;
+}
+/* 网络恢复时：先探一次是不是旧版内置/缓存，是就提示一次，给刷新机会。 */
+async function onNetworkBack() {
+  if (_offlinePrompted) return;
+  if (await detectOfflineBuiltIn(true)) {
+    _offlinePrompted = true;
+    toastAction(`网络已恢复，但当前是离线内置版 v${APP_VERSION}，点刷新回到最新版（如果刷新后还是旧版，重启 App 即可）`, "刷新回最新版", () => location.reload(), 10000);
+  }
+}
+function scheduleOfflineCheck() {
+  rememberLiveVer(APP_VERSION); // 本机见过的最新线上版只升不降
+  const run = () => { detectOfflineBuiltIn(false).catch(() => {}); };
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout: 3000});
+  else setTimeout(run, 1500);
+}
+
 async function checkForUpdate(btn) {
   if (_updateCheckPromise) return _updateCheckPromise; // 连点/并发只跑一次、只弹一个提示
   _updateCheckPromise = (async () => {
@@ -9380,6 +9641,7 @@ async function checkForUpdate(btn) {
       const m = text.match(/APP_VERSION\s*=\s*"([\d.]+)"/);
       if (!m) throw new Error("没读到版本号");
       newVer = m[1];
+      rememberLiveVer(newVer); // v2.1.23 P0-2：记下见过的最新线上版，供离线内置版判定用
     } catch(e) {
       // 断网但新版 SW 已下载好在等着：直接在 sheet 里给更新选择，不报错
       if (swRegistration && swRegistration.waiting) { haptic("success"); renderResultSheet("available", {version: ""}); return; }
@@ -9476,6 +9738,8 @@ function registerServiceWorker() {
   syncFpsMeter();
   updateInstallInfo();
   registerServiceWorker();
+  scheduleOfflineCheck(); // v2.1.23 P0-2：空闲时判一次是不是离线内置版
+  window.addEventListener("online", onNetworkBack); // v2.1.23 P0-2：网络恢复时提示并给刷新回线上的机会
   setInterval(updateStatusLine, 30000);
 })();
 </script>
