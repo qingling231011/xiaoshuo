@@ -3102,7 +3102,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.21 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.22 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3164,7 +3164,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.21 · 青灵<br>
+      小说阅读器 v2.1.22 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3298,7 +3298,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.21 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.22 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3362,7 +3362,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.21";
+const APP_VERSION = "2.1.22";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3430,13 +3430,20 @@ function flushOverlayQueuesLater() {
   clearTimeout(_flushQueuesTimer);
   _flushQueuesTimer = setTimeout(flushToastQueue, 500);
 }
+/* v2.1.22：一次更新检测进行中（结果还没出来、结果 sheet 还没开），
+   更新类提示也不许以 toast 出现——检测中的反馈只在按钮文字上
+   （“正在检测…”），结果只由唯一一个结果 sheet 说。 */
+function updateFlowBusy() {
+  return !!_updateCheckPromise || (apkFlowActive && apkCur && apkCur.state === "checking");
+}
 function toast(msg, ms = 2400) {
   // v2.0.2 去重：同一提示已在显示只续时，不重启动画/不叠第二个；
   // 更新横幅在场时它就是唯一更新提示，toast 不再同位置叠上来
   if ($("#update-banner")?.classList.contains("on") && /新版本|最新版本/.test(msg)) return;
   // v2.1.21：更新类提示（已是最新/有新版）只由更新 sheet 说，不再用 toast；
   // 面板开着时直接丢掉，不排队——排队会在面板关后又弹出来，变成第二个窗口。
-  if (/新版|最新版本/.test(msg) && overlayIsOpen()) return;
+  // v2.1.22：检测进行中（还没开结果 sheet）也一样丢掉，不排队、不补弹。
+  if (/新版|最新版本/.test(msg) && (overlayIsOpen() || updateFlowBusy())) return;
   // v2.1.19：有面板开着时排队，不压面板
   if (overlayIsOpen()) { _toastQueue = [{msg, ms}]; return; }
   const t = $("#toast");
@@ -7192,8 +7199,14 @@ function closePanels() {
     // v2.1.21：更新 sheet 关掉后，排队等着的更新横幅/更新类 toast 不再补弹
     _pendingBanner = null;
     _toastQueue = _toastQueue.filter(q => !/新版|最新版本/.test(q.msg));
+    // v2.1.22：关掉的这张更新 sheet 自己的流程结束，攒着的旧结果不补弹
+    if (wasApkSheet) _pendingApkState = null;
+    if (wasResultSheet) _pendingWebResult = null;
   }
   flushOverlayQueuesLater(); // v2.1.19：排队的 toast/横幅等面板关后再出现
+  // v2.1.22：检测进行中用户开了别的面板（比如更新日志），结果攒下来了——
+  // 等 480ms 关闭动画走完再开攒着的结果 sheet，始终只一个窗口。
+  setTimeout(flushPendingUpdateResult, 480);
 }
 async function toggleBookmark(quick) {
   if (!R) return;
@@ -8871,9 +8884,9 @@ function bindEvents() {
       androidRow.querySelector("#btn-apk-update").onclick = () => {
         haptic("selection");
         if (!apkHasNewBridge()) {
-          // 旧壳（v1.0.12 及以前）没有新桥方法：走旧流程（原生弹窗），
-          // sheet 里不骗人——直接旧检测，提示装新版壳才有玻璃更新界面。
-          toast("正在检测安卓版更新…（当前壳较旧，更新界面仍是系统样式，装新版壳后改为玻璃界面）", 4200);
+          // 旧壳（v1.0.12 及以前）没有新桥方法：走旧流程（原生弹窗本身就是
+          // 唯一一个窗口）。v2.1.22：不再先弹一个 toast 说“正在检测”，
+          // 只在调接口抛错时给一个失败提示。
           try { bridge.checkUpdate(); } catch(e) { toast("检测失败，请稍后再试", 3600); }
           return;
         }
@@ -9164,6 +9177,15 @@ function compareVersion(a, b) {
    并在 sheet 里提示装新版壳才能用玻璃更新界面。 */
 let apkCur = null; // 壳推来的最后一次更新状态
 let apkFlowActive = false; // v2.1.21：一次 APK 检测流程进行中（用户点了检测 / 壳自动查到新版提醒）；sheet 关掉即结束，迟到推送不再重弹
+let _pendingWebResult = null; // v2.1.22：网页检测完成时已有别的面板开着，结果先记下来，等面板关了再开唯一一个结果 sheet，不叠窗
+let _pendingApkState = null;  // v2.1.22：同上，壳推来的 APK 结果在别的面板开着时先记下
+/* v2.1.22：把攒着的检测结果拿出来，只开唯一一个结果 sheet；
+   若那时又有别的面板开着，就继续等下一次面板关闭（closePanels 会再约）。 */
+function flushPendingUpdateResult() {
+  if (overlayIsOpen()) return;
+  if (_pendingWebResult) { const p = _pendingWebResult; _pendingWebResult = null; renderResultSheet(p.state, p.data || {}); return; }
+  if (_pendingApkState) { const p = _pendingApkState; _pendingApkState = null; apkFlowActive = true; renderApkUpdate(p); }
+}
 function apkBridge() { const b = window.AndroidBridge; return b && b.downloadApkUpdate ? b : null; }
 function apkHasNewBridge() { return !!apkBridge(); }
 function apkFmtSize(n) {
@@ -9191,13 +9213,21 @@ function openApkSheet() {
   openSheetEl($("#apk-update-sheet"));
 }
 /* v2.1.21 网页检测更新：一个 sheet 走完全流程（检测中→有新版/已是
-   最新/失败），原地换内容，不关不重开、不弹 toast、不弹更新横幅。 */
+   最新/失败），原地换内容，不关不重开、不弹 toast、不弹更新横幅。
+   v2.1.22（泰英实机录屏）：检测中那张 sheet 本身就是“第一个窗口”——
+   点检测先弹“正在检测新版本…”、结果出来又变成“已是最新版本”，
+   看着就是弹了两个窗口。所以检测中不再开窗口：反馈只在按钮文字上
+   （按钮变“正在检测…”），结果出来才开唯一一个结果 sheet。 */
 function renderResultSheet(state, data = {}) {
   const sheet = $("#result-sheet"), title = $("#result-sheet-title"), body = $("#result-sheet-body");
   if (!sheet || !title || !body) return;
   if (state === "checking") {
+    // 只有 sheet 已经开着（结果页里点“再试一次”）才原地换成转圈；
+    // 没开着时不弹窗口，等结果出来再开唯一一个。
+    if (!sheet.classList.contains("on")) return;
     title.textContent = "检测新版本";
     body.innerHTML = `<div class="apk-spin"></div><p class="apk-ver" style="text-align:center">正在检测新版本…</p><p class="apk-note" style="text-align:center">当前版本 v${APP_VERSION}</p>`;
+    return;
   } else if (state === "available") {
     title.textContent = "发现新版本";
     body.innerHTML = `<p class="apk-ver">当前 v${APP_VERSION}${data.version ? ` → 新版 <b>v${esc(data.version)}</b>` : `有新版本`}</p><p class="apk-note">点立即更新后页面会刷新到新版，书架数据不受影响。</p><div class="apk-actions"><button class="btn" data-result="later">稍后再说</button><button class="btn primary" data-result="update">立即更新</button></div>`;
@@ -9208,6 +9238,9 @@ function renderResultSheet(state, data = {}) {
     title.textContent = "检测失败";
     body.innerHTML = `<p class="apk-ver">${esc(data.message || "检测失败，可能是断网了，联网后再试。")}</p><p class="apk-note">书架数据不受影响，稍后可以再试一次。</p><div class="apk-actions"><button class="btn" data-result="ok">知道了</button><button class="btn primary" data-result="retry">再试一次</button></div>`;
   }
+  // v2.1.22：结果出来时若已有别的面板开着（比如检测进行中用户点了
+  // 更新日志），不叠窗——结果先记下来，等那个面板关了再开这一个结果 sheet。
+  if (overlayIsOpen() && !sheet.classList.contains("on")) { _pendingWebResult = {state, data}; return; }
   // 已开着只原地换内容，不重开、不重播入场动画；没开着才开一次。
   if (!sheet.classList.contains("on")) openSheetEl(sheet);
 }
@@ -9291,8 +9324,19 @@ function renderApkUpdate(st) {
   // 200ms 推一次就震一次）；没开着时只在两种情况开：本次检测流程进行
   // 中，或壳自动查到新版（更新提醒）；其它迟到推送（用户已关 sheet 后
   // 才到）只记状态不重弹，用户下次点检测再看到。
+  // v2.1.22：检测中那张 sheet 本身就是“第一个窗口”，和网页版一样改掉——
+  // 检测中不新开窗口，反馈只在按钮文字上，结果出来才开唯一一个 sheet；
+  // 结果出来时若已有别的面板开着（比如更新日志），不叠窗，先记下来等面板关了再开。
   const sheet = $("#apk-update-sheet");
   if (sheet && sheet.classList.contains("on")) { /* 原地换内容 */ }
+  else if (s.state === "checking") return; // 检测中不新开窗口，只记状态
+  else if (s.state === "downloading" || s.state === "installing") {
+    // 下载中：只有用户主动再点检测（流程进行中）才开 sheet 看进度；
+    // 用户关过 sheet 后壳的进度推送不重弹。
+    if (apkFlowActive && !overlayIsOpen()) openApkSheet();
+    return;
+  }
+  else if (overlayIsOpen()) { _pendingApkState = s; return; } // 有别的面板开着，不叠窗
   else if (apkFlowActive || s.state === "available") openApkSheet();
   else return; // 只记状态，不弹
 }
@@ -9325,7 +9369,8 @@ async function checkForUpdate(btn) {
   if (btn) { btn.disabled = true; btn.textContent = "正在检测…"; }
   try {
     hideUpdateBanner(); // v2.1.21：手动检测只走 sheet 一个窗口，正在显示的更新横幅先收掉
-    renderResultSheet("checking"); // v2.1.21：先开一个 sheet 显示检测中，结果在同一 sheet 内原地换
+    // v2.1.22：检测中不弹窗口——按钮变“正在检测…”就是反馈，结果出来
+    // 才开唯一一个结果 sheet（renderResultSheet("checking") 没开着时直接返回）。
     if (swRegistration) { try { await swRegistration.update(); } catch(e) {} }
     let newVer = "";
     try {
@@ -9362,7 +9407,8 @@ function showUpdateBanner(worker, version) {
   const banner = $("#update-banner");
   if (!banner) return;
   // v2.1.19：有面板开着时横幅排队，不压在 sheet/弹窗上
-  if (overlayIsOpen()) { _pendingBanner = {worker, version}; return; }
+  // v2.1.22：检测进行中也一样先排队——结果出来由唯一一个结果 sheet 说，横幅不抢着先弹
+  if (overlayIsOpen() || updateFlowBusy()) { _pendingBanner = {worker, version}; return; }
   if (banner.classList.contains("on") && _updateBannerWorker === (worker || null)) return; // 去重
   _updateBannerWorker = worker || null;
   hideToast(); // 更新提示只留横幅一个，不与 toast 重叠
