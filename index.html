@@ -2659,6 +2659,47 @@ body.night .sheet-grip{background:rgba(var(--night-sheen-rgb),.65)}
   animation:apk-spin .8s linear infinite}
 @keyframes apk-spin{to{transform:rotate(360deg)}}
 
+/* ================= v2.1.19 弹窗体系统一 + 弹出动画修（泰英实机录屏反馈） ===
+   录屏复现的根因（headless 390×844 量测）：
+   ①「知道了」文字贴左缘：.btn 是 inline-flex 但没有 justify-content，
+      全宽 flex:1 的按钮文字默认左对齐（量测偏移 -136px 手机 / -235px
+      桌面；.modal-btns 有居中，.apk-actions 没有）。
+   ② 遮罩瞬间变暗、sheet 滑入不同步：v2.0.6 手机扁平规则
+      body *{transition:none!important;animation:none!important} 把
+      .scrim/.modal/#toast/#update-banner 的过渡全关了，只给
+      .sheet/.drawer 留了白名单；实测遮罩 opacity 50ms 内已是 1，
+      sheet 还在滑——背景先黑、面板后到，看着像跳变。
+   ③ 手机端 APK sheet 的 × 与设置/更多不一致（设置 sheet 手机端藏 ×，
+      APK sheet 还露着，半悬在圆角上）；更新日志还是居中 .modal，
+      网页检测更新还是 toast，与 sheet 不是同款。
+   修法：按钮统一居中；给遮罩/弹窗/toast/横幅/转圈补过渡白名单
+   （只走 transform/opacity 合成层，玻璃材质恒定不开关）；手机端
+   藏掉 APK/日志/结果 sheet 的 ×；更新日志与网页检测结果改成同款
+   玻璃 sheet；sheet 开着时 toast/更新横幅排队，关后才出现，绝不
+   压在按钮上。 */
+.apk-actions .btn{justify-content:center;min-height:48px}
+/* v2.1.19：.apk-* 样式之前只写在 #apk-update-sheet 下，检测结果 sheet
+   共用同一套文案/按钮时按钮会缩成小药丸贴左；结果 sheet 同样复用。 */
+#result-sheet .apk-body{padding:2px 4px 8px}
+#result-sheet .apk-ver{font-size:15px;line-height:1.6}
+#result-sheet .apk-note{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--shelf-sub)}
+#result-sheet .apk-actions{display:flex;gap:10px;margin-top:16px}
+#result-sheet .apk-actions .btn{flex:1;padding:11px 0;font-size:15px}
+.sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#changelog-sheet .sheet-title .cl-cur{font-size:12.5px;color:var(--ink-sub);font-weight:600}
+@media(max-width:899px){
+  #apk-update-close,#changelog-close,#result-close{display:none!important}
+  /* 遮罩/弹窗/toast/横幅过渡白名单（盖过 v2.0.6 手机扁平 transition:none） */
+  .scrim{transition:opacity .38s var(--ease)!important}
+  .modal-wrap{animation:fade-in .3s var(--ease)!important}
+  .modal{animation:modal-in .4s var(--spring)!important}
+  .modal-wrap.closing{animation:fade-out .2s var(--ease) forwards!important}
+  .modal-wrap.closing .modal{animation:modal-out .2s var(--ease) forwards!important}
+  #toast{transition:opacity .28s var(--ease),transform .34s var(--spring)!important}
+  #update-banner{transition:opacity .3s var(--ease),transform .38s var(--spring)!important}
+  .cl-spin,.apk-spin{animation:spin .8s linear infinite!important}
+}
+
 /* ================= v2.1.3 交互收敛（泰英批准审计 1-6） =================
    手机端设置/更多 sheet 去掉 ×（抓杠下拉/点遮罩/返回键关闭已够，
    × 与抓杠重复），桌面端保留 ×（鼠标拖抓杠不顺手）；全屏转正同手机。
@@ -3038,7 +3079,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div>书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.18 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.19 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3100,7 +3141,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.18 · 青灵<br>
+      小说阅读器 v2.1.19 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3234,7 +3275,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.18 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑滚轮滚动 · 拖动选字划线 · ←/→ 切章<br>手机长按文字可划线 · 按住 Alt 拖动可选字<br>小说阅读器 v2.1.19 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3252,6 +3293,22 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
   <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
   <h3 class="sheet-title" id="apk-update-title">检测 APK 更新</h3>
   <div class="sheet-scroll"><div class="apk-body" id="apk-update-body"></div></div>
+</section>
+
+<!-- 更新日志（v2.1.19 玻璃 sheet，与设置/更多/APK 更新同款矮 sheet；之前是居中 .modal） -->
+<section class="sheet" id="changelog-sheet" role="dialog" aria-modal="true" aria-label="更新日志">
+  <button class="panel-close" id="changelog-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
+  <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
+  <h3 class="sheet-title">更新日志 <span class="cl-cur" id="cl-cur-ver"></span></h3>
+  <div class="sheet-scroll"><div id="cl-body"><div class="cl-loading"><span class="cl-spin"></span>正在拉取更新日志…</div></div></div>
+</section>
+
+<!-- 网页检测更新结果（v2.1.19 同款玻璃 sheet；之前是 toast） -->
+<section class="sheet" id="result-sheet" role="dialog" aria-modal="true" aria-label="检测结果">
+  <button class="panel-close" id="result-close" title="关闭" aria-label="关闭"><span class="ico" data-icon="x"></span></button>
+  <div class="sheet-grip-zone" aria-hidden="true"><div class="sheet-grip"></div></div>
+  <h3 class="sheet-title" id="result-sheet-title"></h3>
+  <div class="sheet-scroll"><div class="apk-body" id="result-sheet-body"></div></div>
 </section>
 
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
@@ -3282,7 +3339,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.18";
+const APP_VERSION = "2.1.19";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3334,10 +3391,28 @@ function hideToast() {
   const t = $("#toast"); if (t) t.classList.remove("on");
   _toastMsg = ""; clearTimeout(toastTimer);
 }
+/* v2.1.19 弹窗互斥排队（泰英实机反馈）：sheet/弹窗/抽屉开着时，
+   toast 与更新横幅不再压在面板上（实测 toast 曾正好盖住 APK sheet
+   的「知道了」按钮）。有面板开着时只记最新一条，面板关后 500ms
+   （等关闭动画走完）再出现，绝不丢失、绝不重叠。 */
+let _toastQueue = [];
+let _pendingBanner = null;
+let _flushQueuesTimer = 0;
+function flushToastQueue() {
+  if (overlayIsOpen()) return;
+  if (_pendingBanner) { const p = _pendingBanner; _pendingBanner = null; showUpdateBanner(p.worker, p.version); }
+  if (_toastQueue.length) { const q = _toastQueue.shift(); _toastQueue = []; toast(q.msg, q.ms); }
+}
+function flushOverlayQueuesLater() {
+  clearTimeout(_flushQueuesTimer);
+  _flushQueuesTimer = setTimeout(flushToastQueue, 500);
+}
 function toast(msg, ms = 2400) {
   // v2.0.2 去重：同一提示已在显示只续时，不重启动画/不叠第二个；
   // 更新横幅在场时它就是唯一更新提示，toast 不再同位置叠上来
   if ($("#update-banner")?.classList.contains("on") && /新版本|最新版本/.test(msg)) return;
+  // v2.1.19：有面板开着时排队，不压面板
+  if (overlayIsOpen()) { _toastQueue = [{msg, ms}]; return; }
   const t = $("#toast");
   if (_toastMsg !== msg || !t.classList.contains("on")) {
     t.textContent = msg; t.classList.add("on"); _toastMsg = msg;
@@ -4443,7 +4518,9 @@ function overlayIsOpen() {
     || $("#drawer")?.classList.contains("on")
     || $("#settings-sheet")?.classList.contains("on")
     || $("#more-sheet")?.classList.contains("on")
-    || $("#apk-update-sheet")?.classList.contains("on");
+    || $("#apk-update-sheet")?.classList.contains("on")
+    || $("#changelog-sheet")?.classList.contains("on")
+    || $("#result-sheet")?.classList.contains("on");
 }
 function syncOverlayLock() {
   const open = overlayIsOpen();
@@ -4566,6 +4643,7 @@ function closeModal() {
     _modalCloseTimer = setTimeout(() => {
       if (wrap.isConnected) $("#modal-root").innerHTML = "";
       syncOverlayLock();
+      flushOverlayQueuesLater(); // v2.1.19：弹窗关后排队的 toast/横幅再出现
     }, 210);
   } else if (!wrap) {
     $("#modal-root").innerHTML = "";
@@ -6932,18 +7010,18 @@ function renderDrawerList() {
    不建层；关闭动画结束或迟迟没打开就撤，不常驻占显存。 */
 let _sheetWarmTimer = 0;
 function warmSheets() {
-  ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.add("sheet-warm"));
+  ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#changelog-sheet", "#result-sheet", "#scrim"].forEach(s => $(s)?.classList.add("sheet-warm"));
   clearTimeout(_sheetWarmTimer);
   _sheetWarmTimer = setTimeout(() => {
     if (!overlayIsOpen())
-      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#changelog-sheet", "#result-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
   }, 1600);
 }
 function unwarmSheetsLater() {
   clearTimeout(_sheetWarmTimer);
   _sheetWarmTimer = setTimeout(() => {
     if (!overlayIsOpen())
-      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
+      ["#settings-sheet", "#more-sheet", "#apk-update-sheet", "#changelog-sheet", "#result-sheet", "#scrim"].forEach(s => $(s)?.classList.remove("sheet-warm"));
   }, 560);
 }
 function openSettings(source) {
@@ -6962,15 +7040,18 @@ function openSettings(source) {
 }
 function closePanels() {
   pulseAnimating(480);
-  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#apk-update-sheet")?.classList.contains("on")) haptic("light");
+  if ($("#drawer").classList.contains("on") || $("#settings-sheet").classList.contains("on") || $("#more-sheet")?.classList.contains("on") || $("#apk-update-sheet")?.classList.contains("on") || $("#changelog-sheet")?.classList.contains("on") || $("#result-sheet")?.classList.contains("on")) haptic("light");
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   $("#settings-sheet").classList.remove("on");
   const ms = $("#more-sheet"); if (ms) ms.classList.remove("on");
   const as = $("#apk-update-sheet"); if (as) as.classList.remove("on");
+  const cs = $("#changelog-sheet"); if (cs) cs.classList.remove("on");
+  const rs = $("#result-sheet"); if (rs) rs.classList.remove("on");
   hideSelPop();
   syncOverlayLock();
   unwarmSheetsLater(); // v2.1.5 关闭动画结束撤预热合成层
+  flushOverlayQueuesLater(); // v2.1.19：排队的 toast/横幅等面板关后再出现
 }
 async function toggleBookmark(quick) {
   if (!R) return;
@@ -7743,7 +7824,7 @@ function clFootHtml(fromCache) {
 function mountChangelog(body, md, fromCache) {
   const segs = splitChangelog(md);
   if (!segs.length) return false;
-  const modal = body.closest(".modal");
+  const scroller = body.closest(".sheet-scroll") || body.closest(".modal");
   let shown = 0, loading = false;
   body.innerHTML = `<div class="cl-list"></div><div class="cl-more" aria-live="polite"></div>`;
   const list = body.querySelector(".cl-list");
@@ -7764,15 +7845,15 @@ function mountChangelog(body, md, fromCache) {
   };
   /* 内容没填满弹窗、滚不动时，点提示也能继续加载 */
   more.addEventListener("click", loadBatch);
-  if (modal) {
+  if (scroller) {
     let ticking = false;
-    modal.addEventListener("scroll", () => {
+    scroller.addEventListener("scroll", () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
         if (!body.isConnected) return;
-        if (modal.scrollTop + modal.clientHeight >= modal.scrollHeight - 240) loadBatch();
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 240) loadBatch();
       });
     }, {passive: true});
   }
@@ -7780,11 +7861,12 @@ function mountChangelog(body, md, fromCache) {
   return true;
 }
 async function openChangelog() {
-  haptic("light");
-  const w = showModal(`<div class="cl-head"><h3>更新日志</h3><span class="cl-cur">当前 v${APP_VERSION}</span></div>
-    <div id="cl-body"><div class="cl-loading"><span class="cl-spin"></span>正在拉取更新日志…</div></div>`);
-  w.querySelector(".modal").classList.add("modal-wide");
-  const body = w.querySelector("#cl-body");
+  /* v2.1.19：更新日志改成与设置/APK 更新同款玻璃 sheet（之前是居中 .modal）；
+     分批加载逻辑不动（首批 3 条，下滑逐批 3 条），重开回顶部。 */
+  const body = $("#cl-body");
+  $("#cl-cur-ver").textContent = "当前 v" + APP_VERSION;
+  body.innerHTML = `<div class="cl-loading"><span class="cl-spin"></span>正在拉取更新日志…</div>`;
+  openSheetEl($("#changelog-sheet"));
   let md = null;
   try {
     const res = await fetch(CHANGELOG_URL, {cache: "no-cache"});
@@ -8675,7 +8757,21 @@ function bindEvents() {
   $("#drawer-close").onclick = closePanels;
   $("#settings-close").onclick = closePanels;
   const mc = $("#more-close"); if (mc) mc.onclick = closePanels;
+  const cc = $("#changelog-close"); if (cc) cc.onclick = closePanels;
+  const rc = $("#result-close"); if (rc) rc.onclick = closePanels;
   attachSheetDrag($("#settings-sheet")); attachSheetDrag($("#more-sheet")); attachDrawerDrag(); // v2.1.17 目录抽屉左滑关闭
+  attachSheetDrag($("#changelog-sheet")); attachSheetDrag($("#result-sheet")); // v2.1.19
+  // v2.1.19：检测类按钮 pointerdown 就预热 sheet 合成层，弹出第一帧不建层
+  document.addEventListener("pointerdown", e => {
+    if (e.target.closest("#btn-check-update,#btn-changelog,#btn-apk-update")) warmSheets();
+  }, {passive: true});
+  // v2.1.19：检测结果 sheet 里的按钮（知道了 / 再试一次）
+  $("#result-sheet-body").addEventListener("click", e => {
+    const b = e.target.closest("[data-result]"); if (!b) return;
+    haptic(b.dataset.result === "retry" ? "primary" : "light");
+    if (b.dataset.result === "retry") { closePanels(); setTimeout(() => checkForUpdate(null), 350); }
+    else closePanels();
+  });
   // v2.1.3 阅读控制按钮按压反馈：部分安卓 WebView 触摸不触发
   // :active，用 pointerdown/up 给按钮加 is-pressed 类兜底，
   // 样式与 :active 完全一致，松开/取消即撤、弹簧回弹。
@@ -8914,12 +9010,24 @@ function apkFmtSpeed(n) {
   if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB/s";
   return Math.max(1, Math.round(n / 1024)) + " KB/s";
 }
-function openApkSheet() {
+/* v2.1.19 通用 sheet 打开（APK 更新/更新日志/检测结果三张同款共用）：
+   预热合成层、轻震、内容回顶部、遮罩与 sheet 同帧上场、锁背景滚动。 */
+function openSheetEl(sheet) {
+  if (!sheet) return;
   warmSheets(); haptic("light");
-  const sc = $("#apk-update-sheet .sheet-scroll"); if (sc) sc.scrollTop = 0;
+  const sc = sheet.querySelector(".sheet-scroll"); if (sc) sc.scrollTop = 0;
   $("#scrim").classList.add("on");
-  $("#apk-update-sheet").classList.add("on");
+  sheet.classList.add("on");
   syncOverlayLock();
+}
+function openApkSheet() {
+  openSheetEl($("#apk-update-sheet"));
+}
+/* v2.1.19 网页检测更新结果 sheet（之前是 toast，与 APK sheet 不是同款） */
+function openResultSheet(title, bodyHTML) {
+  $("#result-sheet-title").textContent = title;
+  $("#result-sheet-body").innerHTML = bodyHTML;
+  openSheetEl($("#result-sheet"));
 }
 function renderApkUpdate(st) {
   apkCur = st || apkCur || {state: "checking"};
@@ -9017,11 +9125,13 @@ async function checkForUpdate(btn) {
       showUpdateBanner(swRegistration && swRegistration.waiting, m[1]);
     } else {
       haptic("success");
-      toast("已是最新版本 v" + APP_VERSION);
+      // v2.1.19：已是最新改走同款玻璃 sheet（之前是 toast）
+      openResultSheet("已是最新版本", `<p class="apk-ver">小说阅读器 v${APP_VERSION} 已是最新，不用更新。</p><div class="apk-actions"><button class="btn primary" data-result="ok">知道了</button></div>`);
     }
   } catch(e) {
     haptic("warning");
-    toast("检测失败，可能是断网了，联网后再试");
+    // v2.1.19：检测失败改走同款玻璃 sheet（之前是 toast），可再试一次
+    openResultSheet("检测失败", `<p class="apk-ver">检测失败，可能是断网了，联网后再试。</p><div class="apk-actions"><button class="btn" data-result="ok">知道了</button><button class="btn primary" data-result="retry">再试一次</button></div>`);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "检测新版本"; }
     _updateCheckPromise = null;
@@ -9033,6 +9143,8 @@ let _updateBannerWorker = null;
 function showUpdateBanner(worker, version) {
   const banner = $("#update-banner");
   if (!banner) return;
+  // v2.1.19：有面板开着时横幅排队，不压在 sheet/弹窗上
+  if (overlayIsOpen()) { _pendingBanner = {worker, version}; return; }
   if (banner.classList.contains("on") && _updateBannerWorker === (worker || null)) return; // 去重
   _updateBannerWorker = worker || null;
   hideToast(); // 更新提示只留横幅一个，不与 toast 重叠
