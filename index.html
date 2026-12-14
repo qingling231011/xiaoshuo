@@ -3091,7 +3091,7 @@ body.night{color-scheme:dark}
 
 /* v2.1.31 时间电量胶囊贴左上顶边（与右上帧率牌同高 top:2px），
    正文顶部 padding 加大避让，不压第一行；书架手机改回一排 3 本 */
-/* ===== v2.1.26 阅读页右上角时间/电量 + 选区手柄/放大镜 + 划线菜单同款玻璃 ===== */
+/* ===== v2.1.26 阅读页右上角时间/电量 + 选区手柄 + 划线菜单同款玻璃 ===== */
 #reader{height:var(--reader-h,100dvh);bottom:auto}
 .read-clock{position:absolute;top:2px;left:8px;z-index:20;
   display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;pointer-events:none;
@@ -3153,14 +3153,6 @@ body.fps-on #bookmark-ribbon{top:0} /* v2.1.32 缎带顶端贴屏幕最顶不留
   border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(var(--accent-rgb),.45),inset 0 1px 0 rgba(255,255,255,.7)}
 .sel-handle.start::after{top:-14px}
 .sel-handle.start::before{margin-top:6px}
-#sel-loupe{position:fixed;z-index:92;pointer-events:none;display:none;transform:translate(-50%,-130%);
-  padding:8px 14px;border-radius:16px;font-size:21px;font-weight:600;white-space:nowrap;max-width:70vw;overflow:hidden;
-  color:var(--read-text);background:var(--glass-sheen),linear-gradient(155deg,rgba(255,255,255,.72),rgba(252,253,255,.55));
-  border:1px solid rgba(255,255,255,.65);box-shadow:0 14px 34px rgba(10,25,50,.25),inset 0 1px 0 rgba(255,255,255,.9);
-  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-body.night #sel-loupe{background:var(--glass-sheen),linear-gradient(155deg,rgba(var(--night-sheen-rgb),.22),rgba(var(--night-base-rgb),.72));
-  border-color:rgba(var(--night-sheen-rgb),.30)}
-#sel-loupe.on{display:block}
 /* 划线菜单改与阅读菜单同款液态玻璃：日间浅玻璃、夜间深玻璃，主题色晕染 */
 #sel-pop{border-radius:20px!important;padding:9px 11px!important;
   background:var(--glass-sheen),radial-gradient(80% 140% at 92% -40%,rgba(var(--accent2-rgb),.30),transparent 58%),
@@ -3231,6 +3223,41 @@ body.night #sel-pop .pop-btn{background:rgba(var(--night-sheen-rgb),.14)!importa
 #sel-pop .pop-btn.danger{color:#d92d20!important}
 body.night #sel-pop .pop-btn.danger{color:#ff8a80!important}
 #sel-pop .pop-sep{width:1px;height:22px;background:rgba(120,140,170,.35);flex:none}
+/* v2.1.33 长按菜单主题玻璃胶囊（泰英：菜单要符合主题、玻璃胶囊效果）：
+   v2.1.32 精简把主题晕染也减没了，只剩白玻璃。这版把主题色加回来：
+   胶囊形 + 主题色径向晕染 + 镜面高光 + 主题色辉光阴影，与岛/底栏
+   同款液态玻璃；按钮同排主题色小胶囊，按下回弹只走 transform；
+   弹出动画沿用 selPopIn（transform/opacity）。夜间同款深玻璃。 */
+#sel-pop{border-radius:999px!important;padding:8px 12px!important;
+  background:var(--glass-sheen),
+    radial-gradient(90% 170% at 88% -55%,rgba(var(--accent2-rgb),.40),transparent 62%),
+    linear-gradient(155deg,rgba(255,255,255,.80),rgba(252,253,255,.58) 55%,rgba(var(--accent-rgb),.16))!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:0 16px 38px rgba(var(--accent-rgb),.30),0 4px 14px rgba(10,25,50,.14),
+    inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(var(--accent-rgb),.20)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(175%)!important;
+  backdrop-filter:blur(18px) saturate(175%)!important}
+body.night #sel-pop{
+  background:var(--glass-sheen),
+    radial-gradient(90% 170% at 88% -55%,rgba(var(--accent2-rgb),.32),transparent 62%),
+    linear-gradient(155deg,rgba(var(--night-sheen-rgb),.24),rgba(var(--night-base-rgb),.84) 55%,rgba(var(--accent-rgb),.18))!important;
+  border-color:rgba(var(--night-sheen-rgb),.36)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.45),0 4px 16px rgba(var(--accent-rgb),.28),
+    inset 0 1px 0 rgba(var(--night-sheen-rgb),.45),inset 0 -1px 0 rgba(0,0,0,.30)!important}
+#sel-pop .pop-btn{min-height:42px;padding:8px 14px!important;border-radius:999px!important;
+  background:linear-gradient(150deg,rgba(var(--accent2-rgb),.32),rgba(var(--accent-rgb),.17))!important;
+  border:1px solid rgba(var(--accent-rgb),.30)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 8px rgba(var(--accent-rgb),.18)!important;
+  transition:transform .15s ease}
+#sel-pop .pop-btn:active{transform:scale(.93)}
+body.night #sel-pop .pop-btn{
+  background:linear-gradient(150deg,rgba(var(--accent2-rgb),.28),rgba(var(--accent-rgb),.15))!important;
+  border-color:rgba(var(--accent-rgb),.38)!important;
+  box-shadow:inset 0 1px 0 rgba(var(--night-sheen-rgb),.40),0 2px 8px rgba(0,0,0,.25)!important}
+#sel-pop .pop-sep{background:linear-gradient(180deg,transparent,rgba(var(--accent-rgb),.45),transparent)!important}
+#sel-pop .hl-color{transition:transform .15s ease}
+#sel-pop .hl-color:active{transform:scale(.88)}
+@media(prefers-reduced-motion:reduce){#sel-pop .pop-btn,#sel-pop .hl-color{transition:none}}
 </style>
 
 </head>
@@ -3291,7 +3318,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div id="empty-shelf-text">书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.32 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.33 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3353,7 +3380,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.32 · 青灵<br>
+      小说阅读器 v2.1.33 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3491,7 +3518,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.32 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.33 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3530,7 +3557,6 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
 <div id="sel-pop" class="hidden"><div class="row" id="sel-pop-row"></div></div>
 <div class="sel-handle start" id="sel-handle-start" aria-hidden="true"></div>
 <div class="sel-handle end" id="sel-handle-end" aria-hidden="true"></div>
-<div id="sel-loupe" aria-hidden="true"></div>
 <div id="modal-root"></div>
 <div id="update-banner" role="status"><span>发现新版本</span><button class="btn primary" id="btn-update-refresh">点刷新更新</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -3558,7 +3584,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.32";
+const APP_VERSION = "2.1.33";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7791,7 +7817,7 @@ function startLongPress(g) {
 }
 function clearSelectionUI() {
   window.getSelection()?.removeAllRanges();
-  hideSelPop(); hideSelLoupe(); pendingSelection = null;
+  hideSelPop(); pendingSelection = null;
   $("#reader").classList.remove("selecting");
 }
 function readerPointerDown(e) {
@@ -7865,7 +7891,7 @@ function readerPointerMove(e) {
       if (hit) { // 锚点贴初始词的远端：往右拖从词首扩、往左拖从词尾扩，词本身不丢
         if (g.selWord && hit.paraEl === g.selParaEl)
           g.selAnchor = hit.offset < g.selWord[0] ? g.selWord[1] : g.selWord[0];
-        setCrossSelection(g, hit); showSelLoupe(g.selX, g.selY, hit); } // 长按拖动可跨段扩展，松手才弹菜单
+        setCrossSelection(g, hit); } // 长按拖动可跨段扩展，松手才弹菜单（v2.1.33 去放大镜，泰英不要）
     });
     return;
   }
@@ -7991,7 +8017,7 @@ function readerPointerUp(e) {
     }
     return;
   }
-  if (g.selecting) { hideSelLoupe(); setTimeout(checkSelection, 30); return; } // 松手了，这时才弹划线菜单
+  if (g.selecting) { setTimeout(checkSelection, 30); return; } // 松手了，这时才弹划线菜单
   if (g.altSelect) { setTimeout(checkSelection, 60); return; }
   if (g.scroll) { setTimeout(checkSelection, 30); return; } // 电脑拖动选字松手后弹菜单
   const lp = localPoint(e), dx = lp.x - g.x, dy = lp.y - g.y, dt = Date.now() - g.t;
@@ -8041,7 +8067,6 @@ function readerPointerCancel() {
   clearTimeout(g.preHapticTimer);
   if (g.pulling) { const rib = $("#bookmark-ribbon"); rib.classList.remove("pulling"); rib.style.transform = ""; syncRibbon(); }
   if (g.dragging && g.state && !g.dead) finishTurn(g.state, false);
-  hideSelLoupe();
 }
 
 /* ================= 目录 / 书签 / 划线抽屉 ================= */
@@ -8393,6 +8418,7 @@ let pendingSelection = null;
 let _lastCrossChToast = 0; // 跨章选文 toast 节流（3 秒一次）
 let selPopMode = "selection";
 let selPointerDown = false; // 拖动选字过程中不弹划线菜单，松手/选定后才弹（泰英）
+let _handleDragging = false; // v2.1.33 拖手柄中：selectionchange 不许把菜单弹回来（旧版拖 320ms 菜单就回来）
 function hideSelPop() { $("#sel-pop").classList.add("hidden"); hideSelHandles(); }
 function openHighlightPop(hlId, x, y) {
   const h = R?.book.highlights.find(v => v.id === hlId);
@@ -8435,6 +8461,7 @@ function openHighlightPop(hlId, x, y) {
 function checkSelection() {
   if (selPopMode === "highlight") return; // v2.1.26 点划线弹的菜单不被选区检查误关（旧版 pointerup 捕获先排 checkSelection，40ms 后把刚弹的划线菜单关掉）
   if (!R || gesture?.dragging) return;
+  if (_handleDragging) { $("#sel-pop").classList.add("hidden"); return; } // 拖手柄中只收菜单，手柄保留
   if (selPointerDown) { hideSelPop(); return; } // 还在拖动选字：不弹，松手再说
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !String(sel).trim()) { hideSelPop(); return; }
@@ -8558,10 +8585,10 @@ function buildSelPop() {
 }
 
 
-/* ===== v2.1.26 选区手柄 / 放大镜 / 右上角时间电量 / 阅读页高度锁定 =====
-   长按选字按番茄习惯：长按出整句选区，拖动扩展，松手出菜单 + 两端
-   手柄；拖手柄扩选/缩选（跨段可），拖动中菜单收起、放大镜跟手指，
-   松手菜单回来；点空白取消（既有逻辑）。 */
+/* ===== v2.1.26 选区手柄 / 时间电量 / 阅读页高度锁定 =====
+   长按选字：直接选按住的字/词（v2.1.32），拖动扩展，松手出菜单 +
+   两端手柄；拖手柄扩选/缩选（跨段可），拖动中菜单收起、松手回来；
+   点空白取消。v2.1.33 去放大镜（泰英：长按选字不需要放大镜）。 */
 let _readerH = 0, _bgAnchor = null, _appH = 0, _satLocked = false;
 /* v2.1.32 切后台全站不跳（泰英：底栏切后台也在跳）：阅读页的高度锁定
    + 安全区冻结推广到全站。应用高度 --app-h 只涨不缩（旋转 force 重量），
@@ -8647,16 +8674,6 @@ function positionSelHandles(range) {
   he.style.left = last.right + "px"; he.style.top = last.bottom - 24 + "px";
   hs.classList.add("on"); he.classList.add("on");
 }
-function showSelLoupe(x, y, hit) {
-  const loupe = $("#sel-loupe"); if (!loupe || !hit) return;
-  const text = hit.paraEl.textContent || "";
-  const at = Math.max(0, Math.min(hit.offset, text.length));
-  loupe.textContent = text.slice(Math.max(0, at - 3), at + 3) || " ";
-  loupe.style.left = Math.max(70, Math.min(innerWidth - 70, x)) + "px";
-  loupe.style.top = Math.max(90, y) + "px";
-  loupe.classList.add("on");
-}
-function hideSelLoupe() { $("#sel-loupe")?.classList.remove("on"); }
 function bindSelHandles() {
   const bind = (el, which) => {
     if (!el) return;
@@ -8664,6 +8681,7 @@ function bindSelHandles() {
       e.preventDefault(); e.stopPropagation();
       if (!pendingSelection || !R) return;
       try { el.setPointerCapture(e.pointerId); } catch(err) {}
+      _handleDragging = true;
       $("#sel-pop").classList.add("hidden"); // 拖手柄时菜单收起，松手回来
       const fixedPara = which === "start"
         ? (pendingSelection.endPara ?? pendingSelection.para) : pendingSelection.para;
@@ -8681,17 +8699,16 @@ function bindSelHandles() {
           const hit = caretAt(lx, ly - 28); // 手柄在文字下方，命中点上移贴合文字行
           if (hit && +hit.paraEl.dataset.ch === pendingSelection.chapter) {
             setCrossSelection(g, hit);
-            showSelLoupe(lx, ly - 28, hit);
             const sel = window.getSelection();
             if (sel && !sel.isCollapsed) positionSelHandles(sel.getRangeAt(0));
           }
         });
       };
       const up = () => {
+        _handleDragging = false;
         el.removeEventListener("pointermove", move);
         el.removeEventListener("pointerup", up);
         el.removeEventListener("pointercancel", up);
-        hideSelLoupe();
         haptic("selection");
         setTimeout(checkSelection, 30); // 松手菜单回来，pendingSelection 按新选区重算
       };
@@ -10487,6 +10504,7 @@ function bindEvents() {
   let selChangeTimer = 0;
   document.addEventListener("selectionchange", () => {
     clearTimeout(selChangeTimer);
+    if (_handleDragging) { $("#sel-pop").classList.add("hidden"); return; } // 拖手柄中绝不弹（手柄保留）
     if (selPointerDown) { hideSelPop(); return; } // 拖动中绝不弹
     selChangeTimer = setTimeout(checkSelection, 320); // 键盘选字等选定稳定后才弹
   });
