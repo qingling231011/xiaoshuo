@@ -2,13 +2,16 @@ package com.qingling.xiaoshuo;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -35,6 +38,7 @@ import android.webkit.ServiceWorkerController;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import java.util.HashMap;
 import java.util.Map;
 import android.widget.Toast;
@@ -63,7 +67,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.FileInputStream;
 import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.util.concurrent.ConcurrentHashMap;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -75,7 +82,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://qingling231011.github.io/xiaoshuo/";
-    private static final String APP_VERSION = "1.0.13";
+    private static final String APP_VERSION = "1.0.14";
     // Primary update check goes through the github.com "latest release" redirect,
     // which does not consume the unauthenticated GitHub API quota (60 req/hour/IP;
     // shared/mobile IPs hit 403 rate-limit easily — 泰英 hit exactly that).
@@ -97,6 +104,13 @@ public class MainActivity extends Activity {
     // 拦截请求喂内置副本——源（origin）不变，IndexedDB 书架/进度与在线版
     // 同一份，不会像 file:// 那样把数据劈成两份。
     private volatile boolean offlineFallback = false;
+    private volatile long offlineFallbackAt = 0;
+    private volatile boolean pendingOfflineToast = false; // 兜底提示等页面起来再推
+    private volatile boolean offlineProbeRunning = false;
+    private volatile long lastOfflineProbeAt = 0;
+    private ConnectivityManager.NetworkCallback networkCallback = null;
+    private BroadcastReceiver batteryReceiver = null;
+    private volatile String lastBatteryJson = null;
     private volatile boolean pageFinishedOnce = false;
     // v1.0.13 APK 更新玻璃化（泰英：App 内界面全部剥离原生安卓样式，
     // 改走网页玻璃弹窗；系统安装器最后一步改不了除外）：更新流程的
@@ -114,9 +128,22 @@ public class MainActivity extends Activity {
     private boolean splashDismissed = false;
 
     // ---- crash log + breadcrumbs (vivo crash-on-launch diagnosis) ----
-    private void crumb(String stage) {
+    // C-P2-2：breadcrumbs.log 限长轮转——超过 64KB 只留末尾约 32KB
+    // （对齐到换行），长期运行不再无限增长；崩溃日志仍含最近阶段。
+    private synchronized void crumb(String stage) {
         try {
             File f = new File(getFilesDir(), "breadcrumbs.log");
+            if (f.exists() && f.length() > 64 * 1024) {
+                try {
+                    byte[] all = java.nio.file.Files.readAllBytes(f.toPath());
+                    int start = Math.max(0, all.length - 32 * 1024);
+                    while (start < all.length && all[start] != '\n') start++;
+                    if (start < all.length) start++;
+                    try (FileOutputStream out = new FileOutputStream(f)) {
+                        out.write(all, start, all.length - start);
+                    }
+                } catch (Throwable ignored) { }
+            }
             try (FileOutputStream out = new FileOutputStream(f, true)) {
                 out.write((System.currentTimeMillis() + " " + stage + "\n").getBytes(StandardCharsets.UTF_8));
             }
@@ -273,6 +300,11 @@ public class MainActivity extends Activity {
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { v.setVisibility(View.GONE); } catch (Throwable ignored) { }
         }, 900);
+        // C-P2-10：开屏收起后也试推一次待推提示（确认收到才清）。
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            maybeShowCrashNotice();
+            maybeShowOfflineToast();
+        }, 1000);
     }
 
     // 页面 finished != 首帧画稳：等 WebView 视觉状态回调（首帧真正上屏）
@@ -334,6 +366,110 @@ public class MainActivity extends Activity {
                 new java.io.ByteArrayInputStream(new byte[0]));
     }
 
+    // v1.0.14 离线兜底复位（审计 P0-2 / C-P0-1）：旧版 offlineFallback
+    // 一旦置位整会话锁死内置旧网页、网络恢复也不放行。现在：进入兜底
+    // 时记时刻并排队玻璃提示「当前为离线内置版」；网络恢复（系统网络
+    // 回调 / 回前台 / 拦截时发现有网且已兜底一段时间）时先探活
+    // version.json，探通才清标志并提示刷新用最新版——不清当前阅读页，
+    // 不打断正在读的内容，下次刷新/打开即走热更新。下次冷启动标志
+    // 本就是 false（不落盘），天然复位。
+    private void enterOfflineFallback(String reason) {
+        if (offlineFallback) return;
+        offlineFallback = true;
+        offlineFallbackAt = System.currentTimeMillis();
+        pendingOfflineToast = true;
+        crumb("offline fallback: " + reason);
+        if (pageFinishedOnce) maybeShowOfflineToast();
+    }
+    private void probeAndResetOffline() {
+        if (!offlineFallback || offlineProbeRunning) return;
+        long now = System.currentTimeMillis();
+        if (now - lastOfflineProbeAt < 30000) return;
+        lastOfflineProbeAt = now;
+        offlineProbeRunning = true;
+        new Thread(() -> {
+            boolean ok = false;
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(
+                        HOME_URL + "version.json?probe=" + System.currentTimeMillis()).openConnection();
+                conn.setRequestProperty("User-Agent", "XiaoshuoApp/" + APP_VERSION);
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(8000);
+                ok = conn.getResponseCode() == 200;
+            } catch (Throwable ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+                offlineProbeRunning = false;
+            }
+            if (ok && offlineFallback) {
+                offlineFallback = false;
+                pendingOfflineToast = false;
+                crumb("offline fallback reset: network back");
+                toast("网络已恢复，刷新或下次打开将用最新版");
+            }
+        }).start();
+    }
+    private void registerNetworkCallback() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network network) { probeAndResetOffline(); }
+            };
+            if (Build.VERSION.SDK_INT >= 24) {
+                cm.registerDefaultNetworkCallback(networkCallback);
+            } else {
+                cm.registerNetworkCallback(new NetworkRequest.Builder()
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),
+                        networkCallback);
+            }
+        } catch (Throwable e) { crumb("network callback failed: " + e); }
+    }
+
+    // v1.0.14 原生电量桥：网页阅读页右上角电量优先问这里
+    // （navigator.getBattery 在 WebView 里常不可用）。返回 JSON 字符串
+    // {level:0-1, charging:bool}；拿不到返回 "{}"，网页自动降级
+    // （只显示时间，不显示假电量）。电量/充电变化时主动推
+    // window.__onBatteryChanged(json)，同值不重复推。
+    private String batteryJson() {
+        try {
+            Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (i == null) return "{}";
+            int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            if (level < 0 || scale <= 0) return "{}";
+            int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            int plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+            boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING
+                    || status == BatteryManager.BATTERY_STATUS_FULL || plugged != 0;
+            JSONObject o = new JSONObject();
+            o.put("level", Math.max(0.0, Math.min(1.0, level / (double) scale)));
+            o.put("charging", charging);
+            return o.toString();
+        } catch (Throwable ignored) { return "{}"; }
+    }
+    private void pushBattery(boolean force) {
+        try {
+            String json = batteryJson();
+            if ("{}".equals(json)) return;
+            if (!force && json.equals(lastBatteryJson)) return;
+            lastBatteryJson = json;
+            pushToWeb("window.__onBatteryChanged && window.__onBatteryChanged("
+                    + JSONObject.quote(json) + ")");
+        } catch (Throwable ignored) { }
+    }
+    private void registerBatteryReceiver() {
+        try {
+            batteryReceiver = new BroadcastReceiver() {
+                @Override public void onReceive(Context context, Intent intent) {
+                    pushBattery(false);
+                }
+            };
+            registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        } catch (Throwable e) { crumb("battery receiver failed: " + e); }
+    }
+
     /**
      * 离线时拦截自家 GitHub Pages 的外壳文件请求，喂 APK 内置副本。
      * 返回 null = 不拦截，走正常网络（热更新）。
@@ -349,6 +485,13 @@ public class MainActivity extends Activity {
             String path = uri.getPath();
             if (path == null) return null;
             if (!offlineFallback && isOnline()) return null; // 有网：热更新，不碰
+            // 兜底中但已恢复有网一段时间：探活复位（本次仍喂内置，
+            // 探通后后续请求走网络）。刚进兜底不探，避免与触发兜底的
+            // 那次失败来回横跳。
+            if (offlineFallback && isOnline()
+                    && System.currentTimeMillis() - offlineFallbackAt > 60000) {
+                probeAndResetOffline();
+            }
             String asset = null;
             String mime = null;
             String encoding = "utf-8";
@@ -457,6 +600,10 @@ public class MainActivity extends Activity {
         // 每次导航的安全浏览查询开销与偶发延迟。
         try { s.setSafeBrowsingEnabled(false); } catch (Throwable ignored) { }
         s.setUserAgentString(s.getUserAgentString() + " XiaoshuoApp/" + APP_VERSION);
+        // C-P1-2：开多窗口支持，target=_blank 链接走 onCreateWindow
+        // 转系统浏览器，不再是点了没反应的死链。
+        s.setSupportMultipleWindows(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
         crumb("settings ok");
@@ -476,10 +623,47 @@ public class MainActivity extends Activity {
                 try {
                     startActivityForResult(Intent.createChooser(intent, "选择书籍文件"), REQ_FILE);
                 } catch (Exception e) {
+                    // C-P2-9：异常也必须回调 null，否则网页的
+                    // <input type=file> 悬空、导入按钮再也点不动。
+                    ValueCallback<Uri[]> cb = fileCallback;
                     fileCallback = null;
+                    if (cb != null) { try { cb.onReceiveValue(null); } catch (Throwable ignored) { } }
                     return false;
                 }
                 return true;
+            }
+
+            // C-P1-2：target=_blank / window.open 的新窗口请求。
+            // 壳不真开第二个 WebView 页面：拿一个临时 WebView 接住
+            // 目标地址，自家站回主 WebView 打开，外部 http(s) 链接
+            // 跳系统浏览器，其它 scheme 玻璃提示，不再死链。
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog,
+                                          boolean isUserGesture, android.os.Message resultMsg) {
+                try {
+                    WebView tmp = new WebView(view.getContext());
+                    tmp.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                            openExternalOrHome(req.getUrl() != null ? req.getUrl().toString() : null);
+                            return true;
+                        }
+                        @Override
+                        @SuppressWarnings("deprecation")
+                        public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                            openExternalOrHome(url);
+                            return true;
+                        }
+                    });
+                    WebView.WebViewTransport transport =
+                            (WebView.WebViewTransport) resultMsg.obj;
+                    transport.setWebView(tmp);
+                    resultMsg.sendToTarget();
+                    return true;
+                } catch (Throwable e) {
+                    crumb("onCreateWindow failed: " + e);
+                    return false;
+                }
             }
         });
         webView.setWebViewClient(new WebViewClient() {
@@ -487,9 +671,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith("https://qingling231011.github.io/")) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception ignored) { }
+                openExternalOrHome(url);
                 return true;
             }
 
@@ -506,6 +688,11 @@ public class MainActivity extends Activity {
                 applyImmersive();
                 dismissSplashWhenPainted();
                 maybeShowCrashNotice();
+                maybeShowOfflineToast();
+                pushBattery(true);
+                // 主框架这次是经网络加载成功的（不在兜底中）即已复位
+                // 状态，无需动作；兜底中加载完的是内置版，标志保留，
+                // 等网络恢复探活清掉（见 probeAndResetOffline）。
             }
 
             @Override
@@ -514,8 +701,7 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame() && !offlineFallback) {
                     // 有网但 GitHub 连不上（或 SW 缓存被清）：切离线保底，
                     // 同地址重载，拦截器喂内置网页，书架数据原样在。
-                    offlineFallback = true;
-                    crumb("main frame error, offline fallback: " + error);
+                    enterOfflineFallback("main frame error: " + error);
                     view.loadUrl(HOME_URL);
                     return;
                 }
@@ -547,6 +733,13 @@ public class MainActivity extends Activity {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
                                         String mimeType, long contentLength) {
+                // C-P2-8：兜底下载只放行 http/https，intent:/market:
+                // 等 scheme 不原样丢给系统（blob 导出走下载钩子，
+                // 正常不到这里）。
+                if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+                    toast("无法下载这个链接");
+                    return;
+                }
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (Exception e) {
@@ -586,15 +779,40 @@ public class MainActivity extends Activity {
         // 仍走热更新。已加载过一次的页面不再触发。
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (!pageFinishedOnce && !offlineFallback && webView != null) {
-                offlineFallback = true;
-                crumb("watchdog offline fallback");
+                enterOfflineFallback("watchdog 15s");
                 try { webView.loadUrl(HOME_URL); } catch (Throwable ignored) { }
             }
         }, 15000);
         showPreviousCrashIfAny();
+        registerNetworkCallback();
+        registerBatteryReceiver();
+        // C-P2-10：崩溃/离线提示不只靠 onPageFinished 推一次——
+        // 状态恢复路径可能不触发它，定时重试到网页确认收到为止。
+        Handler retryHandler = new Handler(Looper.getMainLooper());
+        retryHandler.postDelayed(() -> { maybeShowCrashNotice(); maybeShowOfflineToast(); }, 7000);
+        retryHandler.postDelayed(() -> { maybeShowCrashNotice(); maybeShowOfflineToast(); }, 15000);
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { maybeCheckUpdate(false); } catch (Throwable ignored) { }
         }, 6000);
+    }
+
+    // 外链统一出口：自家站回主 WebView，http/https 跳系统浏览器，
+    // 其它 scheme 玻璃提示（C-P1-2 / C-P2-8 共用白名单口径）。
+    private void openExternalOrHome(String url) {
+        if (url == null || url.isEmpty()) return;
+        if (url.startsWith("https://qingling231011.github.io/")) {
+            try { if (webView != null) webView.loadUrl(url); } catch (Throwable ignored) { }
+            return;
+        }
+        if (url.startsWith("https://") || url.startsWith("http://")) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception e) {
+                toast("打不开这个链接");
+            }
+            return;
+        }
+        toast("打不开这个链接");
     }
 
     // v1.0.6 帧率稳定性：向系统明确请求本机最高刷新率（泰英手机 120Hz）。
@@ -689,6 +907,14 @@ public class MainActivity extends Activity {
         catch (Throwable ignored) { }
         applyImmersive();
         try { getWindow().getDecorView().post(this::applyImmersive); } catch (Throwable ignored) { }
+        // C-P2-1：后台切了系统日/夜，回前台重推一次（后台期间的
+        // evaluateJavascript 可能被暂停的 WebView 吞掉）；电量同理
+        // 重推最新值；兜底中回前台顺手探活复位；待推提示再试一次。
+        pushToWeb("window.__onSystemThemeChanged&&window.__onSystemThemeChanged()");
+        pushBattery(true);
+        if (offlineFallback && isOnline()) probeAndResetOffline();
+        maybeShowCrashNotice();
+        maybeShowOfflineToast();
     }
 
     @Override
@@ -716,20 +942,48 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_FILE && fileCallback != null) {
-            Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null) {
-                if (data.getClipData() != null) {
-                    int n = data.getClipData().getItemCount();
-                    result = new Uri[n];
-                    for (int i = 0; i < n; i++) result[i] = data.getClipData().getItemAt(i).getUri();
-                } else if (data.getData() != null) {
-                    result = new Uri[]{data.getData()};
-                }
-            }
-            fileCallback.onReceiveValue(result);
+        if (requestCode == REQ_FILE) {
+            // C-P2-9：取消/异常也回调 null 且只回调一次，不悬空。
+            ValueCallback<Uri[]> cb = fileCallback;
             fileCallback = null;
+            if (cb == null) return;
+            Uri[] result = null;
+            try {
+                if (resultCode == RESULT_OK && data != null) {
+                    if (data.getClipData() != null) {
+                        int n = data.getClipData().getItemCount();
+                        result = new Uri[n];
+                        for (int i = 0; i < n; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                    } else if (data.getData() != null) {
+                        result = new Uri[]{data.getData()};
+                    }
+                }
+            } catch (Throwable ignored) { result = null; }
+            try { cb.onReceiveValue(result); } catch (Throwable ignored) { }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        // C-P2-9：Activity 重建/销毁时悬空的文件回调先回调 null，
+        // 网页导入按钮不被挂死；广播/网络回调一并注销。
+        try {
+            if (fileCallback != null) {
+                ValueCallback<Uri[]> cb = fileCallback;
+                fileCallback = null;
+                cb.onReceiveValue(null);
+            }
+        } catch (Throwable ignored) { }
+        try { if (batteryReceiver != null) unregisterReceiver(batteryReceiver); }
+        catch (Throwable ignored) { }
+        try {
+            if (networkCallback != null) {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                if (cm != null) cm.unregisterNetworkCallback(networkCallback);
+            }
+        } catch (Throwable ignored) { }
+        abortAllExports();
+        super.onDestroy();
     }
 
     @Override
@@ -762,16 +1016,41 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show());
     }
     // 崩溃提示：页面起来后用网页玻璃弹窗显示（v2.1.16 __onShellNotice）。
+    // C-P2-10：推了不等于收到——网页处理函数还没挂上时不清除待推，
+    // 靠 onPageFinished/回前台/定时重试，确认收到（回 'ok'）才清。
     private void maybeShowCrashNotice() {
-        String notice = pendingCrashNotice;
-        if (notice == null) return;
-        pendingCrashNotice = null;
+        final String notice = pendingCrashNotice;
+        if (notice == null || webView == null) return;
         try {
             JSONObject o = new JSONObject();
             o.put("title", "上次打开崩溃了");
             o.put("text", notice);
-            pushToWeb("window.__onShellNotice && window.__onShellNotice(" + o.toString() + ")");
+            final String js = "window.__onShellNotice ? (window.__onShellNotice("
+                    + o.toString() + "), 'ok') : 'no'";
+            runOnUiThread(() -> {
+                try {
+                    webView.evaluateJavascript(js, value -> {
+                        if (value != null && value.contains("ok")
+                                && notice.equals(pendingCrashNotice)) {
+                            pendingCrashNotice = null;
+                        }
+                    });
+                } catch (Throwable ignored) { }
+            });
         } catch (Throwable ignored) { }
+    }
+    // 离线内置版提示（P0-2）：同上，网页确认收到才清待推标志。
+    private void maybeShowOfflineToast() {
+        if (!pendingOfflineToast || webView == null) return;
+        final String js = "window.__onShellToast ? (window.__onShellToast("
+                + JSONObject.quote("当前为离线内置版") + "), 'ok') : 'no'";
+        runOnUiThread(() -> {
+            try {
+                webView.evaluateJavascript(js, value -> {
+                    if (value != null && value.contains("ok")) pendingOfflineToast = false;
+                });
+            } catch (Throwable ignored) { }
+        });
     }
     // 把更新状态推给网页玻璃 sheet（v2.1.16 __onApkUpdate）。
     private void pushApkState(JSONObject st) {
@@ -789,7 +1068,15 @@ public class MainActivity extends Activity {
         } catch (Throwable e) { return new JSONObject(); }
     }
 
-    /** Intercept blob: anchor downloads (backup zip / notes export) -> native save. */
+    /**
+     * Intercept blob: anchor downloads (backup zip / notes export) -> native save.
+     * C-P1-3 分块过桥：旧版整包 FileReader 转 base64 一次性过桥，
+     * 大库三份大内存（blob + base64 字符串 + 解码字节）有 OOM 风险。
+     * 现在 JS 按 768KB 原始字节一块（base64 约 1MB）逐块调
+     * saveBase64Chunk，壳流式写临时文件，尾块校验总字节数后才
+     * 发布到下载文件夹；块间让出主线程，导出大库不卡界面。
+     * 旧壳无分块方法时回退整包 saveBase64（钩子由壳注入，正常同版）。
+     */
     private void injectDownloadHook() {
         String js = "(function(){if(window.__xsHook)return;window.__xsHook=1;"
                 + "document.addEventListener('click',function(e){"
@@ -797,13 +1084,80 @@ public class MainActivity extends Activity {
                 + "if(!a||!a.href||a.href.indexOf('blob:')!==0)return;"
                 + "e.preventDefault();e.stopPropagation();"
                 + "var name=a.getAttribute('download')||'download';"
-                + "fetch(a.href).then(function(r){return r.blob()}).then(function(b){"
-                + "var fr=new FileReader();fr.onload=function(){"
-                + "var s=String(fr.result);var i=s.indexOf(',');"
-                + "AndroidBridge.saveBase64(name,b.type||'application/octet-stream',s.slice(i+1));};"
-                + "fr.readAsDataURL(b);}).catch(function(err){AndroidBridge.toast('导出失败：'+err)});"
+                + "fetch(a.href).then(function(r){return r.blob()}).then(async function(b){"
+                + "var mime=b.type||'application/octet-stream';"
+                + "if(!AndroidBridge.saveBase64Start){"
+                + "var fr=new FileReader();fr.onload=function(){var s=String(fr.result);"
+                + "AndroidBridge.saveBase64(name,mime,s.slice(s.indexOf(',')+1));};"
+                + "fr.readAsDataURL(b);return;}"
+                + "if(b.size>20*1024*1024)AndroidBridge.toast('文件较大，正在保存，请稍候');"
+                + "var id=AndroidBridge.saveBase64Start(name,mime,b.size);"
+                + "if(!id)return;"
+                + "try{var buf=new Uint8Array(await b.arrayBuffer());"
+                + "var CH=786432;"
+                + "for(var off=0;off<buf.length;off+=CH){"
+                + "var part=buf.subarray(off,Math.min(buf.length,off+CH));"
+                + "var bin='';for(var i=0;i<part.length;i+=32768){"
+                + "bin+=String.fromCharCode.apply(null,part.subarray(i,Math.min(part.length,i+32768)));}"
+                + "if(!AndroidBridge.saveBase64Chunk(id,btoa(bin)))throw new Error('保存中断');"
+                + "await new Promise(function(r){setTimeout(r,0)});}"
+                + "AndroidBridge.saveBase64End(id);"
+                + "}catch(err){try{AndroidBridge.saveBase64Abort(id,String(err))}catch(_){}"
+                + "AndroidBridge.toast('导出失败：'+err)}"
+                + "}).catch(function(err){AndroidBridge.toast('导出失败：'+err)});"
                 + "},true);})();";
         webView.evaluateJavascript(js, null);
+    }
+
+    // ---- 分块导出会话（C-P1-3）：临时文件流式写，校验后发布 ----
+    private static class ExportSession {
+        final String name;
+        final String mime;
+        final long total;
+        final File tmp;
+        final OutputStream out;
+        long written = 0;
+        ExportSession(String name, String mime, long total, File tmp, OutputStream out) {
+            this.name = name; this.mime = mime; this.total = total;
+            this.tmp = tmp; this.out = out;
+        }
+    }
+    private final ConcurrentHashMap<String, ExportSession> exportSessions =
+            new ConcurrentHashMap<>();
+
+    private void abortAllExports() {
+        for (ExportSession es : exportSessions.values()) {
+            try { es.out.close(); } catch (Throwable ignored) { }
+            try { es.tmp.delete(); } catch (Throwable ignored) { }
+        }
+        exportSessions.clear();
+    }
+
+    // 把已落盘文件流式发布到「下载」文件夹（不整包读进内存）。
+    private void publishToDownloads(File src, String safeName, String mime) throws Exception {
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+            v.put(MediaStore.Downloads.MIME_TYPE, mime);
+            v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) throw new Exception("MediaStore insert failed");
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) throw new Exception("无法打开下载文件夹写入");
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+        } else {
+            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = new FileOutputStream(new File(dir, safeName))) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+        }
     }
 
     // 原生单次震动脉冲：USAGE_TOUCH 触感用途（跟随系统触感强度），
@@ -886,36 +1240,112 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isSystemDark() { return isNightMode(); }
 
+        // v1.0.14 原生电量桥：返回 JSON 字符串 {level:0-1,charging}，
+        // 拿不到返回 "{}"（网页降级只显示时间）；变化时壳主动推
+        // window.__onBatteryChanged(json)。
+        @JavascriptInterface
+        public String getBattery() { return batteryJson(); }
+
+        // C-P1-3 分块导出：Start 开临时文件 → Chunk 逐块流式写 →
+        // End 校验总字节数后发布到下载文件夹；Abort 清理不留残件。
+        @JavascriptInterface
+        public String saveBase64Start(String name, String mime, long total) {
+            try {
+                if (Build.VERSION.SDK_INT < 29
+                        && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
+                    toast("请先允许存储权限，再重新导出");
+                    return null;
+                }
+                String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                File dir = new File(getCacheDir(), "exports");
+                if (!dir.exists()) dir.mkdirs();
+                String id = "exp" + System.currentTimeMillis() + "-"
+                        + Integer.toHexString((int) (Math.random() * 0xFFFFFF));
+                File tmp = new File(dir, id + ".part");
+                ExportSession es = new ExportSession(safe,
+                        mime != null ? mime : "application/octet-stream",
+                        total, tmp, new FileOutputStream(tmp));
+                exportSessions.put(id, es);
+                return id;
+            } catch (Exception e) {
+                toast("保存失败：" + e.getMessage());
+                return null;
+            }
+        }
+        @JavascriptInterface
+        public boolean saveBase64Chunk(String id, String base64Chunk) {
+            ExportSession es = id != null ? exportSessions.get(id) : null;
+            if (es == null) return false;
+            try {
+                byte[] data = Base64.decode(base64Chunk, Base64.DEFAULT);
+                synchronized (es) {
+                    es.out.write(data);
+                    es.written += data.length;
+                }
+                return true;
+            } catch (Exception e) {
+                crumb("export chunk failed: " + e);
+                return false;
+            }
+        }
+        @JavascriptInterface
+        public void saveBase64End(String id) {
+            ExportSession es = id != null ? exportSessions.remove(id) : null;
+            if (es == null) return;
+            new Thread(() -> {
+                try {
+                    synchronized (es) { es.out.close(); }
+                    if (es.total > 0 && es.written != es.total) {
+                        es.tmp.delete();
+                        toast("保存失败：文件不完整（" + es.written + "/" + es.total
+                                + " 字节），请重新导出");
+                        return;
+                    }
+                    publishToDownloads(es.tmp, es.name, es.mime);
+                    es.tmp.delete();
+                    toast("已保存到下载文件夹：" + es.name);
+                } catch (Exception e) {
+                    try { es.tmp.delete(); } catch (Throwable ignored) { }
+                    toast("保存失败：" + e.getMessage());
+                }
+            }).start();
+        }
+        @JavascriptInterface
+        public void saveBase64Abort(String id, String reason) {
+            ExportSession es = id != null ? exportSessions.remove(id) : null;
+            if (es == null) return;
+            try { es.out.close(); } catch (Throwable ignored) { }
+            try { es.tmp.delete(); } catch (Throwable ignored) { }
+            crumb("export aborted: " + reason);
+        }
+
+        // 整包旧路径保留兼容（旧缓存网页仍可能调用）；新钩子走分块。
         @JavascriptInterface
         public void saveBase64(String name, String mime, String base64) {
             new Thread(() -> {
+                File tmp = null;
                 try {
-                    byte[] data = Base64.decode(base64, Base64.DEFAULT);
-                    String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
-                    if (Build.VERSION.SDK_INT >= 29) {
-                        ContentValues v = new ContentValues();
-                        v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
-                        v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                        if (uri == null) throw new Exception("MediaStore insert failed");
-                        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                            out.write(data);
-                        }
-                    } else {
-                        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                != PackageManager.PERMISSION_GRANTED) {
-                            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
-                            toast("请先允许存储权限，再重新导出");
-                            return;
-                        }
-                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                        try (OutputStream out = new FileOutputStream(new File(dir, safe))) {
-                            out.write(data);
-                        }
+                    if (Build.VERSION.SDK_INT < 29
+                            && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
+                        toast("请先允许存储权限，再重新导出");
+                        return;
                     }
+                    String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                    File dir = new File(getCacheDir(), "exports");
+                    if (!dir.exists()) dir.mkdirs();
+                    tmp = new File(dir, "whole-" + System.currentTimeMillis() + ".part");
+                    try (OutputStream out = new FileOutputStream(tmp)) {
+                        out.write(Base64.decode(base64, Base64.DEFAULT));
+                    }
+                    publishToDownloads(tmp, safe, mime);
+                    tmp.delete();
                     toast("已保存到下载文件夹：" + safe);
                 } catch (Exception e) {
+                    if (tmp != null) { try { tmp.delete(); } catch (Throwable ignored) { } }
                     toast("保存失败：" + e.getMessage());
                 }
             }).start();
@@ -1161,6 +1591,9 @@ public class MainActivity extends Activity {
                 if (code != 200) { failDownload(apk, "下载失败：GitHub 返回 " + code + "，请稍后再试"); return; }
                 long total = conn.getContentLengthLong();
                 long done = 0;
+                MessageDigest sha = null;
+                try { sha = MessageDigest.getInstance("SHA-256"); }
+                catch (Throwable ignored) { }
                 long startMs = System.currentTimeMillis();
                 long lastPushMs = 0;
                 long lastDone = 0;
@@ -1177,6 +1610,7 @@ public class MainActivity extends Activity {
                             return;
                         }
                         out.write(buf, 0, n);
+                        if (sha != null) sha.update(buf, 0, n);
                         done += n;
                         long now = System.currentTimeMillis();
                         if (now - lastPushMs >= 200 || (total > 0 && done * 100 / total != lastDone * 100 / total)) {
@@ -1192,10 +1626,35 @@ public class MainActivity extends Activity {
                         }
                     }
                 }
+                // C-P1-1 完整性校验：旧版只判非空，弱网截断包会一路
+                // 进系统安装器才报解析错误。现在三道关全过才算下好：
+                // ①字节数与 Content-Length 一致；②能被系统解析为 APK
+                // 且包名是自家、版本号与检测到的新版一致；③算出
+                // SHA-256 记日志并推给网页（Release 无预期哈希可比，
+                // 哈希供人工核对）。任一不过删包报错走玻璃 sheet 重试。
                 if (apk.length() == 0) { failDownload(apk, "下载失败：安装包是空的，请重新检测更新"); return; }
+                if (total > 0 && done != total) {
+                    failDownload(apk, "下载不完整（已下载 " + done + " / 共 " + total
+                            + " 字节），请重试");
+                    return;
+                }
+                String verifyError = verifyApkFile(apk);
+                if (verifyError != null) { failDownload(apk, verifyError); return; }
+                String shaHex = "";
+                if (sha != null) {
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : sha.digest()) hex.append(String.format("%02x", b));
+                    shaHex = hex.toString();
+                    crumb("apk downloaded sha256=" + shaHex + " size=" + apk.length());
+                }
                 apkDownloadRunning = false;
                 downloadedApk = apk;
-                try { JSONObject o = apkState("downloaded"); o.put("total", apk.length()); pushApkState(o); } catch (Throwable ignored) { }
+                try {
+                    JSONObject o = apkState("downloaded");
+                    o.put("total", apk.length());
+                    if (!shaHex.isEmpty()) o.put("sha256", shaHex);
+                    pushApkState(o);
+                } catch (Throwable ignored) { }
             } catch (java.io.IOException e) {
                 failDownload(apk, "下载失败：网络异常，请检查网络后重试");
             } catch (Exception e) {
@@ -1211,6 +1670,32 @@ public class MainActivity extends Activity {
         try { JSONObject o = apkState("error"); o.put("message", msg); pushApkState(o); } catch (Throwable ignored) { }
     }
 
+    // C-P1-1：安装前再验一次（包可能被清理/损坏）：系统能解析、
+    // 包名是自家、版本与待更新版本一致（已知时）。返回 null=通过，
+    // 否则返回给玻璃 sheet 的错误文案。
+    private String verifyApkFile(File apk) {
+        try {
+            if (apk == null || !apk.exists() || apk.length() == 0) {
+                return "安装包还没下载好，请先点下载安装";
+            }
+            android.content.pm.PackageInfo pi =
+                    getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            if (pi == null) return "安装包已损坏（无法解析），请重新下载";
+            if (!getPackageName().equals(pi.packageName)) {
+                return "安装包不对（包名不符），请重新下载";
+            }
+            String want = pendingUpdateVersion;
+            if (want != null && pi.versionName != null
+                    && compareVersions(pi.versionName, want) != 0) {
+                return "安装包版本不对（包内 v" + pi.versionName
+                        + "，应为 v" + want + "），请重新下载";
+            }
+            return null;
+        } catch (Throwable e) {
+            return "安装包校验失败，请重新下载";
+        }
+    }
+
     private void installApk(File apk) {
         // v1.0.13：没开安装权限时不再直接跳系统设置——先推给网页玻璃 sheet，
         // 泰英在 sheet 里点「去开启权限」再去系统授权页（系统页本身改不了样式）。
@@ -1218,10 +1703,33 @@ public class MainActivity extends Activity {
             pushApkState(apkState("needsPermission"));
             return;
         }
-        Uri uri = Uri.parse("content://com.qingling.xiaoshuo.apkprovider/" + apk.getName());
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, "application/vnd.android.package-archive");
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(intent);
+        // C-P2-3：URI 只经 ApkFileProvider.uriForFile() 一处生成
+        // （authority 常量唯一来源，不再手写字符串）；本工程无
+        // AndroidX 依赖，用不了 androidx FileProvider.getUriForFile，
+        // 自研 provider 的 uriForFile 即等价的正规生成点。
+        // 拉起失败推玻璃 sheet 错误，不再无反应。
+        String verifyError = verifyApkFile(apk);
+        if (verifyError != null) {
+            try {
+                JSONObject o = apkState("error");
+                o.put("message", verifyError);
+                pushApkState(o);
+            } catch (Throwable ignored) { }
+            return;
+        }
+        try {
+            Uri uri = ApkFileProvider.uriForFile(apk);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Throwable e) {
+            crumb("installApk failed: " + e);
+            try {
+                JSONObject o = apkState("error");
+                o.put("message", "拉起安装器失败，请到 GitHub Releases 手动下载安装");
+                pushApkState(o);
+            } catch (Throwable ignored) { }
+        }
     }
 }

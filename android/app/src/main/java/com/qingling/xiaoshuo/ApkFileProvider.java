@@ -13,6 +13,20 @@ import java.io.FileNotFoundException;
 
 /** Minimal provider serving the downloaded update APK from cache/updates. */
 public class ApkFileProvider extends ContentProvider {
+    // C-P2-3：authority 唯一来源（须与 AndroidManifest provider
+    // android:authorities 一致）；URI 一律经 uriForFile() 生成，
+    // 调用方不再手写 content:// 字符串。无 AndroidX 依赖，
+    // 用不了 androidx FileProvider.getUriForFile，此为等价生成点。
+    public static final String AUTHORITY = "com.qingling.xiaoshuo.apkprovider";
+
+    public static Uri uriForFile(File file) {
+        return new Uri.Builder()
+                .scheme("content")
+                .authority(AUTHORITY)
+                .appendPath(file.getName())
+                .build();
+    }
+
     @Override public boolean onCreate() { return true; }
 
     private File fileFor(Uri uri) {
