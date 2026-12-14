@@ -3101,7 +3101,11 @@ body.night{color-scheme:dark}
 body.night .read-clock{color:var(--read-sub);
   background:linear-gradient(150deg,rgba(var(--night-sheen-rgb),.16),rgba(var(--night-sheen-rgb),.07));
   border-color:rgba(var(--night-sheen-rgb),.24);box-shadow:inset 0 1px 0 rgba(var(--night-sheen-rgb),.30)}
-#reader.ribbon-on .read-clock{right:76px}
+#reader.ribbon-on .read-clock{right:32px}
+/* 书签缎带贴右边缘窄带（泰英 2026-12-14：不要遮挡正文）：只占右边 20px，
+   正文边距区内，不压字；长拉/弹性/倾斜/浅蓝玻璃手感不变 */
+#bookmark-ribbon{right:0!important;width:20px!important;border-radius:0 0 0 6px}
+body.fps-on #bookmark-ribbon{top:32px}
 body.fps-on .read-clock{top:calc(36px + env(safe-area-inset-top))}
 #reader.bars-on .read-clock{opacity:0}
 .read-clock{transition:right .25s ease,top .25s ease,opacity .2s ease}
@@ -3223,7 +3227,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div id="empty-shelf-text">书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.26 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.27 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3285,7 +3289,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.26 · 青灵<br>
+      小说阅读器 v2.1.27 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3423,7 +3427,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.26 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.27 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3490,7 +3494,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.26";
+const APP_VERSION = "2.1.27";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
