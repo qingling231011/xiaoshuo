@@ -3113,23 +3113,6 @@ body.fps-on #bookmark-ribbon{top:32px}
   .book-name{font-size:13px;margin-top:7px}.book-meta{font-size:11px}
   .cover-fmt{font-size:9px;padding:1px 5px;top:6px;right:6px}}
 @media(min-width:900px){.book-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:26px 20px!important}}
-/* 书架网格等宽修复（泰英截图：中间列巨大、两边挤成窄条）：1fr 列的
-   min-content 会被长书名/nowrap 元信息撑宽，必须 minmax(0,1fr) +
-   卡片 min-width:0，元信息允许换行 */
-.book-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-@media(max-width:899px){.book-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-.book-card{min-width:0}
-.book-meta{overflow:hidden;overflow-wrap:anywhere}
-.book-meta .meta-seg{white-space:normal}
-.cover{width:100%}
-.book-menu-btn{top:6px;left:6px}
-.cover-fmt{max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* 切后台字体位移第二根因：系统栏出现时 safe-area-inset 变化，
-   page-cols 上下 padding 跟着变，正文在页内上下跳。阅读正文
-   padding 改用锁定值 --sat-lock/--sab-lock（JS 首次量测后冻结） */
-.page-cols{padding-top:calc(18px + var(--sat-lock,env(safe-area-inset-top)))!important;
-  padding-bottom:calc(26px + var(--sab-lock,env(safe-area-inset-bottom)))!important}
-.scroll-inner{padding-top:calc(24px + var(--sat-lock,env(safe-area-inset-top)))!important}
 @media(min-width:900px){.read-clock{left:158px;top:24px}} /* 电脑端避开左上返回书架钮 */
 #reader.bars-on .read-clock{opacity:0}
 .read-clock{transition:opacity .2s ease}
@@ -3251,7 +3234,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div id="empty-shelf-text">书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.30 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.29 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3313,7 +3296,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.30 · 青灵<br>
+      小说阅读器 v2.1.29 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3451,7 +3434,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.30 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.29 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3518,7 +3501,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.30";
+const APP_VERSION = "2.1.29";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -8507,18 +8490,7 @@ function lockReaderHeight(force) {
   const h = innerHeight;
   if (force || h > _readerH) _readerH = h;
   if (_readerH) document.documentElement.style.setProperty("--reader-h", _readerH + "px");
-  if (force || !_satLocked) { // 安全区只量一次冻结，切后台系统栏出现不改正文 padding
-    _satLocked = true;
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
-    document.body.appendChild(probe);
-    const cs = getComputedStyle(probe);
-    document.documentElement.style.setProperty("--sat-lock", cs.paddingTop);
-    document.documentElement.style.setProperty("--sab-lock", cs.paddingBottom);
-    probe.remove();
-  }
 }
-let _satLocked = false;
 function updateReadClock() {
   const el = $("#read-clock-time"); if (!el) return;
   const now = new Date();
@@ -10969,9 +10941,6 @@ async function purgeOrphanRecords() { // 启动清孤儿记录：state/content/c
     if (sk) { sk.classList.add("done"); setTimeout(() => sk.remove(), 220); }
   }));
   loadCustomFont(); // 自定义字体异步加载，不挡书架先出来
-  if (document.fonts?.ready) document.fonts.ready.then(() => {
-    if (R && !isScrollView() && R.layer && layerPages(R.layer) !== R.totalPages) renderReader(R.anchorPara);
-  });
   syncFpsMeter();
   updateInstallInfo();
   registerServiceWorker();
