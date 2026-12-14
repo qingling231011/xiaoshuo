@@ -3258,6 +3258,19 @@ body.night #sel-pop .pop-btn{
 #sel-pop .hl-color{transition:transform .15s ease}
 #sel-pop .hl-color:active{transform:scale(.88)}
 @media(prefers-reduced-motion:reduce){#sel-pop .pop-btn,#sel-pop .hl-color{transition:none}}
+
+/* ===== v2.1.34 选字重做（对照 Kindle/Apple Books/微信读书/番茄）=====
+   拖动按词吸附（Kindle 逐词扩选）、手柄长按当下就出现（Apple grab
+   points）、菜单贴选区上方、顶部没地方翻到下方（Apple/Kindle 浮动
+   工具条）、选区高亮加深。动画只走 transform/opacity。 */
+::selection{background:rgba(var(--accent-rgb),.36)}
+body.night ::selection{background:rgba(var(--accent-rgb),.46)}
+.sel-handle{left:0;top:0;margin:0;width:48px;height:48px;will-change:transform}
+.sel-handle::after{left:50%;margin-left:-11px;width:22px;height:22px}
+.sel-handle:active{cursor:grabbing}
+#sel-pop.below{transform:translate(-50%,0);animation:selPopInBelow .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes selPopInBelow{from{opacity:0;transform:translate(-50%,-8%) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#sel-pop.below{animation:none}}
 </style>
 
 </head>
@@ -3318,7 +3331,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
       <div id="empty-shelf-text">书架还是空的<br>点右上角「导入书籍」，把 TXT、EPUB、MOBI 或 AZW3 小说加进来</div>
     </div>
   </main>
-  <footer class="shelf-foot">小说阅读器 v2.1.33 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
+  <footer class="shelf-foot">小说阅读器 v2.1.34 · 青灵<br>支持 TXT / EPUB / MOBI / AZW3 本地导入 · 四种翻页 · 书签划线 · 整库打包备份</footer>
 </div></div>
 
 
@@ -3380,7 +3393,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     <div class="mine-card">
       <h3><span class="ico" data-icon="info"></span>关于</h3>
       <p style="margin:0;font-size:14px;line-height:1.85;color:var(--shelf-sub)">
-      小说阅读器 v2.1.33 · 青灵<br>
+      小说阅读器 v2.1.34 · 青灵<br>
       泰英自己的本地小说阅读器：书从自己导入的 TXT / EPUB / MOBI / AZW3 来，没有在线书城。
       书、进度、书签、划线、阅读时长都只存在这台设备的浏览器里，不上传。
       换设备时导出一个备份 zip 包，在新设备导入即可全部恢复。<br>
@@ -3518,7 +3531,7 @@ if(_dark)document.body.classList.add("night");}catch(e){}</script>
     </select>
     <span style="font-size:12.5px;color:var(--shelf-sub)">开始自动阅读在阅读页「更多」里</span>
   </div></div>
-  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.33 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
+  <div class="reading-only-row" style="text-align:center;color:var(--shelf-sub);font-size:12px;padding-top:12px">电脑：滚轮滚动 · 拖动选字划线 · ←/→ 切章 · 按住 Alt 拖动可选字<br>手机：长按文字可划线<br>小说阅读器 v2.1.34 · 青灵 · 亮度是网页内调暗，不改变手机系统亮度</div>
   </div>
 </section>
 
@@ -3584,7 +3597,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.33";
+const APP_VERSION = "2.1.34";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7714,7 +7727,7 @@ function prevPage(opts) {
 }
 
 /* ================= 手势：拖动翻页 / 长按选文 / Alt 拖选 =================
-   逻辑（分页模式）：按住不动 420ms = 长按选文；移动超过阈值 = 拖动翻页（绝不选字）；
+   逻辑（分页模式）：按住不动 360ms = 长按选文；移动超过阈值 = 拖动翻页（绝不选字）；
    电脑按住 Alt 拖动 = 直接选字。滚动模式保持原生选字。 */
 let gesture = null;
 function caretAt(x, y) {
@@ -7800,6 +7813,25 @@ function wordBounds(text, at) {
   }
   return [i, i + 1];
 }
+/* v2.1.34 拖动按词吸附（Kindle 逐词扩选 / iOS grab points 吸附词界）：
+   移动边是选区尾端时吸到手指下那个词的词尾，是首端时吸到词首；
+   旧版逐字跟手，中文一字一跳、选区边缘抖。标点按单字吸，句末标点
+   能整颗带上。 */
+function snapHitOffset(paraEl, offset, dir) {
+  const ch = +paraEl.dataset.ch, para = +paraEl.dataset.para;
+  const text = displayPara(R.book, R.book.chapters[ch].paras[para]);
+  if (typeof text !== "string" || !text) return offset;
+  const probe = dir > 0
+    ? Math.max(0, Math.min(offset > 0 ? offset - 1 : 0, text.length - 1))
+    : Math.max(0, Math.min(offset, text.length - 1));
+  const [ws, we] = wordBounds(text, probe);
+  return dir > 0 ? we : ws;
+}
+function snappedHit(anchorParaEl, anchorOff, hit) {
+  const ap = +anchorParaEl.dataset.para, hp = +hit.paraEl.dataset.para;
+  const dir = (hp > ap || (hp === ap && hit.offset >= anchorOff)) ? 1 : -1;
+  return {paraEl: hit.paraEl, offset: snapHitOffset(hit.paraEl, hit.offset, dir)};
+}
 function startLongPress(g) {
   clearTimeout(g.preHapticTimer); // 长按开始：侧区预震取消（还没震过的不震）
   if (!R || gesture !== g || g.dragging || g.selecting) return;
@@ -7812,6 +7844,8 @@ function startLongPress(g) {
   g.selecting = true; g.selParaEl = hit.paraEl; g.selAnchor = s; g.selWord = [s, e];
   $("#reader").classList.add("selecting");
   setParaSelection(hit.paraEl, s, e);
+  const _r = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0) : null;
+  if (_r) positionSelHandles(_r); // v2.1.34 手柄长按当下就出现（Apple grab points），不等松手
   haptic("pickup");
   // 不弹菜单：手指还按着，松手后 readerPointerUp 才 checkSelection
 }
@@ -7853,7 +7887,7 @@ function readerPointerDown(e) {
   gesture = {x: lp.x, y: lp.y, vx: e.clientX, vy: e.clientY, t: Date.now(), dragging: false, dir: 0,
              markId: e.target.closest?.("mark.hl")?.dataset.hl || null,
              samples: [], pointerId: e.pointerId};
-  gesture.longTimer = setTimeout(() => startLongPress(gesture), 420);
+  gesture.longTimer = setTimeout(() => startLongPress(gesture), 360); // v2.1.34 长按 360ms（旧 420 偏钝；Apple/Kindle 约 350-400）
   /* v2.1.14 点按翻页震动提前到触摸瞬间（泰英：点击后立马震，不要
      顿一下）：旧版要等松手 pointerup 判定点按、再等 360ms 翻页
      动画结束 finishTurn 才震。现手指落在左右翻页区即震 page，
@@ -7891,7 +7925,17 @@ function readerPointerMove(e) {
       if (hit) { // 锚点贴初始词的远端：往右拖从词首扩、往左拖从词尾扩，词本身不丢
         if (g.selWord && hit.paraEl === g.selParaEl)
           g.selAnchor = hit.offset < g.selWord[0] ? g.selWord[1] : g.selWord[0];
-        setCrossSelection(g, hit); } // 长按拖动可跨段扩展，松手才弹菜单（v2.1.33 去放大镜，泰英不要）
+        setCrossSelection(g, snappedHit(g.selParaEl, g.selAnchor, hit)); // v2.1.34 按词吸附
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) {
+          positionSelHandles(sel.getRangeAt(0));
+          const len = String(sel).length, now = performance.now();
+          if (g.selLen != null && len !== g.selLen && now - (g.selTickAt || 0) > 110) {
+            g.selTickAt = now; haptic("tick"); // 选区跨词变化轻震一下（iOS 式吸附反馈）
+          }
+          g.selLen = len;
+        }
+      } // 长按拖动可跨段扩展，松手才弹菜单（v2.1.33 去放大镜，泰英不要）
     });
     return;
   }
@@ -8420,6 +8464,27 @@ let selPopMode = "selection";
 let selPointerDown = false; // 拖动选字过程中不弹划线菜单，松手/选定后才弹（泰英）
 let _handleDragging = false; // v2.1.33 拖手柄中：selectionchange 不许把菜单弹回来（旧版拖 320ms 菜单就回来）
 function hideSelPop() { $("#sel-pop").classList.add("hidden"); hideSelHandles(); }
+/* v2.1.34 菜单贴选区（Apple Books/Kindle 浮动工具条）：优先贴首行
+   上方，顶部没地方（选区在页首）翻到末行下方，不再钳在 76px 处
+   离选区老远或压住正文；横向以贴的那行中心对齐并钳进屏内。 */
+function placeSelPop(firstRect, lastRect) {
+  const pop = $("#sel-pop");
+  pop.classList.remove("hidden");
+  const pw = pop.offsetWidth || 0, ph = pop.offsetHeight || 0;
+  if (isFsRotated()) { // 旋转兜底沿用旧中心定位
+    pop.classList.remove("below");
+    const cx = firstRect.left + firstRect.width / 2, cy = firstRect.top + firstRect.height / 2;
+    pop.style.left = Math.max(pw / 2 + 8, Math.min(localWidth() - pw / 2 - 8, innerHeight - cy)) + "px";
+    pop.style.top = Math.max(ph + 8, Math.min(innerHeight - 8, cx - 10)) + "px";
+    return;
+  }
+  const above = firstRect.top > ph + 18;
+  const anchor = above ? firstRect : lastRect;
+  pop.classList.toggle("below", !above);
+  pop.style.left = Math.max(pw / 2 + 8, Math.min(innerWidth - pw / 2 - 8,
+    anchor.left + anchor.width / 2)) + "px";
+  pop.style.top = (above ? firstRect.top - 10 : lastRect.bottom + 12) + "px";
+}
 function openHighlightPop(hlId, x, y) {
   const h = R?.book.highlights.find(v => v.id === hlId);
   if (!h) return;
@@ -8430,17 +8495,14 @@ function openHighlightPop(hlId, x, y) {
     `<span class="pop-sep"></span><button class="pop-btn" id="hl-note"><span class="ico">${icon("note")}</span>${h.note ? "改想法" : "想法"}</button>
      <button class="pop-btn" id="hl-copy"><span class="ico">${icon("copy")}</span>复制</button>
      <button class="pop-btn danger" id="hl-delete"><span class="ico">${icon("trash")}</span>删除</button>`;
-  const pop = $("#sel-pop");
-  pop.classList.remove("hidden");
-  const pw = pop.offsetWidth || 0, ph = pop.offsetHeight || 0; // 同上：按实际宽高钳制
-  pop.style.left = Math.max(pw / 2 + 8, Math.min(localWidth() - pw / 2 - 8, x)) + "px";
-  pop.style.top = Math.max(Math.max(84, ph + 8), Math.min(innerHeight - 8, y - 14)) + "px";
+  placeSelPop({left: x - 30, width: 60, top: y - 26, bottom: y},
+              {left: x - 30, width: 60, top: y - 26, bottom: y}); // v2.1.34 已有划线菜单同样贴选区、顶部翻下方
   $$("[data-hl-recolor]").forEach(b => b.onclick = async () => {
     h.color = b.dataset.hlRecolor; await idbSaveState(R.book); hideSelPop(); renderReader(R.anchorPara); toast("划线颜色已换");
   });
   $("#hl-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(h.quote); toast("已复制"); } catch(e) { toast("复制失败"); }
-    hideSelPop();
+    clearSelectionUI(); // v2.1.34 复制后选区一并收起（Apple/Kindle 复制即完成）
   };
   $("#hl-note").onclick = async () => {
     hideSelPop();
@@ -8506,18 +8568,8 @@ function checkSelection() {
   pendingSelection = {chapter: ch, para, start, end, quote};
   if (endPara > para) pendingSelection.endPara = endPara;
   if (selPopMode !== "selection") { selPopMode = "selection"; buildSelPop(); }
-  const rect = range.getBoundingClientRect();
-  const pop = $("#sel-pop");
-  pop.classList.remove("hidden");
-  // rect 是视口坐标，弹窗定位在本地轴：旋转时换算（本地 x=视口高-视口 y，本地 y=视口 x）
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-  const lx = isFsRotated() ? innerHeight - cy : cx;
-  const ly = isFsRotated() ? cx : rect.top;
-  // v2.1.25 弹窗按实际宽高钳制（旧版按固定 130px 估，宽屏/窄屏都会溢出）：
-  // #sel-pop 是 translate(-50%,-100%)，left 是中心、top 是底边。
-  const pw = pop.offsetWidth || 0, ph = pop.offsetHeight || 0;
-  pop.style.left = Math.max(pw / 2 + 8, Math.min(localWidth() - pw / 2 - 8, lx)) + "px";
-  pop.style.top = Math.max(Math.max(76, ph + 8), Math.min(innerHeight - 8, ly - 10)) + "px";
+  const rects = range.getClientRects();
+  if (rects.length) placeSelPop(rects[0], rects[rects.length - 1]); // v2.1.34 贴首行上方/末行下方
   positionSelHandles(range);
 }
 /* v2.1.25 重叠划线合并：与已有划线重叠时取并集重拼引文（图片段按 "" 算，与创建口径一致），
@@ -8566,13 +8618,13 @@ async function addHighlight(color, note) {
 function buildSelPop() {
   const colors = [["yellow", "#ffd43b"], ["green", "#69db7c"], ["blue", "#74c0fc"], ["pink", "#faa2c1"]];
   $("#sel-pop-row").innerHTML =
-    colors.map(([c, hex]) => `<button class="hl-color" data-hl-color="${c}" style="background:${hex}" title="划线"></button>`).join("") +
+    colors.map(([c, hex]) => `<button class="hl-color" data-hl-color="${c}" style="background:${hex}" title="划线" aria-label="用这个颜色划线"></button>`).join("") +
     `<span class="pop-sep"></span><button class="pop-btn" id="sel-note"><span class="ico">${icon("note")}</span>想法</button><button class="pop-btn" id="sel-copy"><span class="ico">${icon("copy")}</span>复制</button>`;
   $$("[data-hl-color]").forEach(b => b.onclick = () => addHighlight(b.dataset.hlColor, ""));
   $("#sel-copy").onclick = async () => {
     try { await navigator.clipboard.writeText(pendingSelection?.quote || ""); toast("已复制"); }
     catch(e) { toast("复制失败，请长按手动复制"); }
-    hideSelPop();
+    clearSelectionUI(); // v2.1.34 同上
   };
   $("#sel-note").onclick = async () => {
     const sel = pendingSelection;
@@ -8670,8 +8722,12 @@ function positionSelHandles(range) {
   if (!rects.length) { hideSelHandles(); return; }
   const first = rects[0], last = rects[rects.length - 1];
   const hs = $("#sel-handle-start"), he = $("#sel-handle-end");
-  hs.style.left = first.left + "px"; hs.style.top = first.top + "px";
-  he.style.left = last.right + "px"; he.style.top = last.bottom - 24 + "px";
+  // v2.1.34 只写 transform（合成器），拖动中逐帧跟手不触发布局；
+  // dataset 存锚点（选区边缘点），拖手柄按抓取偏移命中，不再固定 -28px。
+  hs.style.transform = `translate(${first.left - 24}px,${first.top - 6}px)`;
+  he.style.transform = `translate(${last.right - 24}px,${last.bottom - 24}px)`;
+  hs.dataset.ax = first.left; hs.dataset.ay = first.top + first.height / 2;
+  he.dataset.ax = last.right; he.dataset.ay = last.top + last.height / 2;
   hs.classList.add("on"); he.classList.add("on");
 }
 function bindSelHandles() {
@@ -8690,17 +8746,31 @@ function bindSelHandles() {
       const paraEls = $$("#read-stage [data-para]");
       g.selParaEl = paraEls.find(p => +p.dataset.ch === pendingSelection.chapter && +p.dataset.para === fixedPara) || null;
       if (!g.selParaEl) return;
-      let raf = 0, lx = e.clientX, ly = e.clientY;
+      // v2.1.34 按抓取偏移命中：手指抓在手柄哪儿，锚点就跟到哪儿，
+      // 不再固定上移 28px（起始手柄圆钮在文字上方，旧偏移对它方向是错的）。
+      const grabDx = e.clientX - (+el.dataset.ax || e.clientX);
+      const grabDy = e.clientY - (+el.dataset.ay || e.clientY);
+      let raf = 0, lx = e.clientX, ly = e.clientY, tickAt = 0, lastLen = -1;
       const move = ev => {
         lx = ev.clientX; ly = ev.clientY;
         if (raf) return;
         raf = requestAnimationFrame(() => {
           raf = 0;
-          const hit = caretAt(lx, ly - 28); // 手柄在文字下方，命中点上移贴合文字行
+          if (isScrollView()) { // 滚动模式拖到上下边缘自动滚动续选（Kindle 拖到角落续选的滚动版）
+            const w = $("#scroll-wrap");
+            if (w && ly < 72) w.scrollTop -= 16;
+            else if (w && ly > innerHeight - 72) w.scrollTop += 16;
+          }
+          const hit = caretAt(lx - grabDx, ly - grabDy);
           if (hit && +hit.paraEl.dataset.ch === pendingSelection.chapter) {
-            setCrossSelection(g, hit);
+            setCrossSelection(g, snappedHit(g.selParaEl, g.selAnchor, hit)); // 按词吸附
             const sel = window.getSelection();
-            if (sel && !sel.isCollapsed) positionSelHandles(sel.getRangeAt(0));
+            if (sel && !sel.isCollapsed) {
+              positionSelHandles(sel.getRangeAt(0));
+              const len = String(sel).length, now = performance.now();
+              if (lastLen >= 0 && len !== lastLen && now - tickAt > 110) { tickAt = now; haptic("tick"); }
+              lastLen = len;
+            }
           }
         });
       };
@@ -10505,7 +10575,7 @@ function bindEvents() {
   document.addEventListener("selectionchange", () => {
     clearTimeout(selChangeTimer);
     if (_handleDragging) { $("#sel-pop").classList.add("hidden"); return; } // 拖手柄中绝不弹（手柄保留）
-    if (selPointerDown) { hideSelPop(); return; } // 拖动中绝不弹
+    if (selPointerDown) { $("#sel-pop").classList.add("hidden"); return; } // 拖动中菜单不弹；手柄保留跟手（v2.1.34，旧 hideSelPop 连手柄一起藏）
     selChangeTimer = setTimeout(checkSelection, 320); // 键盘选字等选定稳定后才弹
   });
   document.addEventListener("pointerup", () => {
